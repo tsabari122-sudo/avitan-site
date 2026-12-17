@@ -1727,12 +1727,12 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
-const WN={id:'2026-12-17a',title:'מה חדש באפליקציה',sub:'שדרגנו לכם כמה דברים טובים',items:[
+const WN={id:'2026-12-17b',title:'מה חדש באפליקציה',sub:'שדרגנו לכם כמה דברים טובים',items:[
  ['🔐','סיסמה בתיבות זכוכית','כל תו בתיבה משלו. סיסמה נכונה הופכת לירוק, שגויה נופלת כמו דומינו'],
+ ['🪟','מסך כניסה בזכוכית','שדות הטלפון והסיסמה מעוגלים ושקופים, גם כשהאייפון ממלא אותם לבד'],
  ['📲','אימות טלפון בהרשמה','בהרשמה ראשונה מקבלים קוד בוואטסאפ, ואחר כך נכנסים עם סיסמה רגילה'],
  ['⏰','תזכורת לפני התור','תקבלו הודעה בוואטסאפ לפני התור, ואחרי התספורת תודה וקישור לביקורת'],
- ['⚡','סטורי עולה מיד','הסטורי מופיע ברגע שבוחרים, וההעלאה ממשיכה ברקע'],
- ['✨','אנימציות חדשות','ברק זכוכית על הכפתורים, כוכבים קופצים בביקורת ועוד']
+ ['⚡','סטורי עולה מיד','הסטורי מופיע ברגע שבוחרים, וההעלאה ממשיכה ברקע']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -1747,7 +1747,7 @@ function wnShow(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')));
   o.querySelector('.btn').addEventListener('click',()=>{wnMark();o.classList.remove('in');setTimeout(()=>o.remove(),400)});
 }
-function wnMaybe(){if(wnSeen()===WN.id||document.getElementById('wnOv'))return;setTimeout(()=>{if(st.view==='home'&&user&&wnSeen()!==WN.id)wnShow()},900)}
+function wnMaybe(){if(wnSeen()===WN.id||document.getElementById('wnOv'))return;setTimeout(()=>{if(wnSeen()!==WN.id&&!document.getElementById('otpBox')?.offsetParent)wnShow()},900)}
 let _wantRev=/[?&]review=1/.test(location.search);
 function go(v){
   if(v==='admin'&&!admin)v='pin';
@@ -1759,7 +1759,7 @@ function go(v){
   window.scrollTo(0,0);
   placePill(!pillShown);pillShown=!$('#nav').hidden;
   if(v==='home')renderHome();if(v==='book')renderBook();if(v==='mine')renderMine();if(v==='admin')renderAdmin();if(v==='settingsScreen')renderSettings();
-  if(v==='home'&&user&&!_wantRev)wnMaybe();
+  if(!_wantRev)wnMaybe();
   if(_wantRev&&v==='home'&&user&&!admin){_wantRev=false;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>{const o=document.getElementById('revOpen');if(o&&st.view==='home')o.click()},700)}
   if(user&&sb&&['home','book','mine','admin','settingsScreen'].includes(v)){
     _rdChanged=false;
@@ -4745,7 +4745,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='7621677aaf';
+  var APP_VER='e97ec69cfb';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4765,7 +4765,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:7621677aaf */
+/* APPVER_TAG:e97ec69cfb */
 </script>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
@@ -4798,7 +4798,7 @@ html[data-theme=light] #wnOv .wn{background:linear-gradient(155deg,rgba(255,255,
 html[data-theme=light] .pwmeter i{background:rgba(150,105,65,.2)}
 /* כפתור כניסה: מתכווץ לעיגול עם סיבוב, ואז ירוק עם וי */
 #authGo{transition:width .45s cubic-bezier(.3,1.2,.4,1),height .45s,border-radius .45s,padding .45s,margin .45s,background .35s,border-color .35s}
-#authGo.loading,#authGo.done{position:relative;width:60px;height:60px;padding:0;margin-inline:auto;border-radius:50%;justify-content:center;overflow:hidden}
+#authGo.loading,#authGo.done{position:relative;width:60px!important;min-width:60px!important;max-width:60px!important;height:60px!important;min-height:60px!important;flex:0 0 60px;aspect-ratio:1/1;padding:0!important;margin-inline:auto;border-radius:50%!important;justify-content:center;overflow:hidden}
 #authGo>span{transition:opacity .22s .22s}
 #authGo.loading>span,#authGo.done>span{opacity:0;transition-delay:0s;pointer-events:none}
 #authGo.loading:disabled,#authGo.done:disabled{opacity:1;cursor:default}
@@ -4812,8 +4812,6 @@ html[data-theme=light] .pwmeter i{background:rgba(150,105,65,.2)}
 .pass-field input#aPass{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
 #aPass::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted)}
 #aPass:focus::placeholder,.pw-has #aPass::placeholder{opacity:0;-webkit-text-fill-color:transparent}
-#auth .field input,#auth .pass-field input{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px;background-clip:padding-box}
-#auth .field input:-webkit-autofill{border-radius:16px;border:1.5px solid var(--line)!important}
 .otp-boxes.pwbx{position:absolute;inset:0;margin:0;padding:0 14px 0 66px;direction:ltr;justify-content:flex-start;align-items:center;gap:6px;pointer-events:none;z-index:2}
 .otp-boxes.pwbx i{flex:0 1 30px;min-width:12px;max-width:30px;height:34px;border-radius:10px;font-size:19px}
 .otp-boxes.pwbx i.fill b{animation:pwIn .22s cubic-bezier(.3,1.6,.5,1)}
@@ -4821,8 +4819,16 @@ html[data-theme=light] .pwmeter i{background:rgba(150,105,65,.2)}
 .pw-ok input{border-color:#34d27b!important;box-shadow:0 0 16px rgba(52,210,123,.45)}
 @keyframes pwIn{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 /* אין צבע מילוי אוטומטי צהוב של ספארי */
-.field input:-webkit-autofill,.field input:-webkit-autofill:focus,.pass-field input:-webkit-autofill,#aPhone:-webkit-autofill,#aName:-webkit-autofill{-webkit-text-fill-color:var(--text)!important;caret-color:var(--text);transition:background-color 600000s 0s,color 600000s 0s;box-shadow:0 0 0 1000px rgba(32,26,22,.85) inset!important;border-radius:inherit}
-html[data-theme=light] .field input:-webkit-autofill,html[data-theme=light] #aPhone:-webkit-autofill,html[data-theme=light] #aName:-webkit-autofill{box-shadow:0 0 0 1000px rgba(255,248,240,.95) inset!important}
+/* זכוכית על העטיפה, השדה עצמו שקוף: מילוי אוטומטי של ספארי לא יכול להפוך אותו לריבוע */
+#auth .field,#auth .auth-pass-field{position:relative;border-radius:18px;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);box-shadow:var(--gl-hi),0 8px 22px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);transition:border-color .2s,box-shadow .2s}
+#auth .field:focus-within,#auth .auth-pass-field:focus-within{border-color:rgba(var(--a2,255,176,80),.85);box-shadow:0 0 0 3px rgba(var(--a,245,154,46),.22),var(--gl-hi)}
+#auth .field input,#auth .auth-pass-field input,#auth .field input:focus,#auth .auth-pass-field input:focus{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:0}
+#auth input:-webkit-autofill,#auth input:-webkit-autofill:focus,#auth input:-webkit-autofill:hover{-webkit-text-fill-color:var(--text)!important;caret-color:var(--text);-webkit-box-shadow:0 0 0 1000px rgba(36,29,24,1) inset!important;transition:background-color 600000s 0s,color 600000s 0s}
+#auth #aPass:-webkit-autofill,#auth #aPass:-webkit-autofill:focus{-webkit-text-fill-color:transparent!important;caret-color:transparent}
+html[data-theme=light] #auth .field,html[data-theme=light] #auth .auth-pass-field{background:rgba(255,255,255,.55);border-color:rgba(150,105,65,.3)}
+html[data-theme=light] #auth input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px rgba(250,242,232,1) inset!important}
+#auth .pw-bad.auth-pass-field{border-color:#ff5a5a;box-shadow:0 0 16px rgba(255,70,70,.4)}
+#auth .pw-ok.auth-pass-field{border-color:#34d27b;box-shadow:0 0 16px rgba(52,210,123,.45)}
 @media (prefers-reduced-motion:no-preference){
 .pw-bad input{animation:pwShake .4s}
 }
