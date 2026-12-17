@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='4ee00661b3';
+  var APP_VER='023c731d30';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:4ee00661b3 */
+/* APPVER_TAG:023c731d30 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1774,8 +1774,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-17m',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['👆','גלילה חלקה במסך הבית','אפשר לגלול למטה גם כשהאצבע מתחילה על כפתור זימון התור','customer']
+const WN={id:'2026-12-17n',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['🟢','מי באתר עכשיו','בעמוד התורים רואים בזמן אמת כמה אנשים באתר, כמה מחוברים ובאיזה מסך הם','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -1806,6 +1806,7 @@ function go(v){
   window.scrollTo(0,0);
   placePill(!pillShown);pillShown=!$('#nav').hidden;
   if(v==='home'&&window._slideReset)_slideReset();
+  try{presBeat()}catch(e){}
   if(v==='home')renderHome();if(v==='book')renderBook();if(v==='mine')renderMine();if(v==='admin')renderAdmin();if(v==='settingsScreen')renderSettings();
   if(!_wantRev)wnMaybe();
   if(_wantRev&&v==='home'&&user&&!admin){_wantRev=false;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>{const o=document.getElementById('revOpen');if(o&&st.view==='home')o.click()},700)}
@@ -2084,6 +2085,7 @@ function renderAdmin(){
   if(st.tab==='avail')h+=availTab();
   if(st.tab==='more')h+=moreTab();
   $('#adminBody').innerHTML=h;
+  if(st.tab==='appts'&&!st.hist)liveStart();
   if(st.tab==='more'&&st.sub==='set')avPrev();
 }
 
@@ -2117,12 +2119,44 @@ function histView(t){
   });
   return h;
 }
+
+/* ===== מי באתר עכשיו: כל מכשיר מודיע לשרת הבוט שהוא פה; המנהל רואה ספירה חיה ===== */
+const PRES_URL=OTP_URL+'/presence';
+const presId=(()=>{try{let v=sessionStorage.getItem('_pid');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('_pid',v)}return v}catch(e){return Math.random().toString(36).slice(2,14)}})();
+let presLast=0,presView='';
+function presBeat(force){
+  if(document.hidden)return;const n=Date.now(),v=(typeof st!=='undefined'&&st.view)||'home';
+  if(!force&&v===presView&&n-presLast<20000)return;presLast=n;presView=v;
+  try{fetch(PRES_URL,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({id:presId,view:v,user:!!user,admin:!!admin}),keepalive:true}).catch(()=>{})}catch(e){}
+}
+function presLeave(){try{navigator.sendBeacon&&navigator.sendBeacon(PRES_URL+'/leave',new Blob([JSON.stringify({id:presId})],{type:'text/plain'}))}catch(e){}presView=''}
+setInterval(()=>presBeat(true),25000);setTimeout(()=>presBeat(true),1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)presLeave();else presBeat(true)});
+window.addEventListener('pagehide',presLeave);
+/* תצוגה למנהל */
+let liveTimer=0,liveData=null;
+const VIEWN={home:'במסך הבית',book:'בזימון תור',mine:'בתורים שלהם',auth:'בכניסה',settingsScreen:'בהגדרות'};
+function livePaint(){
+  const el=document.getElementById('liveCard');if(!el)return;const d=liveData;
+  el.classList.toggle('off',!d);
+  el.querySelector('.ln').textContent=d?d.online:'–';
+  el.querySelector('.ls').textContent=!d?'מתחבר לשרת…':d.online?`${d.users} מחוברים · ${d.guests} אורחים`:'אין כרגע אף אחד באתר';
+  const vs=el.querySelector('.lv');vs.innerHTML='';
+  if(d&&d.online)Object.entries(d.views||{}).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>{const c=document.createElement('span');c.textContent=n+' '+(VIEWN[k]||k);vs.appendChild(c)});
+}
+async function liveFetch(){
+  if(document.hidden||st.view!=='admin')return;
+  try{const r=await fetch(PRES_URL+'?_='+Date.now(),{cache:'no-store'});liveData=r.ok?await r.json():null}catch(e){liveData=null}
+  livePaint();
+}
+function liveStart(){livePaint();if(!liveTimer){liveFetch();liveTimer=setInterval(liveFetch,10000)}}
 function apptsTab(up,td,t){
   if(st.hist)return histView(t);
   const wl=waitlist.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   const contact=p=>p?`<a class="ib" href="tel:${tel(p)}" aria-label="התקשרות">${IC.call}</a><a class="ib" href="https://wa.me/${wa(p)}" target="_blank" rel="noopener" aria-label="וואטסאפ">${IC.wa}</a>`:'';
   const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5),nxA=td.find(a=>hm(a.time)>=nowHM),doneN=td.filter(a=>hm(a.time)<nowHM).length,rev=td.reduce((n,a)=>n+a.price,0);
   let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.filter(a=>!(a.date===t&&hm(a.time)<nowHM)).length}</b><span>תורים קרובים</span></div></div></div>`;
+  h+=`<div class="live" id="liveCard"><div class="lh"><i class="ld"></i><b class="ln">–</b><span><b>באתר עכשיו</b><small class="ls">מתחבר לשרת…</small></span></div><div class="lv"></div></div>`;
   h+=`<div class="qact"><button type="button" class="qt add${st.addOpen?' on':''}" data-act="toggleAdd"><i>${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M12 10.5v6M9 13.5h6"/></svg>'}</i><b>${st.addOpen?'סגירה':'תור ידני'}</b><small>${st.addOpen?'ביטול ההוספה':'לקוח בטלפון או מהרחוב'}</small></button><button type="button" class="qt" data-act="hist"><i>${HIC}</i><b>היסטוריה</b><small>${doneN?doneN+' עברו היום':'תורים שעברו'}</small></button></div>`;
   if(st.addOpen)h+=`<div class="addcard"><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;
   up=up.filter(a=>!(a.date===t&&hm(a.time)<nowHM));
@@ -4902,6 +4936,21 @@ html[data-theme=light] .qt{background:rgba(255,255,255,.55);border-color:rgba(15
 @media (prefers-reduced-motion:no-preference){.revadd.rv2 .rs{animation:rsGlow 2.6s ease-in-out infinite}}
 @keyframes rsGlow{50%{opacity:.6}}
 html[data-theme=light] .revadd.rv2{background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,248,239,.45));border-color:rgba(150,105,65,.3)}
+</style>
+<style id="live">
+.live{position:relative;overflow:hidden;margin:14px 0 2px;padding:14px 16px;border-radius:24px;background:linear-gradient(150deg,rgba(52,210,123,.2),rgba(255,255,255,.04) 60%);border:1px solid rgba(52,210,123,.35);box-shadow:var(--gl-hi),0 10px 26px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.live::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 95% 0,rgba(255,255,255,.16),transparent 60%)}
+.live .lh{position:relative;display:flex;align-items:center;gap:12px}
+.live .ld{position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:#34d27b;box-shadow:0 0 12px #34d27b}
+.live .ld::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #34d27b;opacity:0;animation:livePing 1.8s ease-out infinite}
+.live .ln{font-size:32px;font-weight:900;line-height:1;min-width:28px;text-align:center}
+.live .lh span{display:grid;gap:1px}.live .lh span b{font-size:15px}.live .ls{font-size:12.5px;color:var(--muted)}
+.live .lv{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.live .lv:empty{display:none}
+.live .lv span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.live.off{background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border-color:rgba(255,255,255,.16)}
+.live.off .ld{background:#888;box-shadow:none}.live.off .ld::after{display:none}
+@keyframes livePing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+html[data-theme=light] .live{background:linear-gradient(150deg,rgba(52,210,123,.18),rgba(255,255,255,.6));border-color:rgba(52,170,100,.35)}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
