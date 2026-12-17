@@ -2411,7 +2411,7 @@ async function otpSuccess(){
   box.classList.remove('ok');g.classList.remove('ok');$('#aCode').readOnly=false;
 }
 /* ===== כניסה עם קוד אישי בן 6 ספרות בתיבות (דומינו נופל בקוד שגוי) ===== */
-const PIN_LOGIN=true; /* false = חזרה לשדה סיסמה רגיל */
+const PIN_LOGIN=false; /* false = חזרה לשדה סיסמה רגיל */
 const pinMsg='הזינו קוד אישי בן 6 ספרות';
 function pinPaint(){
   const inp=$('#aPin'),v=inp.value,f=document.activeElement===inp;
@@ -4634,7 +4634,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='5444ce6880';
+  var APP_VER='ef50ab4f35';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4654,7 +4654,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:5444ce6880 */
+/* APPVER_TAG:ef50ab4f35 */
 </script>
 </body>
 </html>
