@@ -7,8 +7,10 @@
 <script>
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
+  /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
+  try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='03e8bd2ad8';
+  var APP_VER='577d50f318';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -18,8 +20,8 @@
           var v=t&&t.trim();
           if(!v||v===APP_VER)return;
           try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
-          try{var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.textContent='מתעדכן לגרסה חדשה…';(document.body||document.documentElement).appendChild(o)}catch(e){}
-          location.replace(location.pathname+'?v='+v);
+          try{var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}
+          setTimeout(function(){location.replace(location.pathname+'?v='+v)},250);
         }).catch(function(){});
     }catch(e){}
   }
@@ -31,7 +33,7 @@
   window.addEventListener('focus',again);
   setInterval(again,60000);                             /* וגם כל דקה כשהיא פתוחה */
 })();
-/* APPVER_TAG:03e8bd2ad8 */
+/* APPVER_TAG:577d50f318 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -416,6 +418,7 @@ html[data-theme=light] .addtile .pl{color:#fff}
 /* ===== מסך פתיחה ===== */
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 80% 0%,var(--bd1,#3a2a14),#0f0f0f 60%);transition:opacity .35s}
 #splash.off{opacity:0;pointer-events:none}
+html.nosplash #splash{display:none!important}
 /* ===== מסך הכרות למשתמש חדש ===== */
 #onb{--ac:var(--a,245,154,46);--ac2:var(--a2,255,176,80);position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 16px) 22px calc(env(safe-area-inset-bottom,0px) + 20px);color:var(--text);transition:opacity .35s;background:radial-gradient(75% 42% at 100% 0%,rgba(245,154,46,.34),transparent 72%),radial-gradient(75% 42% at 0% 100%,rgba(245,154,46,.2),transparent 72%),radial-gradient(120% 80% at 80% 0%,var(--bd1,#3a2a14),#0f0f0f 60%)}
 html[data-theme=light] #onb{--ac:var(--l1,184,122,72);--ac2:var(--l2,204,146,94);background:radial-gradient(75% 42% at 100% 0%,rgba(184,122,72,.3),transparent 72%),radial-gradient(75% 42% at 0% 100%,rgba(184,122,72,.2),transparent 72%),radial-gradient(120% 80% at 80% 0%,var(--lb1,#f2d9b8),var(--lb3,#f3e9dc) 60%)}
@@ -1756,8 +1759,10 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
-const WN={id:'2026-12-17f',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['➕','כפתורים חדשים לספר','"תור ידני" ו"היסטוריה" הם עכשיו שני כרטיסי זכוכית אחד ליד השני']
+/* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
+const WN={id:'2026-12-17g',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['🌙','חזרה מהירה לאפליקציה','כשהאפליקציה פתוחה ברקע היא חוזרת ישר, בלי מסך הפתיחה','all'],
+ ['🔄','עדכון חלק','כשיש גרסה חדשה מופיע גלגל שמסתובב עד שהיא נטענת','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -1767,12 +1772,16 @@ function wnShow(){
   o.innerHTML='<div class="wn"><span class="wn-tag">✦ עדכון חדש</span><h2></h2><p class="sub"></p><ul></ul><button class="btn" type="button"><span>הבנתי, יאללה</span><span class="go">←</span></button></div>';
   o.querySelector('h2').textContent=WN.title;o.querySelector('.sub').textContent=WN.sub;
   const ul=o.querySelector('ul');
-  WN.items.forEach((it,i)=>{const li=document.createElement('li');li.style.setProperty('--i',i);li.innerHTML='<div class="ic"></div><div><b></b><span></span></div>';li.querySelector('.ic').textContent=it[0];li.querySelector('b').textContent=it[1];li.querySelector('span').textContent=it[2];ul.appendChild(li)});
+  wnItems().forEach((it,i)=>{const li=document.createElement('li');li.style.setProperty('--i',i);li.innerHTML='<div class="ic"></div><div><b></b><span></span></div>';li.querySelector('.ic').textContent=it[0];li.querySelector('b').textContent=it[1];li.querySelector('span').textContent=it[2];ul.appendChild(li)});
   document.body.appendChild(o);
   requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')));
   o.querySelector('.btn').addEventListener('click',()=>{wnMark();o.classList.remove('in');setTimeout(()=>o.remove(),400)});
 }
-function wnMaybe(){if(wnSeen()===WN.id||document.getElementById('wnOv'))return;setTimeout(()=>{if(wnSeen()!==WN.id&&!document.getElementById('otpBox')?.offsetParent)wnShow()},900)}
+function wnItems(){return WN.items.filter(it=>{const w=it[3]||'all';return w==='all'||(w==='admin'?admin:!admin)})}
+function wnMaybe(){if(wnSeen()===WN.id||document.getElementById('wnOv'))return;setTimeout(()=>{
+  if(wnSeen()===WN.id||!user||['auth','pin'].includes(st.view))return;
+  if(!wnItems().length)return wnMark();   /* העדכון לא נוגע למשתמש הזה */
+  wnShow()},900)}
 let _wantRev=/[?&]review=1/.test(location.search);
 function go(v){
   if(v==='admin'&&!admin)v='pin';
@@ -4369,7 +4378,7 @@ window.fxBurst=burst;
 <script>
 (()=>{try{
 /* מסך פתיחה: הפס מסתובב ו"טס" למקום של הלוגו במסך ההתחברות */
-const sp=document.getElementById('splash');if(!sp)return;const rm=matchMedia('(prefers-reduced-motion:reduce)');
+const sp=document.getElementById('splash');if(!sp||document.documentElement.classList.contains('nosplash'))return;const rm=matchMedia('(prefers-reduced-motion:reduce)');
 new MutationObserver(()=>{if(!sp.classList.contains('off')||sp.dataset.fx)return;sp.dataset.fx=1;if(rm.matches)return;
 const svg=sp.querySelector('svg');if(!svg)return;const a=svg.getBoundingClientRect();
 const hero=document.querySelector('#auth.on .hero'),hs=hero&&hero.querySelector('svg');
