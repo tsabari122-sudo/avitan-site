@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ec180acecd';
+  var APP_VER='aa04713416';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:ec180acecd */
+/* APPVER_TAG:aa04713416 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1774,8 +1774,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-17o',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['🟢','מי באתר עכשיו','תגית קטנה בכרטיס ההכנסה מראה כמה אנשים באתר. לחיצה עליה מראה פירוט','admin']
+const WN={id:'2026-12-17p',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['🤖','הבוט נשאר ער','כשהאתר פתוח במחשב, גם ברקע או ממוזער, הבוט לא נרדם','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2131,6 +2131,8 @@ function presBeat(force){
 }
 function presLeave(){try{navigator.sendBeacon&&navigator.sendBeacon(PRES_URL+'/leave',new Blob([JSON.stringify({id:presId})],{type:'text/plain'}))}catch(e){}presView=''}
 setInterval(()=>presBeat(true),25000);setTimeout(()=>presBeat(true),1500);
+/* שומר את הבוט ער גם כשהלשונית ברקע או ממוזערת (לא נספר כמבקר) */
+setInterval(()=>{if(!document.hidden)return;try{fetch(PRES_URL+'?ka=1',{cache:'no-store'}).catch(()=>{})}catch(e){}},4*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)presLeave();else presBeat(true)});
 window.addEventListener('pagehide',presLeave);
 /* תצוגה למנהל */
