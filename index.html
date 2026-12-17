@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='775cf270fb';
+  var APP_VER='977543d14e';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -33,7 +33,7 @@
   window.addEventListener('focus',again);
   setInterval(again,60000);                             /* וגם כל דקה כשהיא פתוחה */
 })();
-/* APPVER_TAG:775cf270fb */
+/* APPVER_TAG:977543d14e */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1316,7 +1316,7 @@ html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
   </div>
   <h2>מה אומרים עלינו</h2>
   <div class="revmq" id="revRail" aria-label="ביקורות לקוחות"></div>
-  <div class="revrow"><button class="revadd" id="revOpen" type="button">הוספת ביקורת <i aria-hidden="true">+</i></button><button class="revadd" id="revDel" type="button" hidden>מחיקת הביקורת שלי <i aria-hidden="true">×</i></button></div>
+  <div class="revrow"><button class="revadd rv2" id="revOpen" type="button"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></i><span><b>כתבו ביקורת</b><small>ספרו לנו איך היה אצלנו</small></span><em class="rs" aria-hidden="true">★★★★★</em></button><button class="revadd" id="revDel" type="button" hidden>מחיקת הביקורת שלי <i aria-hidden="true">×</i></button></div>
 </section>
 
 <section class="screen" id="book">
@@ -1760,8 +1760,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-17i',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['👉','החלקה חלקה לזימון תור','הכפתור והמילוי הכתום זזים יחד עם האצבע, בלי הבהובים','customer']
+const WN={id:'2026-12-17j',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['⭐','כפתור ביקורת חדש','כרטיס זכוכית עם כוכבים לכתיבת ביקורת או עריכת הביקורת שלכם','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -3839,7 +3839,7 @@ $('#revRail').addEventListener('click',e=>{
   const on=!c.classList.contains('open');document.querySelectorAll('#revRail .rev.mine').forEach(x=>x.classList.toggle('open',on));
 });
 function paintRevBtns(m){const o=$('#revOpen'),d=$('#revDel');if(!o||!d)return;
-  o.innerHTML=m?'עריכת הביקורת שלי <i aria-hidden="true">✎</i>':'הוספת ביקורת <i aria-hidden="true">+</i>';d.hidden=!m}
+  o.innerHTML=m?'<i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></i><span><b>עריכת הביקורת שלי</b><small>אפשר לשנות כוכבים וטקסט</small></span><em class="rs" aria-hidden="true">'+'★'.repeat(+m.stars||5)+'</em>':'<i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></i><span><b>כתבו ביקורת</b><small>ספרו לנו איך היה אצלנו</small></span><em class="rs" aria-hidden="true">★★★★★</em>';d.hidden=!m}
 /* ===== פס נע רציף: ביקורות וקטלוג מוצרים — גלילה אוטומטית חלקה + גרירה ידנית ===== */
 const rails=[];
 function railLayout(el){
@@ -4872,6 +4872,22 @@ html[data-theme=light] .qt{background:rgba(255,255,255,.55);border-color:rgba(15
 #slideBook.drag::after,#slideBook.drag .knob svg,#slideBook.drag .shine{animation:none!important}
 #slideBook.drag::after{opacity:0}
 #slideBook.drag .knob{cursor:grabbing;box-shadow:0 0 0 4px rgba(var(--a,245,154,46),.18),0 8px 22px rgba(0,0,0,.35)}
+</style>
+<style id="rv2">
+.revrow{flex-direction:column;align-items:stretch;gap:10px}
+.revadd.rv2{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:12px 14px;border-radius:24px;color:var(--text);
+ background:linear-gradient(150deg,rgba(var(--a2,255,176,80),.26),rgba(255,255,255,.05) 60%);border:1px solid rgba(var(--a2,255,176,80),.4);box-shadow:var(--gl-hi),0 10px 26px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);transition:transform .15s}
+.revadd.rv2::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 90% at 95% 0,rgba(255,255,255,.18),transparent 60%)}
+.revadd.rv2:active{transform:scale(.97)}
+.revadd.rv2 .ri{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#1a1208;background:linear-gradient(160deg,#ffd9a0,var(--orange));border:1px solid rgba(255,230,190,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(var(--a,245,154,46),.45)}
+.revadd.rv2 .ri svg{width:23px;height:23px;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.revadd.rv2 span{flex:1;display:grid;gap:2px}
+.revadd.rv2 b{font-size:16px;font-weight:800}.revadd.rv2 small{font-size:12.5px;color:var(--muted);font-weight:500}
+.revadd.rv2 .rs{font-style:normal;font-size:14px;letter-spacing:1px;color:var(--orange);text-shadow:0 0 10px rgba(var(--a,245,154,46),.5)}
+#revDel.revadd{margin:0 auto;padding:6px 12px;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.revadd.rv2 .rs{animation:rsGlow 2.6s ease-in-out infinite}}
+@keyframes rsGlow{50%{opacity:.6}}
+html[data-theme=light] .revadd.rv2{background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,248,239,.45));border-color:rgba(150,105,65,.3)}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
