@@ -4,6 +4,35 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta charset="utf-8">
+<script>
+/* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
+  var APP_VER='7d63b82ff6';
+  var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
+  function check(){
+    try{
+      fetch(dir+'version.txt?_ck='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.ok?r.text():null})
+        .then(function(t){
+          var v=t&&t.trim();
+          if(!v||v===APP_VER)return;
+          try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
+          try{var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.textContent='מתעדכן לגרסה חדשה…';(document.body||document.documentElement).appendChild(o)}catch(e){}
+          location.replace(location.pathname+'?v='+v);
+        }).catch(function(){});
+    }catch(e){}
+  }
+  check();                                              /* מיד בפתיחה, לפני שהאתר נטען */
+  var last=Date.now();
+  function again(){if(document.hidden)return;var n=Date.now();if(n-last<2000)return;last=n;check();}
+  document.addEventListener('visibilitychange',again);  /* חזרה לאפליקציה מהרקע */
+  window.addEventListener('pageshow',function(e){if(e.persisted){last=0;again()}});
+  window.addEventListener('focus',again);
+  setInterval(again,60000);                             /* וגם כל דקה כשהיא פתוחה */
+})();
+/* APPVER_TAG:7d63b82ff6 */
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1727,7 +1756,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
-const WN={id:'2026-12-17b',title:'מה חדש באפליקציה',sub:'שדרגנו לכם כמה דברים טובים',items:[
+const WN={id:'2026-12-17c',title:'מה חדש באפליקציה',sub:'שדרגנו לכם כמה דברים טובים',items:[
+ ['🚀','עדכונים מיידיים','האפליקציה מתעדכנת לבד ברגע שפותחים אותה, בלי לסגור ולפתוח שוב'],
  ['🔐','סיסמה בתיבות זכוכית','כל תו בתיבה משלו. סיסמה נכונה הופכת לירוק, שגויה נופלת כמו דומינו'],
  ['🪟','מסך כניסה בזכוכית','שדות הטלפון והסיסמה מעוגלים ושקופים, גם כשהאייפון ממלא אותם לבד'],
  ['📲','אימות טלפון בהרשמה','בהרשמה ראשונה מקבלים קוד בוואטסאפ, ואחר כך נכנסים עם סיסמה רגילה'],
@@ -4741,32 +4771,7 @@ html[data-theme=light] #pill{
     0 0 calc(14px + 14px*var(--lens,0)) rgba(255,255,255,calc(.18 + .2*var(--lens,0)));
 }
 </style>
-<script>
-/* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
-(function(){
-  if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='e97ec69cfb';
-  var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
-  function check(){
-    try{
-      fetch(dir+'version.txt?_ck='+Date.now(),{cache:'no-store'})
-        .then(function(r){return r.ok?r.text():null})
-        .then(function(t){
-          var v=t&&t.trim();
-          if(!v||v===APP_VER)return;
-          try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
-          location.replace(location.pathname+'?v='+v);
-        }).catch(function(){});
-    }catch(e){}
-  }
-  setTimeout(check,1500);
-  var last=0;
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
-  });
-})();
-/* APPVER_TAG:e97ec69cfb */
-</script>
+
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
 #wnOv.in{opacity:1}
