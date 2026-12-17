@@ -10,18 +10,31 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='977543d14e';
+  var APP_VER='d3311e79b7';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
+  var busy=false;
+  function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
+  /* מורידים קודם את הגרסה החדשה ומוודאים שהיא באמת החדשה (השרת לפעמים נותן עוד את הישנה כדקה אחרי עדכון),
+     ורק אז עוברים אליה. ככה העדכון נכנס כבר בפעם הראשונה */
+  function go(v,n){
+    var url=location.pathname+'?v='+v;
+    fetch(url+'&_r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(h){
+      if(h.indexOf('APPVER_TAG:'+v)>-1){
+        try{fetch(url,{cache:'reload'}).catch(function(){})}catch(e){}
+        setTimeout(function(){location.replace(url+'&_r='+Date.now())},200);
+      }else if(n<12){setTimeout(function(){go(v,n+1)},2500)}
+      else{busy=false;var o=document.getElementById('_updOv');if(o)o.remove()}
+    }).catch(function(){if(n<12)setTimeout(function(){go(v,n+1)},2500);else busy=false});
+  }
   function check(){
+    if(busy)return;
     try{
       fetch(dir+'version.txt?_ck='+Date.now(),{cache:'no-store'})
         .then(function(r){return r.ok?r.text():null})
         .then(function(t){
           var v=t&&t.trim();
-          if(!v||v===APP_VER)return;
-          try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
-          try{var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}
-          setTimeout(function(){location.replace(location.pathname+'?v='+v)},250);
+          if(!v||v===APP_VER||busy)return;
+          busy=true;overlay();go(v,0);
         }).catch(function(){});
     }catch(e){}
   }
@@ -33,7 +46,7 @@
   window.addEventListener('focus',again);
   setInterval(again,60000);                             /* וגם כל דקה כשהיא פתוחה */
 })();
-/* APPVER_TAG:977543d14e */
+/* APPVER_TAG:d3311e79b7 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1760,8 +1773,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-17j',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['⭐','כפתור ביקורת חדש','כרטיס זכוכית עם כוכבים לכתיבת ביקורת או עריכת הביקורת שלכם','customer']
+const WN={id:'2026-12-17k',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['🔄','עדכון בפעם הראשונה','כשיש גרסה חדשה היא נכנסת כבר בפתיחה הראשונה, בלי לצאת ולהיכנס שוב','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
