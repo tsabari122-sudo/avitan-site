@@ -4678,7 +4678,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='c5cd3d1926b9';
+  var APP_VER='6d401d1aea';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4698,7 +4698,20 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:873cded70f */
+/* APPVER_TAG:6d401d1aea */
 </script>
+<style id="fx2">
+@media (prefers-reduced-motion:no-preference){
+/* כוכבי ביקורת: קופצים אחד אחרי השני עם הילה */
+.stars-in button{transition:color .2s,transform .2s;will-change:transform}
+.stars-in button.on{animation:starPop .55s cubic-bezier(.3,1.7,.5,1) both;text-shadow:0 0 16px rgba(var(--a,245,154,46),.85),0 0 4px rgba(255,255,255,.6)}
+.stars-in button.on:nth-child(2){animation-delay:.05s}.stars-in button.on:nth-child(3){animation-delay:.1s}.stars-in button.on:nth-child(4){animation-delay:.15s}.stars-in button.on:nth-child(5){animation-delay:.2s}
+@keyframes starPop{0%{transform:scale(.4) rotate(-25deg);opacity:.2}55%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+/* כפתורים ראשיים: ברק זכוכית עובר מדי כמה שניות */
+.btn:not(.ghost):not(:disabled){position:relative;overflow:hidden}
+.btn:not(.ghost):not(:disabled)::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-40%;width:28%;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-120%) skewX(-18deg);animation:btnSheen 6.5s ease-in-out 1.8s infinite}
+@keyframes btnSheen{0%,70%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(620%) skewX(-18deg)}}
+}
+</style>
 </body>
 </html>
