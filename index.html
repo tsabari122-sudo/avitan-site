@@ -2467,6 +2467,25 @@ function pinFail(){
   setTimeout(()=>{box.classList.add('back')},1700);
   setTimeout(()=>{pinReset();try{inp.focus()}catch(_){}},2200);
 }
+/* סיסמה רגילה: שגויה = אדום והנקודות נופלות, נכונה = ירוק */
+function pwFx(kind){
+  const f=document.querySelector('.auth-pass-field'),inp=$('#aPass'),n=Math.min(inp.value.length,14);
+  let o=f.querySelector('.pwfx');if(!o){o=document.createElement('div');o.className='pwfx';f.appendChild(o)}
+  o.innerHTML='';for(let i=0;i<n;i++){const d=document.createElement('i');d.style.setProperty('--i',i);o.appendChild(d)}
+  f.classList.remove('pw-bad','pw-ok');void f.offsetWidth;f.classList.add(kind);
+  return f;
+}
+function pwFail(){
+  const f=pwFx('pw-bad'),inp=$('#aPass');
+  try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(_){}
+  setTimeout(()=>{f.classList.remove('pw-bad');inp.value='';try{inp.focus()}catch(_){}},1500);
+}
+async function pwOk(){
+  const f=pwFx('pw-ok'),g=$('#authGo'),sp=g.firstElementChild,prev=sp.textContent;
+  sp.textContent='✓ אומת';
+  await new Promise(r=>setTimeout(r,750));
+  f.classList.remove('pw-ok');sp.textContent=prev;
+}
 async function pinSuccess(){
   const box=$('#pinBoxes'),g=$('#authGo');
   $('#aPin').readOnly=true;box.classList.add('ok');
@@ -2538,10 +2557,12 @@ $('#authForm').addEventListener('submit',async e=>{
         :await sb.auth.signInWithPassword({email:c.id.email,password:c.pw});
       if(res.error){
         if(PIN_LOGIN&&/invalid login/i.test(res.error.message||'')){pinFail();return err('הטלפון או הקוד האישי שגויים')}
+        if(!PIN_LOGIN&&c.mode==='login'&&/invalid login/i.test(res.error.message||'')){pwFail();return err('הטלפון או הסיסמה שגויים')}
         return err(authErrMsg(res.error.message||''));
       }
       if(!res.data.session)return err('ההתחברות נכשלה, נסו שוב');
       if(PIN_LOGIN)await pinSuccess();
+      else if(c.mode==='login')await pwOk();
       pwSave(res.data.user.id,c.pw);
       if(c.mode==='signup')try{localStorage.setItem('onbNew_'+res.data.user.id,'1')}catch(e){}
       await enter(res.data.user);
@@ -4678,7 +4699,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='032b863efd';
+  var APP_VER='99ba14b692';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4698,8 +4719,24 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:032b863efd */
+/* APPVER_TAG:99ba14b692 */
 </script>
+<style id="fx3">
+.auth-pass-field{position:relative}
+.pwfx{position:absolute;inset:0;display:flex;align-items:center;gap:5px;padding:0 18px;direction:rtl;pointer-events:none;z-index:2}
+.pwfx i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.pw-bad input{border-color:#ff5a5a!important;box-shadow:0 0 16px rgba(255,70,70,.4);color:transparent!important;-webkit-text-fill-color:transparent;caret-color:transparent}
+.pw-bad .pwfx{color:#ff6b6b}
+.pw-ok input{border-color:#34d27b!important;box-shadow:0 0 16px rgba(52,210,123,.45);color:transparent!important;-webkit-text-fill-color:transparent;caret-color:transparent}
+.pw-ok .pwfx{color:#7dffb4}
+@media (prefers-reduced-motion:no-preference){
+.pw-bad input{animation:pwShake .4s}
+.pw-bad .pwfx i{animation:pwFall .9s cubic-bezier(.5,0,.8,.6) forwards;animation-delay:calc(var(--i)*70ms + 250ms)}
+.pw-ok .pwfx i{animation:otpOk .5s ease both;animation-delay:calc(var(--i)*45ms)}
+}
+@keyframes pwShake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes pwFall{0%{transform:none;opacity:1}100%{transform:translate(calc((var(--i) - 3)*8px),80px) rotate(calc(var(--i)*40deg));opacity:0}}
+</style>
 <style id="fx2">
 @media (prefers-reduced-motion:no-preference){
 /* כוכבי ביקורת: קופצים אחד אחרי השני עם הילה */
