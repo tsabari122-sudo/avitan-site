@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='77c7105b76';
+  var APP_VER='164489b675';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:77c7105b76 */
+/* APPVER_TAG:164489b675 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1774,8 +1774,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-18b',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['∞','בומרנג בסטורי','בוחרים סרטון לסטורי ולוחצים על ∞: שנייה וחצי מהסרטון מתנגנת קדימה ואחורה בלופ','admin']
+const WN={id:'2026-12-18c',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['∞','צילום בומרנג','לחיצה על + בסטורי ← "צילום בומרנג": המצלמה נפתחת, לחיצה אחת מצלמת בומרנג כמו באינסטגרם','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -3224,8 +3224,8 @@ async function stUpload(file,meta,raw){
     toast('הסטורי עלה');await loadStories();
   }catch(e){console.warn(e);toast(stErrMsg(e))}
 }
-$('#avPlus').addEventListener('click',e=>{e.stopPropagation();if(admin)$('#storyFile').click()});
-$('#avatar').addEventListener('click',()=>{if(stories.length)stOpen(0);else if(admin)$('#storyFile').click()});
+$('#avPlus').addEventListener('click',e=>{e.stopPropagation();if(admin)stPickOpen()});
+$('#avatar').addEventListener('click',()=>{if(stories.length)stOpen(0);else if(admin)stPickOpen()});
 $('#storyFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)stCompOpen(stNorm(f))});
 
 /* ===== עורך סטורי ===== */
@@ -3333,6 +3333,69 @@ async function stCropper(file){
 }
 const stCrop=f=>stCropper(f);
 
+async function stBoomEncode(frames,W,H,onProg){
+  const N=frames.length;
+    const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');x.drawImage(frames[0],0,0);
+    const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+    const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+    if(!mt||!out.captureStream)throw new Error('norec');
+    const rec=new MediaRecorder(out.captureStream(30),{mimeType:mt,videoBitsPerSecond:3500000}),ch=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    const done=new Promise(ok=>rec.onstop=ok);
+    rec.start(250);
+    const seq=[];for(let r=0;r<3;r++){for(let i=0;i<N;i++)seq.push(i);for(let i=N-2;i>0;i--)seq.push(i)}
+    for(let k=0;k<seq.length;k++){x.drawImage(frames[seq[k]],0,0);await new Promise(ok=>setTimeout(ok,42));onProg&&onProg(Math.round(k/seq.length*100))}
+    x.drawImage(frames[0],0,0);await new Promise(ok=>setTimeout(ok,60));
+    rec.stop();await done;
+    const ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
+    return new File([blob],'boomerang.'+ext,{type:mt.split(';')[0]});
+}
+
+/* ===== צילום בומרנג מהמצלמה, כמו באינסטגרם ===== */
+let bmS=null;
+function stPickOpen(){
+  if(!admin)return;
+  let o=document.getElementById('stPick');if(o)o.remove();
+  o=document.createElement('div');o.id='stPick';
+  o.innerHTML='<div class="spk"><button type="button" data-sp="boom"><i>∞</i><b>צילום בומרנג</b><small>מהמצלמה, כמו באינסטגרם</small></button><button type="button" data-sp="file"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-5-5-8.5 8.5"/></svg></i><b>תמונה או סרטון</b><small>מהגלריה</small></button></div>';
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('in'));
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');o.classList.remove('in');setTimeout(()=>o.remove(),250);
+    if(!b)return;if(b.dataset.sp==='file')$('#storyFile').click();else bmOpen()});
+}
+async function bmStream(face){
+  if(bmS&&bmS.st)bmS.st.getTracks().forEach(t=>t.stop());
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:1280}},audio:false});
+  bmS.st=st;bmS.face=face;const v=bmS.el.querySelector('video');v.srcObject=st;v.classList.toggle('mir',face==='user');await v.play().catch(()=>{});
+}
+async function bmOpen(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('המצלמה לא זמינה כאן');
+  const el=document.createElement('div');el.id='bmCam';
+  el.innerHTML='<video playsinline muted autoplay></video><div class="bmtop"><button type="button" data-bm="x" aria-label="סגירה">✕</button><span>בומרנג ∞</span><button type="button" data-bm="flip" aria-label="החלפת מצלמה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><path d="M9 13.5a3 3 0 0 1 5.6-1.5M15 13.5a3 3 0 0 1-5.6 1.5"/><path d="M14.6 10.5v1.6H13M9.4 16.5v-1.6H11"/></svg></button></div><div class="bmbot"><button type="button" class="shut" data-bm="shot" aria-label="צילום"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"/><circle class="prg" cx="50" cy="50" r="45"/></svg><i>∞</i></button><p>לחיצה אחת מצלמת בומרנג</p></div>';
+  document.body.appendChild(el);document.body.style.overflow='hidden';bmS={el,face:'environment',busy:false};
+  try{await bmStream('environment')}catch(e){console.warn(e);bmClose();return toast(e&&e.name==='NotAllowedError'?'צריך לאשר גישה למצלמה':'לא הצלחתי לפתוח את המצלמה')}
+  el.addEventListener('click',async e=>{const b=e.target.closest('[data-bm]');if(!b)return;const a=b.dataset.bm;
+    if(a==='x')return bmClose();
+    if(a==='flip'&&!bmS.busy){try{await bmStream(bmS.face==='user'?'environment':'user')}catch(_){toast('אין מצלמה נוספת')}return}
+    if(a==='shot'&&!bmS.busy)bmShot();
+  });
+}
+function bmClose(){if(!bmS)return;if(bmS.st)bmS.st.getTracks().forEach(t=>t.stop());bmS.el.remove();bmS=null;if(!$('#storyC').classList.contains('on'))document.body.style.overflow=''}
+async function bmShot(){
+  const S=bmS,v=S.el.querySelector('video');if(!v.videoWidth)return;S.busy=true;S.el.classList.add('rec');
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  const sc=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc/2)*2,H=Math.round(v.videoHeight*sc/2)*2,mir=S.face==='user';
+  const N=20,MS=1300,frames=[],t0=performance.now();
+  for(let i=0;i<N;i++){
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    if(mir){x.translate(W,0);x.scale(-1,1)}x.drawImage(v,0,0,W,H);frames.push(c);
+    const next=t0+(i+1)*MS/N;await new Promise(ok=>setTimeout(ok,Math.max(0,next-performance.now())));
+  }
+  S.el.classList.remove('rec');S.el.classList.add('proc');
+  try{
+    const f=await stBoomEncode(frames,W,H,pc=>S.el.style.setProperty('--p',pc));
+    bmClose();await stCompOpen(f);if(stD){stD.boom=true;stD.mute=true;const bb=$('#storyC [data-cx=boom]');if(bb)bb.remove();const mb=$('#storyC [data-cx=mute]');if(mb)mb.remove()}
+  }catch(e){console.warn(e);S.busy=false;S.el.classList.remove('proc');toast('לא הצלחתי ליצור את הבומרנג')}
+}
 /* ===== בומרנג: לוקחים שנייה וחצי מהסרטון ומנגנים קדימה-אחורה בלופ ===== */
 async function stBoomerang(file,onProg){
   const url=URL.createObjectURL(file),v=document.createElement('video');
@@ -3348,20 +3411,7 @@ async function stBoomerang(file,onProg){
       const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(v,0,0,W,H);frames.push(c);
       onProg&&onProg(Math.round(i/N*60));
     }
-    const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');x.drawImage(frames[0],0,0);
-    const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
-    const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-    if(!mt||!out.captureStream)throw new Error('norec');
-    const rec=new MediaRecorder(out.captureStream(30),{mimeType:mt,videoBitsPerSecond:3500000}),ch=[];
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    const done=new Promise(ok=>rec.onstop=ok);
-    rec.start(250);
-    const seq=[];for(let r=0;r<3;r++){for(let i=0;i<N;i++)seq.push(i);for(let i=N-2;i>0;i--)seq.push(i)}
-    for(let k=0;k<seq.length;k++){x.drawImage(frames[seq[k]],0,0);await new Promise(ok=>setTimeout(ok,42));onProg&&onProg(60+Math.round(k/seq.length*40))}
-    x.drawImage(frames[0],0,0);await new Promise(ok=>setTimeout(ok,60));
-    rec.stop();await done;
-    const ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
-    return new File([blob],'boomerang.'+ext,{type:mt.split(';')[0]});
+    return await stBoomEncode(frames,W,H,pc=>onProg&&onProg(60+Math.round(pc*.4)));
   }finally{try{URL.revokeObjectURL(url)}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}}
 }
 async function stCompOpen(file){
@@ -5061,6 +5111,37 @@ html[data-theme=light] .addt.at2{background:rgba(255,255,255,.6);border-color:rg
 #storyC .ctop .boom.busy{animation:boomSpin 1s linear infinite}
 #storyC .ctop .boom.busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*1%);background:var(--orange);transition:width .2s}
 @keyframes boomSpin{50%{transform:scale(.9);opacity:.7}}
+</style>
+<style id="bmcam">
+#stPick{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .25s}
+#stPick.in{opacity:1}
+#stPick .spk{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:translateY(30px);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
+#stPick.in .spk{transform:none}
+#stPick button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:20px 10px;border-radius:26px;text-align:center;color:var(--text);background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+#stPick button:first-child{background:linear-gradient(150deg,rgba(var(--a2,255,176,80),.35),rgba(255,255,255,.05));border-color:rgba(var(--a2,255,176,80),.5)}
+#stPick i{width:56px;height:56px;border-radius:19px;display:grid;place-items:center;font-style:normal;font-size:30px;font-weight:900;margin-bottom:6px;color:#1a1208;background:linear-gradient(160deg,#ffd9a0,var(--orange));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(var(--a,245,154,46),.45)}
+#stPick button:last-child i{color:var(--text);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07))}
+#stPick i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#stPick b{font-size:16px}#stPick small{font-size:12px;color:var(--muted)}
+#bmCam{position:fixed;inset:0;z-index:10002;background:#000}
+#bmCam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bmCam video.mir{transform:scaleX(-1)}
+#bmCam .bmtop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:800;font-size:17px}
+#bmCam .bmtop button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#bmCam .bmtop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bmCam .bmbot{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px}
+#bmCam .bmbot p{margin:0;color:#fff;font-size:13px;opacity:.85;text-shadow:0 1px 6px #000}
+#bmCam .shut{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s}
+#bmCam .shut svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#bmCam .shut .trk{fill:none;stroke:#fff;stroke-width:6}
+#bmCam .shut .prg{fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283}
+#bmCam .shut i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:30px;font-weight:900;color:#1a1208;background:linear-gradient(160deg,#ffd9a0,var(--orange));box-shadow:0 0 22px rgba(var(--a,245,154,46),.6)}
+#bmCam.rec .shut{transform:scale(1.12)}
+#bmCam.rec .shut .prg{animation:bmRing 1.3s linear forwards}
+#bmCam.proc .shut .prg{animation:none;stroke-dashoffset:calc(283 - 283*var(--p,0)/100)}
+#bmCam.proc .bmbot p::after{content:" · יוצר בומרנג…"}
+#bmCam.proc .shut i{animation:boomSpin 1s ease-in-out infinite}
+@keyframes bmRing{to{stroke-dashoffset:0}}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
