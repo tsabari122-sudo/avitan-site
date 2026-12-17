@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='86d37605ab';
+  var APP_VER='4ee00661b3';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:86d37605ab */
+/* APPVER_TAG:4ee00661b3 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1774,8 +1774,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-17l',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['⚡','עדכונים תוך שניות','גם כשהאפליקציה פתוחה, גרסה חדשה נכנסת תוך כמה שניות','all']
+const WN={id:'2026-12-17m',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['👆','גלילה חלקה במסך הבית','אפשר לגלול למטה גם כשהאצבע מתחילה על כפתור זימון התור','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -4123,16 +4123,16 @@ const mqG=marquee($('#gallery'),20);
   const reset=()=>{drag=null;s.classList.remove('drag');setPos(0,true)};
   const finish=()=>{if(busy)return;busy=true;drag=null;s.classList.remove('drag');setPos(maxX(),true);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
     setTimeout(()=>{st.nextStep=1;go('book');setTimeout(()=>{busy=false;setPos(0,false)},350)},230)};
-  k.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;drag={x0:e.clientX,p0:pos,id:e.pointerId};moved=false;try{k.setPointerCapture(e.pointerId)}catch(_){}});
+  k.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;drag={x0:e.clientX,y0:e.clientY,p0:pos,id:e.pointerId};moved=false;});
   k.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0;
-    if(!moved){if(Math.abs(dx)<4)return;moved=true;s.classList.add('drag')}
+    if(!moved){const dy=Math.abs(e.clientY-drag.y0);if(dy>8&&dy>Math.abs(dx)){drag=null;return}if(Math.abs(dx)<6)return;moved=true;s.classList.add('drag');try{k.setPointerCapture(e.pointerId)}catch(_){}}
     setPos(Math.max(0,Math.min(maxX(),drag.p0+dx)),false)});
   const end=e=>{if(!drag||e.pointerId!==drag.id)return;const wasMoved=moved;drag=null;s.classList.remove('drag');
     if(e.type!=='pointerup'){setPos(0,true);return}
     if(wasMoved&&pos>maxX()*.72)finish();else if(wasMoved)setPos(0,true)};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>k.addEventListener(t,end));
   /* בזמן גרירה הדף לא זז */
-  k.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+  k.addEventListener('touchmove',e=>{if(drag&&moved&&e.cancelable)e.preventDefault()},{passive:false});
   s.addEventListener('click',()=>{if(moved){moved=false;return}finish()});
   s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();finish()}});
   /* אף פעם לא נשאר תקוע באמצע */
@@ -4879,7 +4879,7 @@ html[data-theme=light] :is(.histbtn,.hseg,.hstats){background:rgba(255,255,255,.
 html[data-theme=light] .qt{background:rgba(255,255,255,.55);border-color:rgba(150,105,65,.3)}
 </style>
 <style id="slfix">
-#slideBook,#slideBook .knob{touch-action:none}
+#slideBook,#slideBook .knob{touch-action:pan-y}
 #slideBook .knob{-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
 #slideBook .fill{width:100%!important;transform-origin:0 50%;transform:scaleX(0);will-change:transform;background:linear-gradient(90deg,rgba(var(--a,245,154,46),.18),rgba(var(--a,245,154,46),.55));z-index:1}
 #slideBook .knob{opacity:1;background-color:rgba(var(--a,245,154,46),1)}
