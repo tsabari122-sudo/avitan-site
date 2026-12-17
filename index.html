@@ -1448,6 +1448,8 @@ const MEDIA_SERVERS=[
 ];
 /* אחסון תמונות וסרטונים ב-Supabase Storage (bucket ציבורי בשם stories). המפתח publishable מותר להיות גלוי */
 const SUPA_STORE={url:'https://zcklerkywvzmtcghopwh.supabase.co',key:'sb_publishable_aWRWtZ9PvKPzvW7-MsUz1g_zqCXLQ_N',bucket:'stories'};
+const SIGNUP_OTP=true; /* אימות טלפון בהרשמה: הבוט שולח קוד בוואטסאפ */
+const OTP_URL='https://barbershop-whatsapp-bot-1.onrender.com';
 const OTP_ON=false; /* קוד אימות בוואטסאפ דורש שרת נפרד. כבוי = התחברות עם טלפון וסיסמה */
 const sb=(()=>{
   if(!window.firebase||!FB_CONFIG.apiKey||!FB_CONFIG.projectId)return null;
@@ -2309,6 +2311,7 @@ function warmImgs(){
 let authMode='login';
 function setAuthMode(m){
   authMode=m;
+  if(m==='signup'&&SIGNUP_OTP){try{fetch(OTP_URL+'/',{mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(_){}}
   if(otpCtx){otpCtx=null;otpView(false)}
   document.querySelectorAll('#authTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('#aNameBox').hidden=m==='login';$('#aAccentBox').hidden=m==='login';
@@ -2355,8 +2358,17 @@ $('#authTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]')
 /* ===== התחברות / הרשמה עם קוד אימות בוואטסאפ (request_otp / verify_otp ב-Supabase) ===== */
 let otpCtx=null,otpTimer=0;
 const authErrMsg=m=>/rate limit/i.test(m)?'יותר מדי ניסיונות התחברות. נסו שוב בעוד כמה דקות':/registered|exists/i.test(m)?'כבר קיים חשבון עם הפרטים האלה, עברו להתחברות':/invalid login/i.test(m)?'הפרטים או הסיסמה שגויים':/invalid/i.test(m)?'כתובת המייל לא תקינה':'שגיאה: '+m;
-const otpErrMsg=m=>/too_many/i.test(m)?'ביקשתם יותר מדי קודים. נסו שוב בעוד כמה דקות':/invalid_phone/i.test(m)?'מספר הטלפון לא תקין':/could not find|does not exist|not found/i.test(m)?'שירות קודי האימות לא מותקן בשרת. יש להריץ את otp.sql ב-Supabase':'לא הצלחנו לשלוח קוד, נסו שוב';
-async function sendOtp(phone){const {error}=await sb.rpc('request_otp',{p_phone:phone});return error?otpErrMsg(error.message||''):''}
+const otpErrMsg=m=>/too_many/i.test(m)?'ביקשתם יותר מדי קודים. נסו שוב בעוד כמה דקות':/invalid_phone/i.test(m)?'מספר הטלפון לא תקין. צריך מספר נייד שמתחיל ב-05':/not_whatsapp/i.test(m)?'המספר הזה לא רשום בוואטסאפ, לא נוכל לשלוח אליו קוד':/exists/i.test(m)?'כבר קיים חשבון עם המספר הזה, עברו להתחברות':/bot_offline/i.test(m)?'שירות האימות מתעורר, נסו שוב בעוד רגע':'לא הצלחנו לשלוח קוד, נסו שוב';
+async function botPost(path,body){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);
+  try{
+    const r=await fetch(OTP_URL+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
+    let d={};try{d=await r.json()}catch(_){}
+    return{ok:r.ok,status:r.status,error:d.error||''};
+  }catch(e){return{ok:false,status:0,error:'offline'}}
+  finally{clearTimeout(to)}
+}
+async function sendOtp(phone){const r=await botPost('/otp/request',{phone});return r.ok?'':(r.status===0?'אין חיבור לשירות האימות, נסו שוב בעוד רגע':otpErrMsg(r.error))}
 function otpCooldown(){
   const b=$('#otpResend');let n=30;clearInterval(otpTimer);
   const paint=()=>{b.textContent=n>0?'שליחת קוד חדש ('+n+')':'שליחת קוד חדש';b.disabled=n>0};
@@ -2462,14 +2474,17 @@ $('#authForm').addEventListener('submit',async e=>{
     if(code.length!==6)return err('הזינו את קוד האימות בן 6 הספרות');
     btn.disabled=true;err('');
     try{
-      const v=await sb.rpc('verify_otp',{p_phone:otpCtx.id.phone,p_code:code});
-      if(v.error)return err(otpErrMsg(v.error.message||''));
-      if(v.data!==true){otpFail();return err('הקוד שגוי או שפג תוקפו. אפשר לבקש קוד חדש')}
+      const c0=otpCtx;
+      const v=await botPost('/otp/signup',{phone:c0.id.phone,code,password:c0.pw,name:c0.name,accent:c0.accent});
+      if(!v.ok){
+        if(v.status===0)return err('אין חיבור לשירות האימות, נסו שוב');
+        if(v.error==='bad_code'){otpFail();return err('הקוד שגוי או שפג תוקפו. אפשר לבקש קוד חדש')}
+        if(v.error==='exists'){otpCtx=null;otpView(false);return err(otpErrMsg('exists'))}
+        return err(v.error==='weak_password'?'הסיסמה צריכה להכיל לפחות 6 תווים':otpErrMsg(v.error));
+      }
       await otpSuccess();
       const c=otpCtx;otpCtx=null;otpView(false);
-      const res=c.mode==='signup'
-        ?await sb.auth.signUp({email:c.id.email,password:c.pw,options:{data:{name:c.name,phone:c.id.phone,accent:c.accent}}})
-        :await sb.auth.signInWithPassword({email:c.id.email,password:c.pw});
+      const res=await sb.auth.signInWithPassword({email:c.id.email,password:c.pw});
       if(res.error)return err(authErrMsg(res.error.message||''));
       if(!res.data.session)return err('ההתחברות נכשלה, נסו שוב');
       pwSave(res.data.user.id,c.pw);
@@ -2490,7 +2505,7 @@ $('#authForm').addEventListener('submit',async e=>{
   if(!pw)return err('הזינו סיסמה');
   btn.disabled=true;err('');
   try{
-    if(!OTP_ON){
+    if(!OTP_ON&&!(SIGNUP_OTP&&authMode==='signup')){
       const c={mode:authMode,id,name,pw,accent:curAccent()};
       const res=c.mode==='signup'
         ?await sb.auth.signUp({email:c.id.email,password:c.pw,options:{data:{name:c.name,phone:c.id.phone,accent:c.accent}}})
@@ -2513,7 +2528,9 @@ $('#authForm').addEventListener('submit',async e=>{
       if(r.error)return err(authErrMsg(r.error.message||''));
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
     }
+    err('שולחים קוד בוואטסאפ, זה יכול לקחת כמה שניות...');
     const e1=await sendOtp(id.phone);
+    err('');
     if(e1)return err(e1);
     otpCtx={mode:authMode,id,name,pw,accent:curAccent()};
     $('#otpInfo').textContent='שלחנו קוד אימות בוואטסאפ למספר '+id.phone+'. אם הקוד לא הגיע, ודאו שהמספר רשום בוואטסאפ.';
@@ -4634,7 +4651,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ef50ab4f35';
+  var APP_VER='873cded70f';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4654,7 +4671,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:ef50ab4f35 */
+/* APPVER_TAG:873cded70f */
 </script>
 </body>
 </html>
