@@ -8,7 +8,7 @@
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='31de154983';
+  var APP_VER='03e8bd2ad8';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -31,7 +31,7 @@
   window.addEventListener('focus',again);
   setInterval(again,60000);                             /* וגם כל דקה כשהיא פתוחה */
 })();
-/* APPVER_TAG:31de154983 */
+/* APPVER_TAG:03e8bd2ad8 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1756,8 +1756,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
-const WN={id:'2026-12-17e',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['🕘','היסטוריית תורים','לספר: תורים שעברו יורדים מהרשימה ונכנסים להיסטוריה, עם הכנסה לפי שבוע, חודש ו־3 חודשים']
+const WN={id:'2026-12-17f',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['➕','כפתורים חדשים לספר','"תור ידני" ו"היסטוריה" הם עכשיו שני כרטיסי זכוכית אחד ליד השני']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2099,9 +2099,8 @@ function apptsTab(up,td,t){
   const wl=waitlist.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   const contact=p=>p?`<a class="ib" href="tel:${tel(p)}" aria-label="התקשרות">${IC.call}</a><a class="ib" href="https://wa.me/${wa(p)}" target="_blank" rel="noopener" aria-label="וואטסאפ">${IC.wa}</a>`:'';
   const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5),nxA=td.find(a=>hm(a.time)>=nowHM),doneN=td.filter(a=>hm(a.time)<nowHM).length,rev=td.reduce((n,a)=>n+a.price,0);
-  let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.length}</b><span>תורים קרובים</span></div></div></div>`;
-  h+=`<button class="btn" type="button" data-act="toggleAdd"><span>${st.addOpen?'סגירה':'הוספת תור ידני'}</span><span class="go">${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</span></button>`;
-  h+=`<button type="button" class="histbtn" data-act="hist"><i>${HIC}</i><span><b>היסטוריית תורים</b><small>${doneN?doneN+' תורים כבר עברו היום':'כל התורים שכבר עברו'}</small></span><em>›</em></button>`;
+  let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.filter(a=>!(a.date===t&&hm(a.time)<nowHM)).length}</b><span>תורים קרובים</span></div></div></div>`;
+  h+=`<div class="qact"><button type="button" class="qt add${st.addOpen?' on':''}" data-act="toggleAdd"><i>${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M12 10.5v6M9 13.5h6"/></svg>'}</i><b>${st.addOpen?'סגירה':'תור ידני'}</b><small>${st.addOpen?'ביטול ההוספה':'לקוח בטלפון או מהרחוב'}</small></button><button type="button" class="qt" data-act="hist"><i>${HIC}</i><b>היסטוריה</b><small>${doneN?doneN+' עברו היום':'תורים שעברו'}</small></button></div>`;
   if(st.addOpen)h+=`<div class="addcard"><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;
   up=up.filter(a=>!(a.date===t&&hm(a.time)<nowHM));
   if(!up.length)h+='<div class="empty emp"><i class="ei"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></i><b>אין תורים קרובים</b><p class="muted">תורים חדשים יופיעו כאן ברגע שלקוחות יזמינו</p></div>';
@@ -4828,6 +4827,20 @@ html[data-theme=light] #pill{
 @media (prefers-reduced-motion:no-preference){#admin .hrow{animation:hIn .45s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i)*45ms)}.hstats,.hseg{animation:hIn .4s ease both}}
 @keyframes hIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 html[data-theme=light] :is(.histbtn,.hseg,.hstats){background:rgba(255,255,255,.55);border-color:rgba(150,105,65,.3)}
+</style>
+<style id="qact">
+.qact{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}
+.qt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:24px;text-align:right;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:var(--gl-hi),0 10px 26px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);transition:transform .15s,border-color .2s}
+.qt::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 90% 0,rgba(255,255,255,.16),transparent 60%)}
+.qt:active{transform:scale(.97)}
+.qt i{width:46px;height:46px;margin-bottom:8px;border-radius:16px;display:grid;place-items:center;color:var(--text);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.qt i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qt b{font-size:16px;font-weight:800}.qt small{font-size:12.5px;color:var(--muted)}
+.qt.add{border-color:rgba(var(--a2,255,176,80),.45);background:linear-gradient(150deg,rgba(var(--a2,255,176,80),.3),rgba(var(--a,245,154,46),.07) 70%)}
+.qt.add i{color:#1a1208;background:linear-gradient(160deg,#ffd9a0,var(--orange));border-color:rgba(255,230,190,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(var(--a,245,154,46),.45)}
+.qt.add.on i{color:var(--text);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.dfoot .dfh{border:0!important;border-inline-start:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+html[data-theme=light] .qt{background:rgba(255,255,255,.55);border-color:rgba(150,105,65,.3)}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
