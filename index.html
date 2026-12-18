@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ccc6a5cc67';
+  var APP_VER='b0988b1125';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:ccc6a5cc67 */
+/* APPVER_TAG:b0988b1125 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1407,7 +1407,7 @@ html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
 <button class="wlx" id="wlX" type="button" aria-label="סגירה">×</button>
 <div class="wlhead"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><div><h3 id="wlT">כניסה לרשימת המתנה</h3><b id="wlDate"></b><small id="wlSvc"></small></div></div>
 <p class="wlp">אשמח להיכנס לרשימת ההמתנה ולקבל הודעה במידה ויתפנה תור בשעות:</p>
-<div class="wlcols"><button type="button" class="wlc" role="checkbox" data-wp="am" aria-checked="false" aria-pressed="false"><span class="wlt">עד<br>12:00</span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e6"/><stop offset="1" stop-color="#e4f1c8"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg1)"/><circle cx="62" cy="78" r="17" fill="#ffe94d"/><ellipse cx="28" cy="52" rx="20" ry="8" fill="#fff" opacity=".85"/><ellipse cx="78" cy="110" rx="18" ry="6" fill="#fff" opacity=".8"/><path d="M0 150 Q25 128 50 148 T100 140 V200 H0Z" fill="#8cc4a0"/><path d="M0 164 Q30 150 60 164 T100 160 V200 H0Z" fill="#6cb43a"/><path d="M0 182 Q40 170 100 180 V200 H0Z" fill="#4f9a22"/></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="noon" aria-checked="false" aria-pressed="false"><span class="wlt">12:00 -<br>16:00</span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26356b"/><stop offset="1" stop-color="#e9a7b4"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg2)"/><ellipse cx="26" cy="60" rx="22" ry="9" fill="#f4d4d0" opacity=".8"/><circle cx="52" cy="140" r="16" fill="#ffd54a"/><path d="M0 148 L18 130 L32 146 L50 128 L70 148 L86 132 L100 146 V200 H0Z" fill="#1f8fa6"/><path d="M0 164 Q40 152 100 164 V200 H0Z" fill="#2b6ea0"/><path d="M0 184 Q50 174 100 184 V200 H0Z" fill="#0f4f86"/><g fill="#fff" opacity=".8"><circle cx="20" cy="22" r="1"/><circle cx="76" cy="36" r="1"/><circle cx="60" cy="16" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="eve" aria-checked="false" aria-pressed="false"><span class="wlt">החל מ -<br>16:00</span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a3a"/><stop offset="1" stop-color="#0f3d8a"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg3)"/><path d="M30 40a16 16 0 1 0 14 24a13 13 0 1 1-14-24z" fill="#f5efe0"/><ellipse cx="74" cy="64" rx="18" ry="7" fill="#5b4a9a" opacity=".7"/><ellipse cx="38" cy="120" rx="22" ry="8" fill="#2c4f9a" opacity=".8"/><path d="M0 156 L20 140 L40 154 L62 136 L100 156 V200 H0Z" fill="#3a1a5a"/><path d="M0 176 Q50 164 100 176 V200 H0Z" fill="#1c1238"/><g fill="#fff" opacity=".8"><circle cx="18" cy="24" r="1"/><circle cx="80" cy="20" r="1"/><circle cx="64" cy="92" r="1"/><circle cx="12" cy="86" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
+<div class="wlcols"><button type="button" class="wlc" role="checkbox" data-wp="am" aria-checked="false" aria-pressed="false"><span class="wlt"><b>בוקר</b><small>עד 12:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e6"/><stop offset="1" stop-color="#e4f1c8"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg1)"/><circle cx="62" cy="78" r="17" fill="#ffe94d"/><ellipse cx="28" cy="52" rx="20" ry="8" fill="#fff" opacity=".85"/><ellipse cx="78" cy="110" rx="18" ry="6" fill="#fff" opacity=".8"/><path d="M0 150 Q25 128 50 148 T100 140 V200 H0Z" fill="#8cc4a0"/><path d="M0 164 Q30 150 60 164 T100 160 V200 H0Z" fill="#6cb43a"/><path d="M0 182 Q40 170 100 180 V200 H0Z" fill="#4f9a22"/></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="noon" aria-checked="false" aria-pressed="false"><span class="wlt"><b>צהריים</b><small>12:00–16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26356b"/><stop offset="1" stop-color="#e9a7b4"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg2)"/><ellipse cx="26" cy="60" rx="22" ry="9" fill="#f4d4d0" opacity=".8"/><circle cx="52" cy="140" r="16" fill="#ffd54a"/><path d="M0 148 L18 130 L32 146 L50 128 L70 148 L86 132 L100 146 V200 H0Z" fill="#1f8fa6"/><path d="M0 164 Q40 152 100 164 V200 H0Z" fill="#2b6ea0"/><path d="M0 184 Q50 174 100 184 V200 H0Z" fill="#0f4f86"/><g fill="#fff" opacity=".8"><circle cx="20" cy="22" r="1"/><circle cx="76" cy="36" r="1"/><circle cx="60" cy="16" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="eve" aria-checked="false" aria-pressed="false"><span class="wlt"><b>ערב</b><small>מ־16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a3a"/><stop offset="1" stop-color="#0f3d8a"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg3)"/><path d="M30 40a16 16 0 1 0 14 24a13 13 0 1 1-14-24z" fill="#f5efe0"/><ellipse cx="74" cy="64" rx="18" ry="7" fill="#5b4a9a" opacity=".7"/><ellipse cx="38" cy="120" rx="22" ry="8" fill="#2c4f9a" opacity=".8"/><path d="M0 156 L20 140 L40 154 L62 136 L100 156 V200 H0Z" fill="#3a1a5a"/><path d="M0 176 Q50 164 100 176 V200 H0Z" fill="#1c1238"/><g fill="#fff" opacity=".8"><circle cx="18" cy="24" r="1"/><circle cx="80" cy="20" r="1"/><circle cx="64" cy="92" r="1"/><circle cx="12" cy="86" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
 <p class="wlnote">* ניתן לסמן יותר מבחירה אחת</p>
 <button class="btn" id="wlOk" type="button" disabled><span>אישור</span><span class="go">←</span></button>
 </div></div>
@@ -1774,9 +1774,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-18e',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['⏳','רשימת המתנה לכל יום','גם ביום שעוד לא נפתחו בו שעות אפשר להיכנס לרשימת ההמתנה ולקבל הודעה כשייפתח מקום','customer'],
- ['⏳','מי מחכה','כפתור "ברשימת המתנה" בעמוד התורים מראה מי מחכה. הבוט מודיע להם אוטומטית כשנפתחות שעות או כשתור מתבטל','admin']
+const WN={id:'2026-12-18f',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['⏳','רשימת המתנה מעוצבת','חלון ההרשמה לרשימת המתנה ברור יותר: בוקר, צהריים או ערב','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -1909,7 +1908,7 @@ function renderBook(){
     {
       const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken),none=!sl.length;
       if(mine){const pf=String(mine.svc||'').split(' · ')[1];wb.innerHTML=`<p class="muted">אתם ברשימת ההמתנה ליום הזה${pf?' ('+esc(pf)+')':''}. הספר יחזור אליכם אם יתפנה מקום.</p>`}
-      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':none?'<p class="muted" style="margin-bottom:12px">עוד לא נפתחו שעות ליום הזה. היכנסו לרשימת ההמתנה ותקבלו הודעה בוואטסאפ ברגע שייפתח מקום ✂️</p>':'')+'<button class="btn ghost" id="joinWait" type="button"><span>הצטרפות לרשימת המתנה</span><span class="go">+</span></button>';
+      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':none?'<p class="muted" style="margin-bottom:12px">עוד לא נפתחו שעות ליום הזה. היכנסו לרשימת ההמתנה ותקבלו הודעה בוואטסאפ ברגע שייפתח מקום ✂️</p>':'')+'<button class="btn ghost" id="joinWait" type="button"><span>הצטרפות לרשימת המתנה</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 4.5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 4.5-8 8.5s8 4.5 8 8.5"/></svg></span></button>';
     }
   }
   renderCart();upd();
@@ -5159,6 +5158,21 @@ html[data-theme=light] .addt.at2{background:rgba(255,255,255,.6);border-color:rg
 .day.wl.sel{opacity:1}
 .wlchip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:9px 14px;border-radius:18px;background:linear-gradient(150deg,rgba(120,160,255,.18),rgba(255,255,255,.04));border:1px solid rgba(140,170,255,.35);box-shadow:var(--gl-hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .wlchip i{font-style:normal}.wlchip b{font-size:17px}.wlchip span{flex:1;font-size:13.5px;color:var(--muted)}.wlchip em{font-style:normal;color:var(--muted);font-size:20px}
+</style>
+<style id="wl3">
+/* חלון רשימת המתנה: זכוכית עמומה אמיתית, בלי שהרקע יבלבל */
+.wlm{background:rgba(8,6,4,.72)!important;-webkit-backdrop-filter:blur(24px) saturate(1.2)!important;backdrop-filter:blur(24px) saturate(1.2)!important;align-items:end;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.wlbox{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),linear-gradient(150deg,rgba(64,50,40,.94),rgba(26,21,18,.96))!important;-webkit-backdrop-filter:blur(30px) saturate(1.4)!important;backdrop-filter:blur(30px) saturate(1.4)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 80px rgba(0,0,0,.6)!important;animation:wlUp .4s cubic-bezier(.2,1.1,.3,1)}
+@keyframes wlUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+html[data-theme=light] .wlbox{background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(255,247,238,.94))!important}
+.wlhead{padding-inline-end:44px}
+.wlt{display:grid;gap:2px;min-height:0}
+.wlt b{font-size:16px}.wlt small{font-size:12.5px;color:var(--muted);font-weight:600;unicode-bidi:plaintext}
+.wlimg{max-height:150px}
+#wlOk{margin-top:4px}
+#joinWait .go{background:linear-gradient(160deg,#ffd9a0,var(--orange))!important;color:#1a1208!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(var(--a,245,154,46),.4)!important}
+#joinWait .go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#joinWait{border-color:rgba(var(--a2,255,176,80),.35)!important}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
