@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='19428cb470';
+  var APP_VER='ccc6a5cc67';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:19428cb470 */
+/* APPVER_TAG:ccc6a5cc67 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1774,8 +1774,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-18d',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
- ['👤','שם פרטי ושם משפחה','בהרשמה ממלאים שם פרטי ושם משפחה בנפרד','customer']
+const WN={id:'2026-12-18e',title:'מה חדש בעדכון',sub:'מה השתנה בגרסה הזו',items:[
+ ['⏳','רשימת המתנה לכל יום','גם ביום שעוד לא נפתחו בו שעות אפשר להיכנס לרשימת ההמתנה ולקבל הודעה כשייפתח מקום','customer'],
+ ['⏳','מי מחכה','כפתור "ברשימת המתנה" בעמוד התורים מראה מי מחכה. הבוט מודיע להם אוטומטית כשנפתחות שעות או כשתור מתבטל','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -1883,17 +1884,18 @@ function renderBook(){
   const m=st.month,y=m.getFullYear(),mo=m.getMonth();
   $('#mLabel').textContent=new Date(y,mo,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
   const cur=new Date();$('#prevM').disabled=(y===cur.getFullYear()&&mo===cur.getMonth());
-  const nf=iso(new Date(y,mo+1,1));$('#nextM').disabled=!Object.keys(avail).some(k=>k>=nf&&(avail[k]||[]).length);
+  const nf=iso(new Date(y,mo+1,1)),lim=iso(new Date(cur.getFullYear(),cur.getMonth()+2,1));$('#nextM').disabled=nf>=lim&&!Object.keys(avail).some(k=>k>=nf&&(avail[k]||[]).length);
   let h=['א','ב','ג','ד','ה','ו','ש'].map(d=>`<div class="dow">${d}</div>`).join(''),n=0;
   const first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=dim;d++){
     const dt=new Date(y,mo,d),s=iso(dt),sl=dt<today?[]:slotsFor(s),off=!sl.length,full=!off&&sl.every(x=>x.taken);
     if(!off)n++;
-    h+=`<button class="day${s===iso(today)?' today':''}${s===st.date?' sel':''}${full?' full':''}${!off&&!full?' open':''}" data-d="${s}" ${off?'disabled':''}>${d}</button>`;
+    const wlOk=off&&dt>=today&&(dt-today)<62*864e5&&dt.getDay()!==6; /* יום בלי שעות: אפשר להיכנס לרשימת המתנה */
+    h+=`<button class="day${s===iso(today)?' today':''}${s===st.date?' sel':''}${full?' full':''}${!off&&!full?' open':''}${wlOk?' wl':''}" data-d="${s}" ${off&&!wlOk?'disabled':''}>${d}</button>`;
   }
   $('#cal').innerHTML=h;
-  $('#calMsg').textContent=n?'':'אין תורים זמינים';
+  $('#calMsg').textContent=n?'':'אין עדיין תורים פתוחים החודש. אפשר לבחור יום ולהיכנס לרשימת ההמתנה';
   const box=$('#slotsBox'),wb=$('#waitBox');wb.innerHTML='';
   if(!st.date){box.className='muted';box.textContent='בחרו תאריך כדי לראות שעות פנויות'}
   else{
@@ -1903,11 +1905,11 @@ function renderBook(){
     /* בהזמנת כמה תורים לאותו טיפול – לחסום שעות שחופפות שעה שכבר נבחרה */
     if((st.times||[]).length)sl=sl.map(x=>x.taken||st.times.includes(x.hh)?x:{hh:x.hh,taken:st.times.some(pt=>hm2(x.hh)<hm2(pt)+dur&&hm2(pt)<hm2(x.hh)+dur)});
     const nq=st.qty||1;
-    box.innerHTML=sl.length?(nq>1?`<p class="muted" style="margin-bottom:10px">בחרו ${nq} שעות, אחת לכל תור (נבחרו ${st.times.length} מתוך ${nq})</p>`:'')+`<div class="slots">${sl.map(s=>`<button class="slot" data-t="${s.hh}" aria-pressed="${st.times.includes(s.hh)}" ${s.taken?'disabled':''}>${s.hh}</button>`).join('')}</div>`:'<p class="muted">אין תורים זמינים</p>';
+    box.innerHTML=sl.length?(nq>1?`<p class="muted" style="margin-bottom:10px">בחרו ${nq} שעות, אחת לכל תור (נבחרו ${st.times.length} מתוך ${nq})</p>`:'')+`<div class="slots">${sl.map(s=>`<button class="slot" data-t="${s.hh}" aria-pressed="${st.times.includes(s.hh)}" ${s.taken?'disabled':''}>${s.hh}</button>`).join('')}</div>`:'';
     {
-      const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken);
+      const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken),none=!sl.length;
       if(mine){const pf=String(mine.svc||'').split(' · ')[1];wb.innerHTML=`<p class="muted">אתם ברשימת ההמתנה ליום הזה${pf?' ('+esc(pf)+')':''}. הספר יחזור אליכם אם יתפנה מקום.</p>`}
-      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':'')+'<button class="btn ghost" id="joinWait" type="button"><span>הצטרפות לרשימת המתנה</span><span class="go">+</span></button>';
+      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':none?'<p class="muted" style="margin-bottom:12px">עוד לא נפתחו שעות ליום הזה. היכנסו לרשימת ההמתנה ותקבלו הודעה בוואטסאפ ברגע שייפתח מקום ✂️</p>':'')+'<button class="btn ghost" id="joinWait" type="button"><span>הצטרפות לרשימת המתנה</span><span class="go">+</span></button>';
     }
   }
   renderCart();upd();
@@ -2161,6 +2163,7 @@ function apptsTab(up,td,t){
   const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5),nxA=td.find(a=>hm(a.time)>=nowHM),doneN=td.filter(a=>hm(a.time)<nowHM).length,rev=td.reduce((n,a)=>n+a.price,0);
   let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b><button type="button" class="livechip off" id="liveCard" data-act="liveInfo"><i class="ld"></i><b class="ln">–</b><small>באתר עכשיו</small></button></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.filter(a=>!(a.date===t&&hm(a.time)<nowHM)).length}</b><span>תורים קרובים</span></div></div></div>`;
   h+=`<div class="qact"><button type="button" class="qt add${st.addOpen?' on':''}" data-act="toggleAdd"><i>${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M12 10.5v6M9 13.5h6"/></svg>'}</i><b>${st.addOpen?'סגירה':'תור ידני'}</b><small>${st.addOpen?'ביטול ההוספה':'הוספה בלחיצה'}</small></button><button type="button" class="qt" data-act="hist"><i>${HIC}</i><b>היסטוריה</b><small>${doneN?doneN+' עברו היום':'תורים שעברו'}</small></button></div>`;
+  {const wlN=waitlist.filter(w=>w.date>=t).length;if(wlN)h+=`<button type="button" class="wlchip" data-act="goWait"><i>⏳</i><b>${wlN}</b><span>ברשימת המתנה</span><em>‹</em></button>`;}
   if(st.addOpen)h+=`<div class="addcard"><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;
   up=up.filter(a=>!(a.date===t&&hm(a.time)<nowHM));
   if(!up.length)h+='<div class="empty emp"><i class="ei"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></i><b>אין תורים קרובים</b><p class="muted">תורים חדשים יופיעו כאן ברגע שלקוחות יזמינו</p></div>';
@@ -2172,7 +2175,7 @@ function apptsTab(up,td,t){
     h+=`<div class="arow${a.creq?' rq':''}${dn?' dn':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
   });
   if(wl.length){
-    h+=`<div class="dh"><b>רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=slotsFor(w.date).some(s=>!s.taken);
+    h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=slotsFor(w.date).some(s=>!s.taken);
       return `<div class="arow"><div class="tm sm">${dnum(w.date,{day:'numeric',month:'numeric'})}</div><div class="ai"><b>${esc(w.name)}</b><small>${free?'<span class="free">יש מקום פנוי</span> · ':''}${esc(w.svc||'')}</small></div><div class="aa">${contact(w.phone)}<button class="ib del" type="button" data-act="delWait" data-id="${w.id}" aria-label="הסרה">${IC.x}</button></div></div>`}).join('');
   }
   return h;
@@ -2323,6 +2326,7 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='subBack'){st.sub=null;renderAdmin();return window.scrollTo(0,0)}
   if(a==='toggleAdd'){st.mProds=[];st.addOpen=!st.addOpen;return renderAdmin()}
   if(a==='liveInfo')return liveInfo();
+  if(a==='goWait'){const e=document.getElementById('wlSec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(a==='hist'){st.hist=true;st.histR=st.histR||'week';loadHist();renderAdmin();return window.scrollTo(0,0)}
   if(a==='histBack'){st.hist=false;renderAdmin();return window.scrollTo(0,0)}
   if(a==='histR'){st.histR=b.dataset.r;return renderAdmin()}
@@ -5149,6 +5153,12 @@ html[data-theme=light] .addt.at2{background:rgba(255,255,255,.6);border-color:rg
 .namepair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .namepair[hidden]{display:none}
 .namepair .field{margin:0}
+</style>
+<style id="wl2">
+.day.wl{opacity:.55;border-style:dashed!important}
+.day.wl.sel{opacity:1}
+.wlchip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:9px 14px;border-radius:18px;background:linear-gradient(150deg,rgba(120,160,255,.18),rgba(255,255,255,.04));border:1px solid rgba(140,170,255,.35);box-shadow:var(--gl-hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wlchip i{font-style:normal}.wlchip b{font-size:17px}.wlchip span{flex:1;font-size:13.5px;color:var(--muted)}.wlchip em{font-style:normal;color:var(--muted);font-size:20px}
 </style>
 <style id="wn">
 #wnOv{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,6,4,.55);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
