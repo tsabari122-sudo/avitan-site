@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><!-- deploy-test -->
+<head>
 <script>/* האתר עבר ל-avitan-barbershop.web.app: מהכתובת הישנה מעבירים אוטומטית */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var u='https://avitan-barbershop.web.app/'+location.search+location.hash;
 var sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='dc4eb09417';
+  var APP_VER='03d13eed18';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:dc4eb09417 */
+/* APPVER_TAG:03d13eed18 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1301,6 +1301,20 @@ html[data-theme=light] #pill{background:linear-gradient(145deg,rgb(var(--l2)),rg
 html[data-theme=light] .a2hs-card{background:#fff!important;border:1px solid rgba(154,91,37,.12)!important;box-shadow:0 8px 24px rgba(70,42,18,.08)!important}
 html[data-theme=light] .slide{background:#fff!important;border:1px solid rgba(154,91,37,.14)!important;box-shadow:0 10px 26px rgba(70,42,18,.1),inset 0 1px 0 #fff!important}
 </style>
+<style id="lightv4">
+/* מצב בהיר — זכוכית: כרטיסים שקופים-מעט עם טשטוש, הבהק לבן בקצה העליון, ורקע עם כתמי צבע שהזכוכית "שוברת" */
+html[data-theme=light] body::before{background:radial-gradient(60vmax 60vmax at -8% -10%,rgba(255,255,255,.95),transparent 60%),radial-gradient(48vmax 48vmax at 110% 22%,rgba(var(--l4),.75),transparent 62%),radial-gradient(42vmax 42vmax at -12% 62%,rgba(var(--l1),.22),transparent 62%),radial-gradient(52vmax 52vmax at 105% 105%,rgba(var(--l5),.7),transparent 62%),linear-gradient(180deg,var(--lb1),var(--lb3) 55%,#EDE4D6)!important}
+html[data-theme=light] :is(.svc:not([aria-pressed=true]),.svcard,.slide,.a2hs-card,.appt,.rev,.wlcta,.pnot,.opsw,.mopt,.addcard,.mtile,.arow,.ainfo,.kpis div,.ticket,.field,.ctl,.seg,.chip,.slot,.day,.dnext,.carb,.ib,.mrow,.rform,.astate,#auth .field,#auth .auth-pass-field,.tabs button:not([aria-pressed=true])){
+ background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.5))!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(154,91,37,.06),0 10px 28px rgba(80,50,20,.1)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+html[data-theme=light] nav{background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(255,255,255,.48))!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(80,50,20,.18)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+html[data-theme=light] .svc[aria-pressed=true]{position:relative;overflow:hidden}html[data-theme=light] #pill{overflow:hidden}
+html[data-theme=light] .svc[aria-pressed=true]::before,html[data-theme=light] #pill::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,0) 45%);pointer-events:none}
+html[data-theme=light] .svc .ic{background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(var(--l1),.12));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(80,50,20,.08)}
+html[data-theme=light] .himg{box-shadow:0 22px 48px rgba(70,42,18,.28),inset 0 0 0 1px rgba(255,255,255,.35)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1879,8 +1893,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-19y',title:'מה חדש באפליקציה',sub:'',items:[
- ['☀️','מצב בהיר חדש','מצב בהיר נקי ומעוצב מחדש: רקע שמנת, כרטיסים לבנים עם צל רך וכפתורים בצבע קרמל. מחליפים בהגדרות ← מראה האפליקציה','all']
+const WN={id:'2026-12-19z',title:'מה חדש באפליקציה',sub:'',items:[
+ ['☀️','מצב בהיר חדש','עיצוב בהיר חדש: תמונה גדולה בכרטיס מעוגל, כרטיסי זכוכית שקופים עם טשטוש עדין והדגשות בצבע קרמל. מחליפים בהגדרות ← מראה האפליקציה','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
