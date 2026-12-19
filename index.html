@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='2723787cad';
+  var APP_VER='5a0e8fd1e3';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:2723787cad */
+/* APPVER_TAG:5a0e8fd1e3 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1274,6 +1274,32 @@ html[data-theme=light] h1,html[data-theme=light] h2{color:#1F1D1B;font-weight:80
 html[data-theme=light] :is(.svcard,.appt,.rev,.field,.ctl,.seg,.chip,.mtile,.arow,.addcard,.slot,.ticket,.wlcta,.pnot,.opsw,.mopt,.ainfo,.kpis div,.gi,.mrow,.dnext,.carb,.ib,.padd,.hseg,.rform,.astate,.pass-field input,#auth .field,#auth .auth-pass-field){box-shadow:inset 0 1px 0 #fff,0 6px 22px rgba(0,0,0,.07)!important;border-color:rgba(154,91,37,.13)!important}
 html[data-theme=light] nav{background:rgba(255,255,255,.88)!important;box-shadow:0 10px 30px rgba(60,40,20,.14),inset 0 1px 0 #fff!important;border-color:rgba(154,91,37,.12)!important}
 html[data-theme=light] .muted,html[data-theme=light] small{color:var(--muted)}
+</style>
+<style id="lightv3">
+/* מצב בהיר — עיצוב פרימיום: תמונה בכרטיס מעוגל עם עומק, כפתורי זכוכית כהה על התמונה, הדגשות קרמל */
+html[data-theme=light] .hhero{margin:-8px -6px 0;height:392px}
+html[data-theme=light] .himg{inset:0;border-radius:34px;-webkit-mask-image:none;mask-image:none;box-shadow:0 22px 48px rgba(70,42,18,.28),0 2px 0 rgba(255,255,255,.6) inset;overflow:hidden}
+html[data-theme=light] .himg::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(20,12,6,0) 45%,rgba(20,12,6,.55) 100%)}
+html[data-theme=light] .socials{bottom:18px;left:18px;right:18px}
+html[data-theme=light] .socials a{background:rgba(28,20,14,.42)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.28)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+html[data-theme=light] .socials svg{stroke:#fff!important}
+html[data-theme=light] .socials a#sWa svg{fill:#fff!important}
+html[data-theme=light] .avatar{border:4px solid #fff!important;box-shadow:0 0 0 3px rgba(var(--l1),.85),0 16px 34px rgba(70,42,18,.35)!important}
+html[data-theme=light] #avPlus{background:linear-gradient(145deg,rgb(var(--l2)),rgb(var(--l3)));color:#fff;border-color:#fff}
+html[data-theme=light] .who h1{font-size:clamp(19px,5.6vw,26px);white-space:nowrap;font-weight:900;letter-spacing:-.2px;color:#1F1D1B}
+html[data-theme=light] .who .muted{color:rgb(var(--l1));font-weight:600}
+html[data-theme=light] h2{font-weight:900;letter-spacing:-.2px}
+html[data-theme=light] .svc{background:#fff!important;border:1px solid rgba(154,91,37,.12)!important;box-shadow:0 8px 24px rgba(70,42,18,.08),inset 0 1px 0 #fff!important}
+html[data-theme=light] .svc .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--l1),.1)}
+html[data-theme=light] .svc .ic svg{width:24px;height:24px;stroke:rgb(var(--l1))}
+html[data-theme=light] .svc[aria-pressed=true]{background:linear-gradient(150deg,rgb(var(--l2)),rgb(var(--l3)))!important;border-color:transparent!important;box-shadow:0 14px 30px rgba(var(--l3),.35)!important;color:#fff}
+html[data-theme=light] .svc[aria-pressed=true] *{color:#fff!important}
+html[data-theme=light] .svc[aria-pressed=true] .ic{background:rgba(255,255,255,.2)}
+html[data-theme=light] .svc[aria-pressed=true] .ic svg{stroke:#fff}
+html[data-theme=light] nav button[aria-current="page"],html[data-theme=light] nav button.hot{color:#fff!important}
+html[data-theme=light] #pill{background:linear-gradient(145deg,rgb(var(--l2)),rgb(var(--l3)))!important;box-shadow:0 8px 20px rgba(var(--l3),.4),inset 0 1px 0 rgba(255,255,255,.35)!important;border-color:transparent!important}
+html[data-theme=light] .a2hs-card{background:#fff!important;border:1px solid rgba(154,91,37,.12)!important;box-shadow:0 8px 24px rgba(70,42,18,.08)!important}
+html[data-theme=light] .slide{background:#fff!important;border:1px solid rgba(154,91,37,.14)!important;box-shadow:0 10px 26px rgba(70,42,18,.1),inset 0 1px 0 #fff!important}
 </style>
 </head>
 <body>
