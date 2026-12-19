@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='2043e2356a';
+  var APP_VER='219eb7f08e';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:2043e2356a */
+/* APPVER_TAG:219eb7f08e */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1198,6 +1198,20 @@ html[data-theme=light] .mtile:hover{background:rgba(255,255,255,.9)}
 html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
 @media (max-width:340px){.mtile{min-height:120px}.mtile .mn{font-size:24px}}
 </style>
+<style id="push1">
+.pnot{position:relative;margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 12px;border-radius:22px;
+background:linear-gradient(145deg,rgba(255,170,70,.2),rgba(255,255,255,.05) 55%,rgba(255,140,30,.12));border:1px solid rgba(255,190,110,.35);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);animation:pcIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pcIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.pnI{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ffb04d,#f08a1c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(240,138,28,.4)}
+.pnI svg{width:24px;height:24px;fill:none;stroke:#1a1000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:pcRing 2.6s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes pcRing{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}85%{transform:rotate(8deg)}90%{transform:rotate(-5deg)}}
+.pnT{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pnT b{font-size:15px}.pnT small{font-size:12.5px;color:var(--muted,#b9b2a8);line-height:1.35}
+.pnB{flex:none;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:14px;color:#1a1000;background:linear-gradient(135deg,#ffc06a,#f39320);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px rgba(243,147,32,.35);cursor:pointer}
+.pnX{position:absolute;top:-8px;left:-6px;width:24px;height:24px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(30,24,18,.92);color:inherit;font-size:15px;line-height:1;cursor:pointer;opacity:.7}
+.pushSlot .btn .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=light] .pnot{background:linear-gradient(145deg,rgba(255,200,140,.45),rgba(255,255,255,.55));border-color:rgba(200,130,60,.35)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1314,6 +1328,7 @@ html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
     <button type="button" id="a2hsX" class="a2hs-x" aria-label="סגירה">×</button>
   </div>
   <div id="nextBox"></div>
+  <div id="pushCard"></div>
   <h2 id="updH">עדכונים חשובים</h2>
   <div id="promos"></div>
   <h2>בחרו טיפול</h2>
@@ -1386,6 +1401,7 @@ html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
   <p class="muted" style="margin-top:8px">ניהול פרטי החשבון והעדפות האפליקציה</p>
   <h2>פרטי החשבון</h2><div class="info"><div><span>שם</span><span id="settingsName">—</span></div><div><span>טלפון</span><span id="settingsPhone">—</span></div></div>
   <div class="themeSlot"></div>
+  <h2>התראות לטלפון</h2><div class="pushSlot"></div>
 
   <h2>הסיסמה שלי</h2>
   <p class="muted" id="myPassNote" style="margin:8px 0 12px"></p>
@@ -1774,9 +1790,11 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-18g',title:'מה חדש באפליקציה',sub:'',items:[
- ['⏳','רשימת המתנה חדשה','כפתור חדש להצטרפות לרשימת ההמתנה. אחרי ההרשמה מקבלים אישור בוואטסאפ, ואפשר לצאת מהרשימה בלחיצה','customer'],
- ['✨','מסך "מה חדש" חדש','מעכשיו כל עדכון מוצג במסך יפה כמו מסכי הפתיחה, דף אחרי דף','all']
+const WN={id:'2026-12-19p',title:'מה חדש באפליקציה',sub:'',items:[
+ ['🔔','התראות לטלפון','מעכשיו אפשר לקבל התראות ישר למסך: אישור תור, תזכורת לפני התור ועדכון כשמתפנה מקום. מפעילים בלחיצה במסך הבית או בהגדרות','customer'],
+ ['🔔','התראות לספר','התראה לטלפון על כל תור חדש, ביטול ובקשת ביטול, גם כשהאפליקציה סגורה. מפעילים בהגדרות או בכרטיס במסך הבית','admin'],
+ ['📣','שליחת התראה ללקוחות','בשליחת הודעות אפשר לבחור "התראת פוש" ולשלוח לכל הלקוחות או ללקוח אחד','admin'],
+ ['📲','התקנה בסמסונג','בסמסונג ובאנדרואיד כפתור "הוספה" מתקין עכשיו את האפליקציה עם אייקון חדש','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2260,7 +2278,7 @@ function moreTab(){
   if(st.sub==='osp')h+=pushForm();
   if(st.sub==='look')h+='<div class="appt" style="padding-bottom:18px">'+themeBox()+'</div>';
   if(st.sub==='set'){
-    h+=avForm()+heroForm()+bizForm()+ntfyBox()+notifBox()+accountBox();
+    h+=avForm()+heroForm()+bizForm()+'<h2>התראות לטלפון</h2><div class="pushSlot">'+pushSlotHtml()+'</div>'+accountBox();
   }
   return h;
 }
@@ -2503,7 +2521,7 @@ function setAuthMode(m){
   $('#authErr').textContent='';
 }
 function askOut(){if(confirm('בטוחים שרוצים להתנתק?'))logout()}
-async function logout(){try{pushLogout()}catch(e){}pwClear();
+async function logout(){try{pushLogout();try{localStorage.removeItem('push_on')}catch(e){}setTimeout(paintPushCard,300)}catch(e){}pwClear();
   try{localStorage.removeItem('prof');localStorage.removeItem('hadLogin')}catch(e){}
   try{if(sb)await sb.auth.signOut()}catch(e){}
   try{if(user)localStorage.removeItem('dc_'+user.id)}catch(e){}_rdAt=0;
@@ -4107,18 +4125,67 @@ document.querySelectorAll('.themeSlot').forEach(el=>{el.innerHTML=themeBox()});
 document.querySelectorAll('.themeTabsSlot').forEach(el=>{el.innerHTML=themeBtns()});
 setAuthMode('login');paintSw();
 
-/* ===== Push notifications (OneSignal) ===== */
-const OS_APP_ID='af81023d-efd3-4896-89e9-347e0c983509';
-const OS_READY=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(OS_APP_ID)&&/^https?:$/.test(location.protocol);
-window.OneSignalDeferred=window.OneSignalDeferred||[];
-const pushQ=f=>{try{window.OneSignalDeferred.push(async OS=>{try{await f(OS)}catch(e){console.warn('push',e)}})}catch(e){}};
-if(OS_READY){try{
-  const s=document.createElement('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;document.head.appendChild(s);
-  pushQ(OS=>OS.init({appId:OS_APP_ID,serviceWorkerPath:'OneSignalSDKWorker.js',allowLocalhostAsSecureOrigin:true,notifyButton:{enable:false},
-    promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false,text:{actionMessage:'רוצים לקבל עדכונים ומבצעים מהמספרה?',acceptButton:'אישור',cancelButton:'לא עכשיו'}}]}}}));
-}catch(e){}}
-function pushLogin(id){pushQ(async OS=>{await OS.login(String(id));if(OS.Notifications.isPushSupported()&&OS.Notifications.permissionNative==='default')setTimeout(()=>{try{OS.Slidedown.promptPush()}catch(e){}},2500)})}
-function pushLogout(){pushQ(OS=>OS.logout())}
+/* ===== התראות פוש (Web Push דרך שרת הבוט — חינמי, בלי שירות חיצוני) ===== */
+const PUSH_URL=OTP_URL;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const PUSH_OK=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&(location.protocol==='https:'||location.hostname==='localhost');
+const OS_READY=PUSH_OK;
+/* install = אייפון שעוד לא הוסיף למסך הבית · unsupported · default · granted · denied */
+const pushState=()=>!PUSH_OK?(isIOS&&!isStandalone()?'install':'unsupported'):Notification.permission;
+let swReg=null,pushBusy=false;
+async function swGet(){if(swReg)return swReg;swReg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});return swReg}
+const b64ToU8=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');x+='='.repeat((4-x.length%4)%4);return Uint8Array.from(atob(x),c=>c.charCodeAt(0))};
+async function idTok(){try{const u=firebase.auth().currentUser;return u?await u.getIdToken():''}catch(e){return ''}}
+async function pushPost(path,body){const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||('שגיאה '+r.status));return d}
+/* ask=true רק מלחיצה של המשתמש (באייפון חובה) */
+async function pushSync(ask){
+  if(!PUSH_OK||!user)return false;
+  if(Notification.permission==='denied'){paintPushCard();return false}
+  if(Notification.permission!=='granted'){if(!ask)return false;const p=await Notification.requestPermission();if(p!=='granted'){paintPushCard();return false}}
+  const reg=await swGet();await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=await(await fetch(PUSH_URL+'/push/key')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(k.key)})}
+  await pushPost('/push/sub',{token:await idTok(),sub:sub.toJSON(),ua:isIOS?'ios':/Android/.test(navigator.userAgent)?'android':'other'});
+  try{localStorage.setItem('push_on','1')}catch(e){}
+  paintPushCard();return true;
+}
+async function pushEnable(){
+  if(pushBusy)return;pushBusy=true;paintPushCard();
+  try{if(await pushSync(true)){toast('ההתראות הופעלו ✓');pushPost('/push/test',{token:await idTok()}).catch(()=>{})}else if(Notification.permission==='denied')toast('ההתראות נחסמו. אפשר לאשר אותן בהגדרות הטלפון')}
+  catch(e){toast('לא הצלחנו להפעיל התראות, נסו שוב בעוד רגע')}
+  pushBusy=false;paintPushCard();
+}
+function pushLogin(){setTimeout(()=>{pushSync(false).catch(()=>{});paintPushCard()},2500)}
+function pushLogout(){try{if(!PUSH_OK)return;navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(sub=>{if(!sub)return;fetch(PUSH_URL+'/push/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint}),keepalive:true}).catch(()=>{});sub.unsubscribe().catch(()=>{})}).catch(()=>{})}catch(e){}}
+const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function pushSlotHtml(){
+  const ps=pushState(),on=ps==='granted'&&(()=>{try{return localStorage.getItem('push_on')==='1'}catch(e){return false}})();
+  const msg=ps==='install'?'באייפון ההתראות עובדות אחרי שמוסיפים את האפליקציה למסך הבית: בספארי ☰ ← שיתוף ← הוספה למסך הבית, ואז פותחים מהאייקון.'
+    :ps==='unsupported'?'הדפדפן הזה לא תומך בהתראות. נסו בכרום או בסמסונג אינטרנט.'
+    :ps==='denied'?'ההתראות חסומות. כדי לקבל אותן: הגדרות הטלפון ← התראות ← אפשרו לאפליקציה.'
+    :on?(admin?'מופעלות ✓ תקבלו התראה על כל תור חדש, ביטול ובקשת ביטול.':'מופעלות ✓ תקבלו כאן אישור תור, תזכורת לפני התור ועדכון כשמתפנה מקום.')
+    :(admin?'קבלו התראה לטלפון על כל תור חדש וביטול, גם כשהאפליקציה סגורה.':'קבלו אישור תור, תזכורת לפני התור ועדכון כשמתפנה מקום — ישר למסך.');
+  const btn=ps==='default'||(ps==='granted'&&!on)?`<button class="btn" type="button" data-act="pushOn"${pushBusy?' disabled':''}><span>${pushBusy?'מפעיל...':'הפעלת התראות'}</span><span class="go">${BELL}</span></button>`
+    :on?`<button class="btn ghost" type="button" data-act="pushTest"><span>שליחת התראת בדיקה</span><span class="go">${BELL}</span></button>`:'';
+  return `<p class="muted" style="margin:8px 0 12px">${msg}</p>${btn}`;
+}
+function paintPushCard(){
+  document.querySelectorAll('.pushSlot').forEach(el=>{el.innerHTML=pushSlotHtml()});
+  const c=$('#pushCard');if(!c)return;
+  let dis=0;try{dis=+localStorage.getItem('push_x')||0}catch(e){}
+  const ps=pushState();
+  if(!user||ps!=='default'||Date.now()-dis<5*864e5){c.innerHTML='';return}
+  c.innerHTML=`<div class="pnot"><button class="pnX" type="button" data-act="pushX" aria-label="סגירה">×</button><div class="pnI">${BELL}</div><div class="pnT"><b>${admin?'התראה על כל תור חדש':'קבלו התראות לטלפון'}</b><small>${admin?'תור חדש, ביטול ובקשת ביטול — ישר למסך':'אישור תור, תזכורת ומקום שהתפנה — ישר למסך'}</small></div><button class="pnB" type="button" data-act="pushOn"${pushBusy?' disabled':''}>${pushBusy?'...':'הפעלה'}</button></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act="pushOn"],[data-act="pushX"],[data-act="pushTest"]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='pushOn')return pushEnable();
+  if(a==='pushX'){try{localStorage.setItem('push_x',String(Date.now()))}catch(e){}return paintPushCard()}
+  if(a==='pushTest'){try{const d=await pushPost('/push/test',{token:await idTok()});toast(d.devices?'נשלחה התראת בדיקה ✓':'המכשיר לא רשום, נסו להפעיל שוב');if(!d.devices){try{localStorage.removeItem('push_on')}catch(e){}paintPushCard()}}catch(ex){toast('השרת לא זמין כרגע, נסו שוב בעוד דקה')}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintPushCard()});
 let pushUsers=null;
 async function pushLoadUsers(){
   pushUsers=[];
@@ -4132,7 +4199,7 @@ function pushForm(){
   const wa=st.pCh!=='push';
   return `<div class="tabs" role="group" aria-label="ערוץ שליחה" style="margin-bottom:14px"><button type="button" data-act="ospCh" data-v="wa" aria-pressed="${wa}">וואטסאפ (בוט)</button><button type="button" data-act="ospCh" data-v="push" aria-pressed="${!wa}">התראת פוש</button></div>
   <p class="muted" style="margin-bottom:14px">${wa?'ההודעה נשלחת דרך בוט הוואטסאפ למספר הטלפון של הלקוחות הרשומים.':'ההתראה מגיעה גם כשהאפליקציה סגורה, ללקוחות שאישרו קבלת התראות.'}</p>
-  ${wa||OS_READY?'':'<p class="muted" style="margin-bottom:14px;color:var(--orange)">ההתראות לא פעילות כאן: חסר OneSignal App ID, או שהדף לא נפתח דרך http/https.</p>'}
+
   <div class="tabs" role="group" aria-label="נמענים" style="margin-bottom:14px"><button type="button" data-act="ospAud" data-v="all" aria-pressed="${!one}">כל הלקוחות</button><button type="button" data-act="ospAud" data-v="one" aria-pressed="${one}">לקוח מסוים</button></div>
   ${one?`<select class="ctl" id="pUser" aria-label="בחירת לקוח"><option value="">${pushUsers===null?'טוען לקוחות...':'בחרו לקוח'}</option>${(pushUsers||[]).map(u=>`<option value="${esc(u.id)}"${u.id===st.pUser?' selected':''}>${esc(u.name||'ללא שם')}${u.phone?' · '+esc(u.phone):''}</option>`).join('')}</select>`:''}
   <input class="ctl" id="pTitle" placeholder="${wa?'כותרת (לא חובה)':'כותרת'}" maxlength="60" value="${esc(st.pT||'')}">
@@ -4140,7 +4207,7 @@ function pushForm(){
   <input class="ctl" id="pLink" type="url" dir="ltr" placeholder="קישור (לא חובה) https://..." value="${esc(st.pL||'')}">
   <button class="btn" type="button" data-act="ospSend"${st.pBusy?' disabled':''}><span>${st.pBusy?'שולח...':(wa?'שליחה בוואטסאפ':'שליחת התראה')}</span><span class="go">←</span></button>
   <p class="muted" style="margin-top:12px">${esc(st.pRes||'')}</p>
-  ${wa?'':'<button class="btn ghost" type="button" data-act="ospEnable"><span>הפעלת התראות במכשיר הזה</span><span class="go">🔔</span></button>'}`;
+  ${wa?'':'<button class="btn ghost" type="button" data-act="pushOn"><span>הפעלת התראות במכשיר הזה</span><span class="go">🔔</span></button>'}`;
 }
 async function pushSend(){
   if(st.pBusy)return;
@@ -4155,7 +4222,7 @@ async function pushSend(){
     const body=wa?{action:'send',message:(title?'*'+title+'*\n':'')+message+(url?'\n'+url:''),audience:st.pAud==='one'?'one':'all',userId:st.pUser||null}:{action:'send',title,message,url,audience:st.pAud==='one'?'one':'all',userId:st.pUser||null};
     let data,error;
     if(wa){const r=await sb.rpc('admin_broadcast',{p_message:body.message,p_user:st.pAud==='one'?st.pUser:null});data={recipients:r.data};error=r.error;if(error)throw new Error(error.message==='forbidden'?'אין הרשאת מנהל':error.message.includes('not_available')?'שליחת וואטסאפ לא זמינה בגרסה הזו':error.message)}
-    else{({data,error}=await sb.functions.invoke('send-push',{body}))}
+    else{try{data=await pushPost('/push/send',{token:await idTok(),title,message,url,userId:st.pAud==='one'?st.pUser:null})}catch(ex){throw new Error(ex.message==='forbidden'?'אין הרשאת מנהל':ex.message==='auth'?'צריך להתחבר מחדש':'השרת לא זמין כרגע')}}
     if(error){let m='';try{m=(await error.context.json()).error}catch(e){}throw new Error(m||error.message)}
     st.pT=st.pB=st.pL='';st.pRes='נשלחה ✓'+(data&&data.recipients!=null?' ('+data.recipients+(wa?' הודעות בתור לשליחה)':' מכשירים)'):'');toast('ההתראה נשלחה');
   }catch(ex){st.pRes='השליחה נכשלה: '+ex.message}
@@ -4168,7 +4235,7 @@ $('#admin').addEventListener('click',e=>{
   if(a==='ospCh'){st.pCh=b.dataset.v;return renderAdmin()}
   if(a==='ospAud'){st.pAud=b.dataset.v;return renderAdmin()}
   if(a==='ospSend')return pushSend();
-  if(a==='ospEnable'){if(!OS_READY)return toast('ההתראות לא מוגדרות כאן');pushQ(OS=>OS.Notifications.requestPermission());}
+
 });
 /* ===== קטלוג מוצרים, סל לתור, כפתור החלקה ===== */
 const visProds=()=>prods.filter(p=>p&&String(p.n||'').trim()&&+p.p>0);
