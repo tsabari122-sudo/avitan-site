@@ -1,0 +1,8 @@
+# קבצים שהבוט מעלה ל-Firebase Hosting
+index.html
+version.txt
+sw.js
+manifest.json
+icon-192.png
+icon-512.png
+badge-96.png
