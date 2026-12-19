@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='c1c75325f6';
+  var APP_VER='153229f782';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:c1c75325f6 */
+/* APPVER_TAG:153229f782 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1810,9 +1810,10 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-19t',title:'מה חדש באפליקציה',sub:'',items:[
- ['✂️','רואים מי עשה את השינוי','כשהספר קובע, מזיז או מבטל לך תור — בהתראה ובוואטסאפ כתוב שזה בוצע על ידי הספר','customer'],
- ['📣','כל פתיחת שעות נשלחת','כל פעם שפותחים שעות חדשות, הלקוחות מקבלים התראה תוך כ-2 דקות','admin']
+const WN={id:'2026-12-19u',title:'מה חדש באפליקציה',sub:'',items:[
+ ['🔔','עדכונים ישר לטלפון','מחיר ירד? יש מבצע, מוצר חדש או עבודה חדשה בגלריה? תקבלו על זה התראה','customer'],
+ ['🎬','סטורי חדש','כשהספר מעלה סטורי — מגיעה התראה','customer'],
+ ['📣','עדכונים אוטומטיים ללקוחות','שינוי מחירים, טיפול או מוצר חדש, מודעה/מבצע חדש ועבודה בגלריה — נשלחים ללקוחות כהתראה דקה אחרי שתסיים לערוך. כל סטורי חדש שולח התראה. מתג כיבוי בלשונית "זמינות"','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2238,7 +2239,8 @@ function availTab(){
   <div class="mhead"><button class="arrow" type="button" data-act="amNext" aria-label="החודש הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="amt"><strong>${fmtMonth(y,mo)}</strong><small>${monthOpen?monthOpen+' ימים פתוחים':'אין ימים פתוחים'}</small></div><button class="arrow" type="button" data-act="amPrev" aria-label="החודש הקודם" ${prevOff?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <div class="cal"><div class="grid">${g}</div></div>
   <div class="aleg"><span><i class="lg open"></i>יום פתוח</span><span><i class="lg today"></i>היום</span><span><i class="lg sel"></i>נבחר</span></div>
-  <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">📣</span><span class="opt"><b>התראה ללקוחות על תורים חדשים</b><small>${openPush?'פועל: כשתפתח שעות, הלקוחות יקבלו התראה לטלפון':'כבוי: פתיחת שעות לא תשלח התראה ללקוחות'}</small></span><span class="opk"><i></i></span></button>`;
+  <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">📣</span><span class="opt"><b>התראה ללקוחות על תורים חדשים</b><small>${openPush?'פועל: כשתפתח שעות, הלקוחות יקבלו התראה לטלפון':'כבוי: פתיחת שעות לא תשלח התראה ללקוחות'}</small></span><span class="opk"><i></i></span></button>
+  <button type="button" class="opsw" data-act="updPushT" role="switch" aria-checked="${updPush}"><span class="opi">🔔</span><span class="opt"><b>עדכונים ללקוחות</b><small>${updPush?'פועל: שינוי מחיר, טיפול/מוצר חדש, מודעה או מבצע חדש ועבודה חדשה בגלריה — הלקוחות יקבלו התראה':'כבוי: שינויים במחירים, מודעות ומוצרים לא ישלחו התראה'}</small></span><span class="opk"><i></i></span></button>`;
   if(st.ad){
     const o=avail[st.ad]||[],bk=appts.filter(a=>a.date===st.ad).map(a=>a.time);
     h+=`<div class="addcard adc"><div class="adhead"><div><b>${fmtDate(st.ad)}</b><small>${o.length?o.length+' שעות פתוחות':'היום סגור ללקוחות'}</small></div><span class="astate${o.length?' on':''}">${o.length?'פתוח':'סגור'}</span></div>${(()=>{
@@ -2465,7 +2467,7 @@ const pend=new Set();let syncErr='';
 const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:avail;
 const syncSeq={};
 function syncSet(k,v){
-  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush'].includes(k))return;
+  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush'].includes(k))return;
   pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   sb.from('settings').upsert({key:k,value:v}).then(r=>{
     if(r.error){console.error(r.error);syncErr=String(r.error.message||r.error.code||'שגיאה')}
@@ -2480,6 +2482,7 @@ async function loadSettings(){
   const rem=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
   if(Array.isArray(rem.svcs)&&rem.svcs.length&&!pend.has('svcs')){SERVICES=mkSvcs(rem.svcs);if(st.svc>=SERVICES.length)st.svc=0}
   if(rem.openpush&&!pend.has('openpush'))openPush=rem.openpush.on!==false;
+  if(rem.updpush&&!pend.has('updpush'))updPush=rem.updpush.on!==false;
   if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
   [['biz',rem.biz],['ads',rem.ads],['gal2',rem.gal2],['avail',rem.avail],['svcs',rem.svcs],['prods',rem.prods]].forEach(([k,v])=>{if(v&&!pend.has(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}});
   if(!('ads' in rem)&&!pend.has('ads')&&!had('ads'))ads=DEFAULT_ADS;
@@ -3942,7 +3945,7 @@ addEventListener('pointerup',()=>{
 rail.addEventListener('click',e=>{if(rail._sw){e.stopPropagation();e.preventDefault()}},true);
 
 /* ===== זמינות, רשימת המתנה וביקורות ===== */
-let avail=load('avail',{}),waitlist=[],reviews=[],openPush=load('openpush',{on:true}).on!==false;
+let avail=load('avail',{}),waitlist=[],reviews=[],openPush=load('openpush',{on:true}).on!==false,updPush=load('updpush',{on:true}).on!==false;
 const WD=['א','ב','ג','ד','ה','ו','ש'];
 const toMin=x=>(+x.slice(0,2))*60+(+x.slice(3));
 const fmtH=m=>Math.floor(m/60)+(m%60?':30':'');
@@ -3966,6 +3969,7 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='addTime'&&st.ad){const v=(document.getElementById('cTime').value||'').trim();if(!/^\d{2}:\d{2}$/.test(v))return toast('בחרו שעה');if(isPastSlot(st.ad,v))return toast('אי אפשר לפתוח שעה שכבר עברה');const o=new Set(avail[st.ad]||[]);o.add(v);toast('השעה נוספה');setDay(st.ad,[...o].sort())}
   if(a==='allDay'&&st.ad){const l0=futureOnly(st.ad,TIMES),l=l0.length?l0:futureOnly(st.ad,EXTRA),keep=(avail[st.ad]||[]).filter(x=>isPastSlot(st.ad,x));if(!l.length&&!keep.length)return toast('כל השעות של היום כבר עברו');setDay(st.ad,[...new Set([...keep,...l])].sort())}
   if(a==='closeDay'&&st.ad)setDay(st.ad,[]);
+  if(a==='updPushT'){updPush=!updPush;try{localStorage.setItem('updpush',JSON.stringify({on:updPush}))}catch(e){}put('updpush',{on:updPush});renderAdmin();toast(updPush?'עדכונים ללקוחות: פועל':'עדכונים ללקוחות: כבוי');return}
   if(a==='openPushT'){openPush=!openPush;try{localStorage.setItem('openpush',JSON.stringify({on:openPush}))}catch(e){}put('openpush',{on:openPush});renderAdmin();toast(openPush?'התראות על תורים חדשים: פועל':'התראות על תורים חדשים: כבוי');return}
   if(a==='saveDay'){clearTimeout(_avT);Object.keys(avail).forEach(k=>{if(k<t||!avail[k].length)delete avail[k]});put('avail',avail);st.ad=null;renderAdmin();toast('נשמר ✓');return}
   if(a==='cpWd'&&st.ad){const o=avail[st.ad]||[];for(let d=1;d<=dim;d++){const s=iso(new Date(y,mo,d));if(s>=t&&wdOf(s)===wdOf(st.ad)){const oo=futureOnly(s,o);if(oo.length)avail[s]=oo;else delete avail[s]}}saveAvail();toast('השעות הועתקו');renderAdmin()}
