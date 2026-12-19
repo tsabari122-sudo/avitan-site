@@ -10,7 +10,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='6b121e0197';
+  var APP_VER='c1c75325f6';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +47,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:6b121e0197 */
+/* APPVER_TAG:c1c75325f6 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1086,7 +1086,7 @@ try{var _b=JSON.parse(localStorage.getItem('biz')||'null');if(_b)[_b.hero,_b.ava
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="המספרה שלי">
+<meta name="apple-mobile-web-app-title" content="המספרה של אביטן">
 <style>
 #splash::before{content:'';position:absolute;left:50%;top:50%;width:272px;height:272px;margin:-136px 0 0 -136px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,var(--od,#f59a2e));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));opacity:0;pointer-events:none}
 #splash::after{content:'המספרה שלי';position:absolute;left:0;right:0;top:calc(50% + 152px);text-align:center;font-weight:700;font-size:19px;letter-spacing:.08em;color:var(--text,#fff);opacity:.85;pointer-events:none}
@@ -1810,9 +1810,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-19s',title:'מה חדש באפליקציה',sub:'',items:[
- ['👥','בחירת לקוח בתור ידני','בהוספת תור ידני יש חיפוש: מקלידים שם או טלפון ובוחרים לקוח רשום — השם והטלפון ממולאים אוטומטית, והלקוח מקבל אישור והתראה','admin'],
- ['📣','התראה על תורים חדשים מהר יותר','פתחת עוד שעות? ההתראה ללקוחות יוצאת אחרי כמה דקות (ולא אחרי חצי שעה)','admin']
+const WN={id:'2026-12-19t',title:'מה חדש באפליקציה',sub:'',items:[
+ ['✂️','רואים מי עשה את השינוי','כשהספר קובע, מזיז או מבטל לך תור — בהתראה ובוואטסאפ כתוב שזה בוצע על ידי הספר','customer'],
+ ['📣','כל פתיחת שעות נשלחת','כל פעם שפותחים שעות חדשות, הלקוחות מקבלים התראה תוך כ-2 דקות','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2379,6 +2379,7 @@ $('#admin').addEventListener('click',async e=>{
     b.disabled=true;
     if(typeof rtTimer!=='undefined')clearTimeout(rtTimer);
     const ap=appts.find(x=>String(x.id)===b.dataset.id);
+    try{await firebase.firestore().collection('appointments').doc(String(b.dataset.id)).update({by_admin:true})}catch(e){} /* כדי שהלקוח ידע שהספר ביטל */
     const {data,error}=await sb.from('appointments').delete().eq('id',b.dataset.id).select('id');
     if(error||!data||!data.length){
       b.disabled=false;
