@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<script>/* האתר עבר ל-avitan-barbershop.web.app: מהכתובת הישנה מעבירים אוטומטית */
+(function(){try{if(!/github\.io$/.test(location.hostname))return;var u='https://avitan-barbershop.web.app/'+location.search+location.hash;
+var sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(!sa){location.replace(u);return}
+document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='movedOv';d.innerHTML='<div class="mvbox"><div class="mvi">💈</div><h2>האפליקציה עברה לכתובת חדשה</h2><p>כדי להמשיך לקבל עדכונים והתראות, פותחים את הכתובת החדשה ומוסיפים אותה שוב למסך הבית (ואת האייקון הישן אפשר למחוק).</p><a class="mvb" href="'+u+'" target="_blank" rel="noopener">פתיחת הכתובת החדשה</a><small>avitan-barbershop.web.app</small></div>';document.body.appendChild(d)})}catch(e){}})();
+</script>
+<style>#movedOv{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,6,4,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-family:Heebo,system-ui,sans-serif;direction:rtl;color:#fff}
+#movedOv .mvbox{max-width:360px;text-align:center;padding:28px 22px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 30px 70px rgba(0,0,0,.5)}
+#movedOv .mvi{font-size:44px}#movedOv h2{margin:10px 0 8px;font-size:21px}#movedOv p{margin:0 0 18px;font-size:14.5px;line-height:1.55;opacity:.85}
+#movedOv .mvb{display:block;padding:14px;border-radius:16px;font-weight:800;color:#1a1000;text-decoration:none;background:linear-gradient(135deg,#ffc06a,#f39320);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(243,147,32,.4)}
+#movedOv small{display:block;margin-top:10px;opacity:.6;direction:ltr}</style>
+
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta charset="utf-8">
@@ -10,7 +22,7 @@
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='b08e69c637';
+  var APP_VER='6bb2b7e2ac';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -47,7 +59,7 @@
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:b08e69c637 */
+/* APPVER_TAG:6bb2b7e2ac */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1830,8 +1842,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-19w',title:'מה חדש באפליקציה',sub:'',items:[
- ['🔒','שדה סיסמה חדש','במקום ריבועים — נקודות זוהרות נקיות, והפס המיותר מתחת לסיסמה הוסר בכניסה','all']
+const WN={id:'2026-12-19x',title:'מה חדש באפליקציה',sub:'',items:[
+ ['🌐','כתובת חדשה לאפליקציה','האפליקציה נמצאת עכשיו ב-avitan-barbershop.web.app. אם הוספתם אותה למסך הבית מהכתובת הישנה — הוסיפו אותה שוב מהכתובת החדשה','all'],
+ ['🔔','הפעילו שוב התראות','בכתובת החדשה צריך ללחוץ פעם אחת "הפעלה" כדי לקבל התראות','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
