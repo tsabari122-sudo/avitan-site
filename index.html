@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='72204b3584';
+  var APP_VER='f8e229ed8f';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:72204b3584 */
+/* APPVER_TAG:f8e229ed8f */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1347,6 +1347,31 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .arow .tm small.ipb i{width:7px;height:7px;border-radius:50%;background:rgb(var(--ac));box-shadow:0 0 0 0 rgba(var(--ac),.6);animation:ipPulse 1.4s infinite}
 @keyframes ipPulse{70%{box-shadow:0 0 0 8px rgba(var(--ac),0)}100%{box-shadow:0 0 0 0 rgba(var(--ac),0)}}
 </style>
+<style id="rev3">
+/* ===== ביקורות: עיצוב נקי בזכוכית ===== */
+.revadd.rv2{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.35)!important;padding:14px 16px!important;border-radius:22px!important}
+.revadd.rv2 .ri{width:42px!important;height:42px!important;border-radius:14px!important;color:#fff!important;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important}
+.revadd.rv2 .ri svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important}
+.revadd.rv2 b{font-size:15.5px!important;font-weight:700!important;letter-spacing:.1px}
+.revadd.rv2 .rch{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.revadd.rv2 .rs{display:none!important}
+.rform.rf2{gap:0!important;padding:26px 22px 22px!important;border-radius:28px!important;text-align:center;min-width:min(340px,86vw);
+ background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),0 24px 60px rgba(0,0,0,.55)!important}
+.rform.rf2>b{font-size:21px;font-weight:800;letter-spacing:.2px}
+.rform.rf2 .rsub{margin:6px 0 18px;color:var(--muted);font-size:13.5px}
+.rform.rf2 .stars-in{gap:6px!important}
+.rform.rf2 .stars-in button{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;color:rgba(255,255,255,.35)!important;font-size:0!important;transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s}
+.rform.rf2 .stars-in button svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;transition:.2s}
+.rform.rf2 .stars-in button.on{color:#ffc46b!important}
+.rform.rf2 .stars-in button.on svg{fill:url(#none);fill:#ffc46b;stroke:#ffd9a0;filter:drop-shadow(0 2px 8px rgba(255,170,60,.45))}
+.rform.rf2 .stars-in button:active{transform:scale(.85)}
+.rform.rf2 .rlbl{height:22px;margin:8px 0 14px;font-size:14px;font-weight:700;color:#ffd9a0;transition:.2s}
+.rform.rf2 textarea{text-align:right;border-radius:16px!important;min-height:88px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;margin:0 0 16px!important}
+.rform.rf2 .rsend{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:52px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;
+ background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 2px 1px rgba(255,255,255,.5),0 10px 26px rgba(0,0,0,.35);transition:.2s}
+.rform.rf2 .rsend:disabled{opacity:.4;cursor:default}
+.rform.rf2 .rsend:not(:disabled):active{transform:scale(.97)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1480,7 +1505,7 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
   </div>
   <h2>מה אומרים עלינו</h2>
   <div class="revmq" id="revRail" aria-label="ביקורות לקוחות"></div>
-  <div class="revrow"><button class="revadd rv2" id="revOpen" type="button"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></i><span><b>כתבו ביקורת</b><small>ספרו לנו איך היה אצלנו</small></span><em class="rs" aria-hidden="true">★★★★★</em></button><button class="revadd" id="revDel" type="button" hidden>מחיקת הביקורת שלי <i aria-hidden="true">×</i></button></div>
+  <div class="revrow"><button class="revadd rv2" id="revOpen" type="button"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></i><span><b>דרגו את הביקור</b><small>הדעה שלכם עוזרת לנו להשתפר</small></span><svg class="rch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="revadd" id="revDel" type="button" hidden>מחיקת הביקורת שלי <i aria-hidden="true">×</i></button></div>
 </section>
 
 <section class="screen" id="book">
@@ -1627,7 +1652,7 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
   <button class="cust-only" data-go="settingsScreen" aria-label="הגדרות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
 </nav>
 </div>
-<div class="lb" id="revLb" hidden role="dialog" aria-modal="true" aria-label="הוספת ביקורת"><div class="lbc"><div class="rform" id="revForm"><b>הוסיפו ביקורת</b><div class="stars-in" id="starIn" role="group" aria-label="דירוג"><button type="button" data-s="1" aria-label="1 כוכבים">★</button><button type="button" data-s="2" aria-label="2 כוכבים">★</button><button type="button" data-s="3" aria-label="3 כוכבים">★</button><button type="button" data-s="4" aria-label="4 כוכבים">★</button><button type="button" data-s="5" aria-label="5 כוכבים">★</button></div><textarea class="ctl" id="revTxt" rows="3" maxlength="200" placeholder="ספרו איך היה (לא חובה)"></textarea><button class="btn" id="revSend" type="button"><span>פרסום ביקורת</span><span class="go">✓</span></button></div><button class="lbx" id="revX" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<div class="lb" id="revLb" hidden role="dialog" aria-modal="true" aria-label="הוספת ביקורת"><div class="lbc"><div class="rform rf2" id="revForm"><b>איך היה אצלנו?</b><p class="rsub" id="revSub">בחרו דירוג, ואם בא לכם — כמה מילים</p><div class="stars-in" id="starIn" role="group" aria-label="דירוג"><button type="button" data-s="1" aria-label="1 כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button type="button" data-s="2" aria-label="2 כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button type="button" data-s="3" aria-label="3 כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button type="button" data-s="4" aria-label="4 כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button type="button" data-s="5" aria-label="5 כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button></div><div class="rlbl" id="revLbl">&nbsp;</div><textarea class="ctl" id="revTxt" rows="3" maxlength="200" placeholder="מה אהבתם? (לא חובה)"></textarea><button class="rsend" id="revSend" type="button" disabled><span>פרסום</span></button></div><button class="lbx" id="revX" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <div id="storyV" role="dialog" aria-label="סטורי"></div>
 <div id="galV" hidden role="dialog" aria-modal="true" aria-label="העבודות שלי"></div>
 <div id="storyC" role="dialog" aria-label="יצירת סטורי"></div>
@@ -1927,8 +1952,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20f',title:'מה חדש באפליקציה',sub:'',items:[
- ['🔐','שכחתם סיסמה?','במסך ההתחברות לוחצים "שכחתי סיסמה", מקבלים קוד בוואטסאפ, ובוחרים סיסמה חדשה','all']
+const WN={id:'2026-12-20g',title:'מה חדש באפליקציה',sub:'',items:[
+ ['⭐','דירוג בעיצוב חדש','מסך הביקורת עוצב מחדש: כוכבים נקיים, תיאור לכל דירוג, ופרסום בלחיצה','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -4173,7 +4198,7 @@ $('#revRail').addEventListener('click',e=>{
   const on=!c.classList.contains('open');document.querySelectorAll('#revRail .rev.mine').forEach(x=>x.classList.toggle('open',on));
 });
 function paintRevBtns(m){const o=$('#revOpen'),d=$('#revDel');if(!o||!d)return;
-  o.innerHTML=m?'<i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></i><span><b>עריכת הביקורת שלי</b><small>אפשר לשנות כוכבים וטקסט</small></span><em class="rs" aria-hidden="true">'+'★'.repeat(+m.stars||5)+'</em>':'<i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></i><span><b>כתבו ביקורת</b><small>ספרו לנו איך היה אצלנו</small></span><em class="rs" aria-hidden="true">★★★★★</em>';d.hidden=!m}
+  o.innerHTML=m?'<i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></i><span><b>הביקורת שלך</b><small>'+(+m.stars||5)+' מתוך 5 · לחצו לעריכה</small></span><svg class=\"rch\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/></svg>':'<i class="ri"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/></svg></i><span><b>דרגו את הביקור</b><small>הדעה שלכם עוזרת לנו להשתפר</small></span><svg class=\"rch\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/></svg>';d.hidden=!m}
 /* ===== פס נע רציף: ביקורות וקטלוג מוצרים — גלילה אוטומטית חלקה + גרירה ידנית ===== */
 const rails=[];
 function railLayout(el){
@@ -4237,7 +4262,7 @@ function renderRevs(){
 }
 let stars=0;
 $('#revOpen').onclick=()=>{const m=myRev();stars=m?+m.stars:0;$('#revTxt').value=m?(m.text||''):'';paintStars();
-  $('#revForm>b').textContent=m?'עריכת הביקורת שלי':'הוסיפו ביקורת';$('#revSend span').textContent=m?'עדכון הביקורת':'פרסום ביקורת';$('#revLb').hidden=false};
+  $('#revForm>b').textContent=m?'עריכת הביקורת שלך':'איך היה אצלנו?';$('#revSend span').textContent=m?'עדכון':'פרסום';$('#revLb').hidden=false};
 $('#revDel').onclick=async()=>{
   if(!user||!myRev())return;if(!confirm('למחוק את הביקורת שלך?'))return;
   const {data,error}=await sb.from('reviews').delete().eq('user_id',user.id).select();
@@ -4247,7 +4272,8 @@ $('#revDel').onclick=async()=>{
 };
 $('#revX').onclick=()=>{$('#revLb').hidden=true};
 $('#revLb').addEventListener('click',e=>{if(e.target.id==='revLb')e.target.hidden=true});
-const paintStars=()=>document.querySelectorAll('#starIn button').forEach(b=>b.classList.toggle('on',+b.dataset.s<=stars));
+const RLBL=['','לא משהו','יכול להיות יותר טוב','בסדר','טוב מאוד','מצוין!'];
+const paintStars=()=>{document.querySelectorAll('#starIn button').forEach(b=>b.classList.toggle('on',+b.dataset.s<=stars));const l=$('#revLbl');if(l)l.textContent=stars?RLBL[stars]:'\u00a0';const sb2=$('#revSend');if(sb2)sb2.disabled=!stars};
 $('#starIn').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;stars=+b.dataset.s;paintStars()});
 $('#revSend').onclick=async()=>{
   if(!user)return;if(!stars)return toast('בחרו דירוג בכוכבים');
