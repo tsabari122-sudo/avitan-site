@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='a6345437e6';
+  var APP_VER='1f04082b3d';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:a6345437e6 */
+/* APPVER_TAG:1f04082b3d */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1441,6 +1441,60 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .adleft.end{color:#ff9b8f}
 .adrow.off .adprev{opacity:.45;filter:grayscale(.6)}
 </style>
+<style id="svc2">
+/* ===== טיפולים: אריחים מרובעים + עריכה מהירה ===== */
+.svgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.svt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;aspect-ratio:1/1;padding:16px 14px;border-radius:24px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;overflow:hidden;isolation:isolate;
+ background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px rgba(0,0,0,.35);transition:transform .2s}
+.svt::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 70% at 100% 0,rgba(255,255,255,.16),transparent 60%)}
+.svt:active{transform:scale(.96)}
+.svt-ic{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.svt-ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.svt b{font-size:15.5px;line-height:1.25}
+.svt-m{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+.svt-m svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.svt-p{font-size:20px;font-weight:800;display:flex;align-items:baseline;gap:6px}
+.svt-p s{font-size:13px;font-weight:600;color:var(--muted)}
+.svt-tag{position:absolute;top:18px;left:14px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;color:#ffe3bd;background:rgba(255,160,60,.14);border:1px solid rgba(255,190,120,.4)}
+.svt.sale{border-color:rgba(255,190,120,.35)}
+.svt.add{align-items:center;justify-content:center;border-style:dashed;border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.03)}
+.svt-plus{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.svt-plus svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.svsh{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}
+.svsh-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:svf .25s ease}
+.svsh-p{position:relative;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;animation:svu .35s cubic-bezier(.2,.9,.3,1);
+ background:linear-gradient(170deg,rgba(44,44,50,.86),rgba(18,18,22,.94));-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),0 -20px 50px rgba(0,0,0,.5)}
+@keyframes svu{from{transform:translateY(100%)}to{transform:none}}@keyframes svf{from{opacity:0}}
+.svsh-g{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:0 auto 14px}
+.svsh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.svsh-h b{font-size:19px}
+.svsh-x{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.svsh-x svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.svsh .lbl{display:block;font-size:12.5px;color:var(--muted);margin:10px 2px 6px}
+.svsh .ctl{margin:0}
+.svsale{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.svsale b{font-size:15px;display:block}.svsale small{font-size:12px;color:var(--muted)}
+.svsw{all:unset;cursor:pointer;flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:.25s}
+.svsw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.svsw.on{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));box-shadow:0 0 14px rgba(255,255,255,.3)}
+.svsw.on i{right:23px;background:#1b1d24}
+.svsale-in{margin-top:4px}
+.svsave{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:54px;margin-top:18px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 2px 1px rgba(255,255,255,.5),0 10px 26px rgba(0,0,0,.35)}
+.svsave:active{transform:scale(.97)}
+.svdel{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:10px;font-size:14px;font-weight:700;color:#ff9b8f}
+.svdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+s.wasp{opacity:.6;margin-inline-end:2px}
+.sc-sale{display:flex;flex-direction:column;align-items:center;gap:2px;margin-inline-start:auto;margin-left:6px}
+.sc-sale s{font-size:13px;color:var(--muted)}.sc-sale em{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#ffe3bd;background:rgba(255,160,60,.16);border:1px solid rgba(255,190,120,.4)}
+/* ===== שליחת הודעות: זכוכית ===== */
+#admin .tabs button[data-act^="osp"]{border-radius:14px}
+#admin .tabs button[data-act^="osp"][aria-pressed="true"]{color:#fff!important;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 60%,rgba(255,255,255,.16))!important;border:1px solid rgba(255,255,255,.34)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.3)!important}
+.ospsend{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 2px 1px rgba(255,255,255,.5),0 10px 26px rgba(0,0,0,.35)}
+.ospsend svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ospsend[disabled]{opacity:.5}
+.osptpl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:2px 0 4px}
+.osptpl::-webkit-scrollbar{display:none}
+.osptpl button{all:unset;cursor:pointer;flex:none;padding:9px 14px;border-radius:99px;font-size:13px;font-weight:700;color:var(--text);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -2021,8 +2075,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20j',title:'מה חדש באפליקציה',sub:'',items:[
- ['⏱️','כמה זמן מודעה מוצגת','בוחרים 12 שעות, 24 שעות, זמן משלכם או תמיד — והמודעה יורדת לבד בזמן','admin']
+const WN={id:'2026-12-20k',title:'מה חדש באפליקציה',sub:'',items:[
+ ['✂️','טיפולים בעיצוב חדש','אריחים מרובעים, עריכה מהירה בלחיצה, הוספה ומחיקה של טיפולים ומבצע על כל טיפול','admin'],
+ ['🏷️','מבצעים על טיפולים','כשיש מבצע רואים את המחיר הרגיל מחוק ואת מחיר המבצע','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2089,7 +2144,7 @@ function renderHome(){
   renderExtras();
   const h=new Date().getHours();
   const g=h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב';$('#hello').textContent=g+(user?', '+user.name.split(' ')[0]:'')+'!';
-  $('#svcs').innerHTML=SERVICES.map((s,i)=>`<button class="svc" data-i="${i}" aria-pressed="${i===st.svc}"><span class="ic">${s.i}</span><b>${s.n}</b><small>${s.m} דק׳ · ₪${s.p}</small></button>`).join('');
+  $('#svcs').innerHTML=SERVICES.map((s,i)=>`<button class="svc" data-i="${i}" aria-pressed="${i===st.svc}"><span class="ic">${s.i}</span><b>${s.n}</b><small>${s.m} דק׳ · ${+s.was>+s.p?`<s class="wasp">₪${s.was}</s> `:''}₪${s.p}</small></button>`).join('');
   paintNextBox();
 }
 $('#svcs').addEventListener('click',e=>{const b=e.target.closest('.svc');if(!b)return;st.svc=+b.dataset.i;st.svcPicked=true;st.qty=1;st.nextStep=1;st.time=null;go('book')});
@@ -2119,7 +2174,7 @@ function renderSvcStep(){
   $('#bk1Sub').textContent=biz&&biz.name?'('+biz.name+')':'';
   const q=st.qty||1;
   $('#svList').innerHTML=SERVICES.map((v,i)=>{const on=st.svcPicked&&i===st.svc;
-    return `<div class="svc svcard${on?' on':''}" role="radio" tabindex="0" data-bs="${i}" aria-pressed="${on}" aria-checked="${on}"><span class="sc-i"><b>${esc(v.n)}</b>${v.d?`<span class="sc-d">${esc(v.d)}</span>`:''}<span class="sc-t">${CLK}${v.m*(on?q:1)} דק׳</span></span><span class="sc-p">₪${on?`<span class="roll" data-k="sp${i}" data-v="${v.p*q}">${v.p*q}</span>`:v.p}</span>${on?`<div class="sc-q"><span>כמה תורים</span><div class="qty"><button type="button" data-q="1" aria-label="הוספה">+</button><b>${q}</b><button type="button" data-q="-1" aria-label="הפחתה" ${q<=1?'disabled':''}>−</button></div></div>`:''}</div>`}).join('');
+    return `<div class="svc svcard${on?' on':''}" role="radio" tabindex="0" data-bs="${i}" aria-pressed="${on}" aria-checked="${on}"><span class="sc-i"><b>${esc(v.n)}</b>${v.d?`<span class="sc-d">${esc(v.d)}</span>`:''}<span class="sc-t">${CLK}${v.m*(on?q:1)} דק׳</span></span>${+v.was>+v.p?`<span class="sc-sale"><s>₪${v.was}</s><em>מבצע</em></span>`:''}<span class="sc-p">₪${on?`<span class="roll" data-k="sp${i}" data-v="${v.p*q}">${v.p*q}</span>`:v.p}</span>${on?`<div class="sc-q"><span>כמה תורים</span><div class="qty"><button type="button" data-q="1" aria-label="הוספה">+</button><b>${q}</b><button type="button" data-q="-1" aria-label="הפחתה" ${q<=1?'disabled':''}>−</button></div></div>`:''}</div>`}).join('');
   $('#svNext').disabled=!st.svcPicked;
 }
 const QTY_MAX=6;
@@ -2503,8 +2558,21 @@ function moreTab(){
   }
   let h=`<button class="back" type="button" data-act="subBack">› חזרה</button><h2 style="margin-top:6px">${subs[st.sub][0]}</h2>`;
   if(st.sub==='svc'){
-    h+=SERVICES.map((s,i)=>`<div class="appt"><span class="lbl">שם הטיפול</span><input class="ctl" data-k="n" data-i="${i}" value="${esc(s.n)}"><span class="lbl">תיאור קצר</span><input class="ctl" data-k="d" data-i="${i}" value="${esc(s.d||'')}" placeholder="למשל: עד גיל 9"><div class="two"><div><span class="lbl">מחיר (₪)</span><input class="ctl" data-k="p" data-i="${i}" type="number" inputmode="numeric" min="1" value="${s.p}" style="margin:0"></div><div><span class="lbl">משך (דקות)</span><input class="ctl" data-k="m" data-i="${i}" type="number" inputmode="numeric" min="5" step="5" value="${s.m}" style="margin:0"></div></div></div>`).join('');
-    h+='<button class="btn" type="button" data-act="saveSvc"><span>שמירת שינויים</span><span class="go">✓</span></button>';
+    const CLK2='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    h+=`<p class="muted" style="margin:-4px 2px 14px">לוחצים על טיפול כדי לערוך מחיר, משך או לעשות מבצע</p><div class="svgrid">${SERVICES.map((v,i)=>{const sale=+v.was>+v.p;return `<button type="button" class="svt${sale?' sale':''}" data-act="svE" data-i="${i}"><span class="svt-ic">${v.i||''}</span>${sale?`<span class="svt-tag">מבצע</span>`:''}<b>${esc(v.n)}</b><span class="svt-m">${CLK2}${v.m} דק׳</span><span class="svt-p">${sale?`<s>₪${v.was}</s>`:''}₪${v.p}</span></button>`}).join('')}<button type="button" class="svt add" data-act="svE" data-i="new"><span class="svt-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>טיפול חדש</b></button></div>`;
+    if(st.svE!=null){
+      const isNew=st.svE==='new',v=isNew?{n:'',d:'',p:'',m:30}:SERVICES[st.svE]||{},sale=st.svSale!=null?st.svSale:+v.was>+v.p,reg=sale&&+v.was>+v.p?v.was:v.p;
+      h+=`<div class="svsh" id="svSh"><div class="svsh-bg" data-act="svX"></div><div class="svsh-p"><div class="svsh-g"></div>
+        <div class="svsh-h"><b>${isNew?'טיפול חדש':esc(v.n)}</b><button type="button" class="svsh-x" data-act="svX" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+        <label class="lbl">שם הטיפול</label><input class="ctl" id="svN" value="${esc(v.n||'')}" maxlength="40">
+        <label class="lbl">תיאור קצר</label><input class="ctl" id="svD" value="${esc(v.d||'')}" placeholder="למשל: עד גיל 9" maxlength="60">
+        <div class="two"><div><label class="lbl">${sale?'מחיר רגיל (₪)':'מחיר (₪)'}</label><input class="ctl" id="svP" type="number" inputmode="numeric" min="1" value="${esc(String(reg||''))}"></div><div><label class="lbl">משך (דקות)</label><input class="ctl" id="svM" type="number" inputmode="numeric" min="5" step="5" value="${esc(String(v.m||30))}"></div></div>
+        <div class="svsale"><div><b>מבצע</b><small>הלקוחות רואים את המחיר הרגיל מחוק ואת מחיר המבצע</small></div><button type="button" class="svsw${sale?' on':''}" data-act="svSale" aria-pressed="${sale}"><i></i></button></div>
+        ${sale?`<div class="svsale-in"><label class="lbl">מחיר במבצע (₪)</label><input class="ctl" id="svS" type="number" inputmode="numeric" min="1" value="${esc(String(sale&&+v.was>+v.p?v.p:''))}" placeholder="למשל ${Math.max(1,Math.round((+reg||50)*0.8))}"></div>`:''}
+        <button type="button" class="svsave" data-act="svSave">${isNew?'הוספת הטיפול':'שמירה'}</button>
+        ${isNew?'':`<button type="button" class="svdel" data-act="svDel"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>מחיקת הטיפול</button>`}
+      </div></div>`;
+    }
   }
   if(st.sub==='ads'){
     const ti=st.adT!=null?st.adT:'',tx=st.adX!=null?st.adX:'';
@@ -2648,6 +2716,18 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='unblock'){const bl=blocks[+b.dataset.i];
     const {error}=await sb.from('blocks').delete().eq('id',bl.id);if(error)return toast('ההסרה נכשלה');
     blocks.splice(+b.dataset.i,1);toast('החסימה הוסרה');renderAdmin()}
+  if(a==='svE'){st.svE=b.dataset.i==='new'?'new':+b.dataset.i;st.svSale=null;renderAdmin();return}
+  if(a==='svX'){st.svE=null;st.svSale=null;renderAdmin();return}
+  if(a==='svSale'){const keep={n:$('#svN').value,d:$('#svD').value,p:$('#svP').value,m:$('#svM').value};st.svSale=!(st.svSale!=null?st.svSale:b.getAttribute('aria-pressed')==='true');renderAdmin();$('#svN').value=keep.n;$('#svD').value=keep.d;$('#svP').value=keep.p;$('#svM').value=keep.m;return}
+  if(a==='svSave'){
+    const n=$('#svN').value.trim(),d=$('#svD').value.trim(),reg=+$('#svP').value,m=+$('#svM').value,saleOn=!!document.querySelector('.svsw.on'),sp=saleOn?+(($('#svS')||{}).value):0;
+    if(!n)return toast('כתבו שם לטיפול');if(!(reg>0))return toast('כתבו מחיר');if(!(m>0))return toast('כתבו משך בדקות');
+    if(saleOn&&!(sp>0&&sp<reg))return toast('מחיר המבצע צריך להיות נמוך מהמחיר הרגיל');
+    const item=saleOn?{n,d,m,p:sp,was:reg}:{n,d,m,p:reg};
+    const next=st.svE==='new'?[...SERVICES,mkSvcs([item])[0]]:SERVICES.map((x,i)=>i===st.svE?{...x,...item,...(saleOn?{}:{was:undefined})}:x);
+    if(SERVICES.some((x,i)=>i!==st.svE&&x.n===n))return toast('כבר יש טיפול בשם הזה');
+    SERVICES=next;put('svcs',SERVICES.map(({n,m,p,d,was})=>(+was>+p?{n,m,p,d,was}:{n,m,p,d})));st.svE=null;st.svSale=null;toast(saleOn?'המבצע נשמר':'הטיפול נשמר');renderAdmin();return}
+  if(a==='svDel'){if(SERVICES.length<=1)return toast('חייב להישאר לפחות טיפול אחד');if(!confirm('למחוק את "'+SERVICES[st.svE].n+'"?'))return;SERVICES=SERVICES.filter((x,i)=>i!==st.svE);if(st.svc>=SERVICES.length)st.svc=0;put('svcs',SERVICES.map(({n,m,p,d,was})=>(+was>+p?{n,m,p,d,was}:{n,m,p,d})));st.svE=null;toast('הטיפול נמחק');renderAdmin();return}
   if(a==='saveSvc'){
     let ok=true;
     const next=SERVICES.map((s,i)=>{const g=k=>document.querySelector(`[data-k="${k}"][data-i="${i}"]`).value;const n=g('n').trim(),d=g('d').trim(),p=+g('p'),m=+g('m');if(!n||!(p>0)||!(m>0))ok=false;return {...s,n,d,p,m}});
@@ -4497,6 +4577,7 @@ async function pushLoadUsers(){
   if(!pushUsers.length){try{const {data,error}=await sb.functions.invoke('send-push',{body:{action:'users'}});pushUsers=!error&&data&&data.users||[]}catch(e){}}
   if(st.view==='admin'&&st.sub==='osp')renderAdmin();
 }
+const OSP_TPL=[['מבצע','מבצע השבוע','10% הנחה על תספורת עד סוף השבוע. קובעים באפליקציה'],['תורים פנויים','נפתחו תורים','יש תורים פנויים השבוע, מי שמהיר תופס'],['המספרה סגורה','עדכון שעות','המספרה סגורה מחר. נתראה ביום שאחרי'],['תודה','תודה רבה','תודה שאתם איתנו! מחכים לראות אתכם שוב']];
 function pushForm(){
   const one=st.pAud==='one';
   if(one&&pushUsers===null&&!st.pLoad){st.pLoad=1;pushLoadUsers()}
@@ -4506,12 +4587,13 @@ function pushForm(){
 
   <div class="tabs" role="group" aria-label="נמענים" style="margin-bottom:14px"><button type="button" data-act="ospAud" data-v="all" aria-pressed="${!one}">כל הלקוחות</button><button type="button" data-act="ospAud" data-v="one" aria-pressed="${one}">לקוח מסוים</button></div>
   ${one?`<select class="ctl" id="pUser" aria-label="בחירת לקוח"><option value="">${pushUsers===null?'טוען לקוחות...':'בחרו לקוח'}</option>${(pushUsers||[]).map(u=>`<option value="${esc(u.id)}"${u.id===st.pUser?' selected':''}>${esc(u.name||'ללא שם')}${u.phone?' · '+esc(u.phone):''}</option>`).join('')}</select>`:''}
+  <div class="osptpl">${OSP_TPL.map((t,i)=>`<button type="button" data-act="ospTpl" data-i="${i}">${esc(t[0])}</button>`).join('')}</div>
   <input class="ctl" id="pTitle" placeholder="${wa?'כותרת (לא חובה)':'כותרת'}" maxlength="60" value="${esc(st.pT||'')}">
   <textarea class="ctl" id="pBody" rows="3" placeholder="תוכן ההודעה" maxlength="${wa?1000:180}" style="resize:none">${esc(st.pB||'')}</textarea>
   <input class="ctl" id="pLink" type="url" dir="ltr" placeholder="קישור (לא חובה) https://..." value="${esc(st.pL||'')}">
-  <button class="btn" type="button" data-act="ospSend"${st.pBusy?' disabled':''}><span>${st.pBusy?'שולח...':(wa?'שליחה בוואטסאפ':'שליחת התראה')}</span><span class="go">←</span></button>
+  <button class="ospsend" type="button" data-act="ospSend"${st.pBusy?' disabled':''}><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>${st.pBusy?'שולח...':(wa?'שליחה בוואטסאפ':'שליחת התראה')}</button>
   <p class="muted" style="margin-top:12px">${esc(st.pRes||'')}</p>
-  ${wa?'':'<button class="btn ghost" type="button" data-act="pushOn"><span>הפעלת התראות במכשיר הזה</span><span class="go">🔔</span></button>'}`;
+  ${wa?'':'<button class="btn ghost" type="button" data-act="pushOn"><span>הפעלת התראות במכשיר הזה</span></button>'}`;
 }
 async function pushSend(){
   if(st.pBusy)return;
@@ -4540,6 +4622,7 @@ $('#admin').addEventListener('click',e=>{
   if(a==='ospCh'){st.pCh=b.dataset.v;return renderAdmin()}
   if(a==='ospAud'){st.pAud=b.dataset.v;return renderAdmin()}
   if(a==='ospSend')return pushSend();
+  if(a==='ospTpl'){const t=OSP_TPL[+b.dataset.i];if(t){st.pT=t[1];st.pB=t[2];renderAdmin()}return}
 
 });
 /* ===== קטלוג מוצרים, סל לתור, כפתור החלקה ===== */
