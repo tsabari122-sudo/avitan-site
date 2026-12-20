@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ef189ce019';
+  var APP_VER='72204b3584';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:ef189ce019 */
+/* APPVER_TAG:72204b3584 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1927,8 +1927,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20e',title:'מה חדש באפליקציה',sub:'',items:[
- ['✂️','"בטיפול" בזמן התספורת','תור שמתחיל נשאר ברשימה עם סימון "בטיפול" עד שנגמר לפי משך הטיפול — ורק אז עובר להיסטוריה','admin']
+const WN={id:'2026-12-20f',title:'מה חדש באפליקציה',sub:'',items:[
+ ['🔐','שכחתם סיסמה?','במסך ההתחברות לוחצים "שכחתי סיסמה", מקבלים קוד בוואטסאפ, ובוחרים סיסמה חדשה','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2657,7 +2657,7 @@ function setAuthMode(m){
   $('#aPass').autocomplete=m==='login'?'current-password':'new-password';
   if(typeof pinReset==='function')pinReset();
   $('#authGo').firstElementChild.textContent=m==='login'?'התחברות':'יצירת חשבון';
-  $('#forgotRow').hidden=m!=='login'||!OTP_ON;
+  $('#forgotRow').hidden=m!=='login';
   $('#authErr').textContent='';
 }
 function askOut(){if(confirm('בטוחים שרוצים להתנתק?'))logout()}
@@ -2703,7 +2703,7 @@ async function botPost(path,body){
   try{
     const r=await fetch(OTP_URL+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
     let d={};try{d=await r.json()}catch(_){}
-    return{ok:r.ok,status:r.status,error:d.error||''};
+    return{ok:r.ok,status:r.status,error:d.error||'',data:d};
   }catch(e){return{ok:false,status:0,error:'offline'}}
   finally{clearTimeout(to)}
 }
@@ -2719,7 +2719,7 @@ function otpView(on){
   document.querySelector('.auth-pass-field').hidden=on||PIN_LOGIN;if($('#pinBox'))$('#pinBox').hidden=on||!PIN_LOGIN;
   $('#aNameBox').hidden=on||!signup;$('#aAccentBox').hidden=on||!signup;
   $('#otpBox').hidden=!on;
-  $('#forgotRow').hidden=on||!(authMode==='login')||!OTP_ON;
+  $('#forgotRow').hidden=on||!(authMode==='login');
   $('#authGo').firstElementChild.textContent=on?(signup?'אימות ויצירת חשבון':'אימות והתחברות'):(signup?'יצירת חשבון':'התחברות');
   if(on){$('#aCode').value='';$('#otpBoxes').classList.remove('bad','back','ok');$('#aCode').readOnly=false;otpPaint();otpCooldown();setTimeout(()=>{try{$('#aCode').focus()}catch(e){}},60)}
   else clearInterval(otpTimer);
@@ -2919,9 +2919,8 @@ $('#authForm').addEventListener('submit',async e=>{
   }catch(ex){err('אין חיבור לשרת, נסו שוב')}
   finally{btn.disabled=false;btn.classList.remove('loading','done')}
 });
-/* ===== שכחתי סיסמה: קוד אימות בוואטסאפ ואז סיסמה חדשה =====
-   דורש להריץ את reset-password.sql ב-Supabase (request_password_reset / check_reset_code / reset_password) */
-const resetErrMsg=m=>/too_many/i.test(m)?'ביקשתם יותר מדי קודים. נסו שוב בעוד כמה דקות':/invalid_phone/i.test(m)?'מספר הטלפון לא תקין':/weak_password/i.test(m)?'הסיסמה צריכה להכיל לפחות 6 תווים':/could not find|does not exist|not found/i.test(m)?'שירות איפוס הסיסמה לא מותקן בשרת. יש להריץ את reset-password.sql ב-Supabase':'משהו השתבש, נסו שוב';
+/* ===== שכחתי סיסמה: הבוט שולח קוד בוואטסאפ ← בודקים קוד ← סיסמה חדשה (השרת של הבוט מעדכן את הסיסמה) ===== */
+const resetErrMsg=m=>/no_account/i.test(m)?'לא מצאנו חשבון עם המספר הזה. אפשר להירשם':/bad_code/i.test(m)?'הקוד שגוי או שפג תוקפו. אפשר לבקש קוד חדש':/offline|bot_offline|send_failed/i.test(m)?'שירות הקודים לא זמין כרגע, נסו שוב בעוד דקה':/too_many/i.test(m)?'ביקשתם יותר מדי קודים. נסו שוב בעוד כמה דקות':/invalid_phone/i.test(m)?'מספר הטלפון לא תקין':/weak_password/i.test(m)?'הסיסמה צריכה להכיל לפחות 6 תווים':/could not find|does not exist|not found/i.test(m)?'שירות איפוס הסיסמה לא מותקן בשרת. יש להריץ את reset-password.sql ב-Supabase':'משהו השתבש, נסו שוב';
 let rst=null,rstTimer=0;
 function rstCooldown(){
   const b=$('#rResend');let n=30;clearInterval(rstTimer);
@@ -2936,7 +2935,7 @@ function rstView(step){
   $('#rStep1').hidden=step!==1;$('#rStep2').hidden=step!==2;$('#rStep3').hidden=step!==3;
   $('#resetGo').firstElementChild.textContent=step===1?'שליחת קוד':step===2?'המשך':'שמירת סיסמה והתחברות';
   $('#rInfo').textContent=step===1?'הזינו את מספר הטלפון שלכם ונשלח אליו קוד אימות בוואטסאפ.'
-    :step===2?'אם קיים חשבון עם המספר '+rst.phone+', שלחנו קוד אימות בוואטסאפ. אם הקוד לא הגיע, ודאו שהמספר נכון ורשום בוואטסאפ.'
+    :step===2?'שלחנו קוד אימות בוואטסאפ למספר '+rst.phone+'. הזינו אותו כאן.'
     :'האימות עבר. בחרו סיסמה חדשה.';
   if(step===2){$('#rCode').value='';rstCooldown();setTimeout(()=>{try{$('#rCode').focus()}catch(e){}},60)}
   else clearInterval(rstTimer);
@@ -2951,10 +2950,10 @@ $('#forgotBtn').addEventListener('click',()=>{
 $('#resetCancel').addEventListener('click',()=>{rstView(0);setAuthMode('login')});
 $('#rBack').addEventListener('click',()=>{rst={step:1,phone:rst?rst.phone:'',code:''};rstView(1)});
 $('#rResend').addEventListener('click',async()=>{
-  if(!rst||!sb)return;const b=$('#rResend');b.disabled=true;$('#resetErr').textContent='';
+  if(!rst)return;const b=$('#rResend');b.disabled=true;$('#resetErr').textContent='';
   try{
-    const {error}=await sb.rpc('request_password_reset',{p_phone:rst.phone});
-    if(error){$('#resetErr').textContent=resetErrMsg(error.message||'');b.disabled=false;return}
+    const r=await botPost('/otp/reset-request',{phone:rst.phone});
+    if(!r.ok){$('#resetErr').textContent=resetErrMsg(r.status===0?'offline':r.error);b.disabled=false;return}
     toast('נשלח קוד חדש');rstCooldown();
   }catch(_){$('#resetErr').textContent='אין חיבור לשרת, נסו שוב';b.disabled=false}
 });
@@ -2966,33 +2965,32 @@ $('#resetForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!rst)return;
   const err=t=>{$('#resetErr').textContent=t};
-  if(!sb)return err('לא ניתן להתחבר לשרת. בדקו חיבור לאינטרנט ורעננו');
   const btn=$('#resetGo');err('');
   try{
     if(rst.step===1){
       const ph=normPhone($('#rPhone').value);
       if(ph.length<9||ph.length>12)return err('הזינו מספר טלפון תקין');
       btn.disabled=true;
-      const {error}=await sb.rpc('request_password_reset',{p_phone:ph});
-      if(error)return err(resetErrMsg(error.message||''));
+      const r=await botPost('/otp/reset-request',{phone:ph});
+      if(!r.ok)return err(resetErrMsg(r.status===0?'offline':r.error));
       rst={step:2,phone:ph,code:''};rstView(2);
     }else if(rst.step===2){
       const code=$('#rCode').value.replace(/\D/g,'');
       if(code.length!==6)return err('הזינו את קוד האימות בן 6 הספרות');
       btn.disabled=true;
-      const {data,error}=await sb.rpc('check_reset_code',{p_phone:rst.phone,p_code:code});
-      if(error)return err(resetErrMsg(error.message||''));
-      if(data!==true){$('#rCode').select();return err('הקוד שגוי או שפג תוקפו. אפשר לבקש קוד חדש')}
+      const r=await botPost('/otp/reset-check',{phone:rst.phone,code});
+      if(!r.ok){$('#rCode').select();return err(resetErrMsg(r.status===0?'offline':r.error))}
       rst.code=code;rst.step=3;rstView(3);
     }else{
       const pw=$('#rNewPass').value;
       if(pw.length<6)return err('הסיסמה צריכה להכיל לפחות 6 תווים');
       btn.disabled=true;
-      const {data,error}=await sb.rpc('reset_password',{p_phone:rst.phone,p_code:rst.code,p_new_password:pw});
-      if(error)return err(resetErrMsg(error.message||''));
+      const rr=await botPost('/otp/reset',{phone:rst.phone,code:rst.code,password:pw});
+      if(!rr.ok&&rr.error!=='bad_code')return err(resetErrMsg(rr.status===0?'offline':rr.error));
+      const data=rr.ok&&rr.data.email;
       if(!data){rst={step:1,phone:rst.phone,code:''};rstView(1);return err('הקוד פג תוקף או שלא נמצא חשבון. נסו שוב מההתחלה')}
       /* הטלפון כבר אומת בוואטסאפ, אז נכנסים ישר עם הסיסמה החדשה */
-      const r=await sb.auth.signInWithPassword({email:data,password:pw});
+      const r=sb?await sb.auth.signInWithPassword({email:data,password:pw}):{error:1};
       rstView(0);
       if(r.error||!r.data||!r.data.session){setAuthMode('login');toast('הסיסמה עודכנה. אפשר להתחבר');return}
       pwSave(r.data.user.id,pw);
