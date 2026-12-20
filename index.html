@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ca09b9d060';
+  var APP_VER='ef189ce019';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:ca09b9d060 */
+/* APPVER_TAG:ef189ce019 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1341,6 +1341,12 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .sheet .lkn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.sheet .lkn small{opacity:.6;font-size:12.5px;direction:ltr;text-align:right}
 .sheet .lke{text-align:center;opacity:.65;padding:14px 0}
 </style>
+<style id="inprog1">
+.arow.ip{border-color:rgba(var(--ac),.65)!important;box-shadow:0 0 0 1px rgba(var(--ac),.35),0 0 26px rgba(var(--ac),.22),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.arow .tm small.ipb{display:flex;align-items:center;justify-content:center;gap:5px;color:rgb(var(--ac));font-weight:800}
+.arow .tm small.ipb i{width:7px;height:7px;border-radius:50%;background:rgb(var(--ac));box-shadow:0 0 0 0 rgba(var(--ac),.6);animation:ipPulse 1.4s infinite}
+@keyframes ipPulse{70%{box-shadow:0 0 0 8px rgba(var(--ac),0)}100%{box-shadow:0 0 0 0 rgba(var(--ac),0)}}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1914,14 +1920,15 @@ function refreshToday(){
   if(user&&['home','book','mine'].includes(st.view))go(st.view);
 }
 setInterval(()=>{if(!document.hidden)refreshToday()},60000);
+/* רענון רשימת התורים של הספר כל 30 שנ׳ — כדי ש"בטיפול" יתחלף ותור שהסתיים יעבור להיסטוריה */
+setInterval(()=>{try{if(document.hidden||st.view!=='admin'||st.addOpen)return;const f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))return;if(document.querySelector('.sheet.on,.bsheet.on,#storyV:not([hidden])'))return;renderAdmin()}catch(e){}},30000);
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('tab-hidden',document.hidden);if(!document.hidden)refreshToday()});
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20d',title:'מה חדש באפליקציה',sub:'',items:[
- ['❤️','מי עשה לייק לסטורי','בסטורי לוחצים על מונה הלייקים ורואים מי עשה לייק — שם, טלפון ומתי','admin'],
- ['⚙️','מתגי התראות עברו להגדרות','המתגים של התראות ללקוחות (תורים חדשים, מחירים ומבצעים) נמצאים עכשיו בהגדרות','admin']
+const WN={id:'2026-12-20e',title:'מה חדש באפליקציה',sub:'',items:[
+ ['✂️','"בטיפול" בזמן התספורת','תור שמתחיל נשאר ברשימה עם סימון "בטיפול" עד שנגמר לפי משך הטיפול — ורק אז עובר להיסטוריה','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2117,6 +2124,8 @@ function cdLabel(ts){const H=(n,a,b,c)=>n===1?a:n===2?b:n+' '+c,p=n=>String(n).p
 const STAY_MIN=30;
 /* משך התור בפועל (דקות) – לפי הטיפול, לא זמן קבוע */
 const apptDur=a=>{const m=+(a.min!=null?a.min:a.minutes);return m>0?m:STAY_MIN};
+/* דקות מתחילת היום: התחלה, סוף (לפי משך הטיפול) ועכשיו */
+const stM=a=>{const [h,m]=String(a.time||'0:0').split(':').map(Number);return h*60+(m||0)},enM=a=>stM(a)+apptDur(a),nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 /* רגע סיום התור = שעת ההתחלה + משך הטיפול */
 const apptEndTs=a=>{const d=apptAt(a);return isNaN(d)?NaN:d.getTime()+apptDur(a)*60000};
 const isPastAppt=a=>{const d=apptAt(a);return isNaN(d)?a.date<iso(today):apptEndTs(a)<=Date.now()};
@@ -2254,7 +2263,7 @@ function histView(t){
   const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5);
   const R={week:7,month:30,q:90},rg=st.histR||'week',from=iso(new Date(Date.now()-(R[rg]-1)*864e5));
   const map=new Map();(histData||[]).concat(appts).forEach(a=>map.set(String(a.id),a));
-  const past=[...map.values()].filter(a=>(a.date<t||(a.date===t&&hm(a.time)<nowHM))&&a.date>=from)
+  const past=[...map.values()].filter(a=>(a.date<t||(a.date===t&&enM(a)<=nowM()))&&a.date>=from)
     .sort((a,b)=>a.date===b.date?hm(b.time).localeCompare(hm(a.time)):b.date.localeCompare(a.date));
   const sum=past.reduce((n,a)=>n+(+a.price||0),0),cust=new Set(past.map(a=>a.phone||a.name)).size;
   const contact=p=>p?`<a class="ib" href="tel:${tel(p)}" aria-label="התקשרות">${IC.call}</a><a class="ib" href="https://wa.me/${wa(p)}" target="_blank" rel="noopener" aria-label="וואטסאפ">${IC.wa}</a>`:'';
@@ -2310,19 +2319,19 @@ function apptsTab(up,td,t){
   if(st.hist)return histView(t);
   const wl=waitlist.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   const contact=p=>p?`<a class="ib" href="tel:${tel(p)}" aria-label="התקשרות">${IC.call}</a><a class="ib" href="https://wa.me/${wa(p)}" target="_blank" rel="noopener" aria-label="וואטסאפ">${IC.wa}</a>`:'';
-  const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5),nxA=td.find(a=>hm(a.time)>=nowHM),doneN=td.filter(a=>hm(a.time)<nowHM).length,rev=td.reduce((n,a)=>n+a.price,0);
+  const hm=x=>String(x||'').padStart(5,'0'),nowHM=new Date().toTimeString().slice(0,5),nxA=td.find(a=>stM(a)>=nowM()),doneN=td.filter(a=>enM(a)<=nowM()).length,rev=td.reduce((n,a)=>n+a.price,0);
   let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b><button type="button" class="livechip off" id="liveCard" data-act="liveInfo"><i class="ld"></i><b class="ln">–</b><small>באתר עכשיו</small></button></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.filter(a=>!(a.date===t&&hm(a.time)<nowHM)).length}</b><span>תורים קרובים</span></div></div></div>`;
   h+=`<div class="qact"><button type="button" class="qt add${st.addOpen?' on':''}" data-act="toggleAdd"><i>${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M12 10.5v6M9 13.5h6"/></svg>'}</i><b>${st.addOpen?'סגירה':'תור ידני'}</b><small>${st.addOpen?'ביטול ההוספה':'הוספה בלחיצה'}</small></button><button type="button" class="qt" data-act="hist"><i>${HIC}</i><b>היסטוריה</b><small>${doneN?doneN+' עברו היום':'תורים שעברו'}</small></button></div>`;
   {const wlN=waitlist.filter(w=>w.date>=t).length;if(wlN)h+=`<button type="button" class="wlchip" data-act="goWait"><i>⏳</i><b>${wlN}</b><span>ברשימת המתנה</span><em>‹</em></button>`;}
   if(st.addOpen){if(custList===null&&!custLoading)loadCustList();h+=`<div class="addcard"><div class="mpick"><input class="ctl" id="mPick" placeholder="🔍 בחירת לקוח רשום (שם או טלפון)" autocomplete="off"><div class="msug" id="mSug"></div></div><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;}
-  up=up.filter(a=>!(a.date===t&&hm(a.time)<nowHM));
+  up=up.filter(a=>!(a.date===t&&enM(a)<=nowM())); /* עובר להיסטוריה רק אחרי סוף הטיפול */
   if(!up.length)h+='<div class="empty emp"><i class="ei"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></i><b>אין תורים קרובים</b><p class="muted">תורים חדשים יופיעו כאן ברגע שלקוחות יזמינו</p></div>';
   let last='';
   up.forEach(a=>{
     if(a.date!==last){last=a.date;const dd=Math.round((new Date(a.date+'T00:00')-new Date(t+'T00:00'))/864e5);
       h+=`<div class="dh${dd===0?' td':''}"><b>${dd===0?'היום':dd===1?'מחר':dnum(a.date,{weekday:'long'})}</b><span>${dnum(a.date,{day:'numeric',month:'long'})}</span></div>`}
-    const dn=a.date===t&&hm(a.time)<nowHM,nx=a===nxA;
-    h+=`<div class="arow${a.creq?' rq':''}${dn?' dn':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
+    const ip=a.date===t&&stM(a)<=nowM()&&enM(a)>nowM(),dn=false,nx=a===nxA;
+    h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
   });
   if(wl.length){
     h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=slotsFor(w.date).some(s=>!s.taken);
@@ -2378,7 +2387,7 @@ function moreTab(){
   if(!st.sub||!subs[st.sub]){
     st.sub=null;
     const t0=iso(new Date()),hm0=x=>String(x||'').padStart(5,'0'),nowHM0=new Date().toTimeString().slice(0,5);
-    const up0=appts.filter(a=>a.date>=t0).sort(byTime),td0=up0.filter(a=>a.date===t0),nx0=td0.find(a=>hm0(a.time)>=nowHM0),done0=td0.filter(a=>hm0(a.time)<nowHM0).length,rq0=up0.filter(a=>a.creq).length;
+    const up0=appts.filter(a=>a.date>=t0).sort(byTime),td0=up0.filter(a=>a.date===t0),nx0=td0.find(a=>stM(a)>=nowM()),done0=td0.filter(a=>enM(a)<=nowM()).length,rq0=up0.filter(a=>a.creq).length;
     const hero=`<div class="dash mhero"><div class="dtop"><div class="dmoney"><span>תורים היום</span><b>${td0.length}</b></div><div class="dnext">${nx0?`<small>התור הבא</small><strong>${esc(nx0.time)}</strong><em>${esc(nx0.name)}</em>`:`<small>${td0.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td0.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div><div class="dfoot"><div><b>${done0}</b><span>כבר עברו</span></div><div><b>${up0.length}</b><span>תורים קרובים</span></div><div${rq0?' class="warn"':''}><b>${rq0}</b><span>בקשות ביטול</span></div></div></div>`;
     const order=['svc','prods','gal','ads','look','set','osp'];
     const tiles=order.map(k=>{const [n,i,s,c]=subs[k],w=k==='osp';
