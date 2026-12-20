@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='abb8398bb0';
+  var APP_VER='a6345437e6';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:abb8398bb0 */
+/* APPVER_TAG:a6345437e6 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1425,6 +1425,22 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .addel{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:#ff9b8f;background:rgba(255,90,80,.08);border:1px solid rgba(255,120,110,.25)}
 .addel svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style id="ads3">
+.addur{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:18px;margin-bottom:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.addur button,.adu button{all:unset;cursor:pointer;text-align:center;padding:10px 4px;border-radius:13px;font-size:13.5px;font-weight:700;color:var(--muted);transition:.25s}
+.addur button.on,.adu button.on{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 60%,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.3)}
+.adcus{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.adcus .ctl{flex:1;margin:0!important;text-align:center;font-size:17px;font-weight:700}
+.adu{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.adu button{padding:9px 14px}
+.aduntil{font-size:12.5px;color:var(--muted);margin:0 2px 14px;display:flex;align-items:center;gap:6px}
+.aduntil::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 8px rgba(255,255,255,.5)}
+.adrow-b{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adleft{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.adleft svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.adleft.end{color:#ff9b8f}
+.adrow.off .adprev{opacity:.45;filter:grayscale(.6)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -2005,9 +2021,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20i',title:'מה חדש באפליקציה',sub:'',items:[
- ['📣','הודעות לכל הלקוחות בוואטסאפ','שליחה מלשונית ההתראות יוצאת ברקע. מה הגיע ומה נכשל רואים בבקרת הבוט, בלשונית "שליחות"','admin'],
- ['🆕','הודעה על כל עדכון','מעכשיו הבוט שולח בוואטסאפ מה חדש: למנהל על כל עדכון, וללקוחות רק על מה שנוגע אליהם','admin']
+const WN={id:'2026-12-20j',title:'מה חדש באפליקציה',sub:'',items:[
+ ['⏱️','כמה זמן מודעה מוצגת','בוחרים 12 שעות, 24 שעות, זמן משלכם או תמיד — והמודעה יורדת לבד בזמן','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2317,6 +2332,12 @@ const AD_TPL=[
  {n:'מגיעים עם חבר?',t:'שניכם מקבלים 10% הנחה',x:'שניכם מקבלים 10% הנחה על התספורת'},
  {n:'נפתחו תורים חדשים',t:'מי שמהיר תופס',x:'מי שמהיר תופס · קבעו עכשיו באפליקציה'}
 ];
+const adLive=a=>!a.until||+a.until>Date.now();
+const AD_DUR=[['12','12 שעות'],['24','24 שעות'],['always','תמיד'],['custom','מותאם']];
+function adUntil(){const d=st.adDur||'24';if(d==='always')return null;if(d==='custom'){const n=Math.max(1,Math.min(999,+st.adN||3));return Date.now()+n*(st.adU==='d'?864e5:36e5)}return Date.now()+(+d)*36e5}
+function adLeft(u){if(!u)return'מוצגת תמיד';const ms=+u-Date.now();if(ms<=0)return'הסתיימה';const h=Math.round(ms/36e5);if(h<1)return'פחות משעה';if(h<48)return'עוד '+(h===1?'שעה':h+' שעות');return'עוד '+Math.round(h/24)+' ימים'}
+function adUntilTxt(){const u=adUntil();if(!u)return'תוצג עד שתורידו אותה';const d=new Date(u),days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];return'תוצג עד יום '+days[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' בשעה '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+const adDurHtml=()=>{const d=st.adDur||'24';return`<div class="adprev-l">כמה זמן להציג</div><div class="addur">${AD_DUR.map(([k,l])=>`<button type="button" data-act="adDur" data-v="${k}" class="${d===k?'on':''}">${l}</button>`).join('')}</div>${d==='custom'?`<div class="adcus"><input class="ctl" id="adN" type="number" inputmode="numeric" min="1" max="999" value="${esc(st.adN||'3')}"><div class="adu"><button type="button" data-act="adU" data-v="h" class="${st.adU!=='d'?'on':''}">שעות</button><button type="button" data-act="adU" data-v="d" class="${st.adU==='d'?'on':''}">ימים</button></div></div>`:''}<div class="aduntil" id="adUntilTx">${adUntilTxt()}</div>`};
 const adPrevHtml=(t,x,img)=>`<div class="promo${img?' img':''}"${img?` style="background-image:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.15)),url(${img})"`:''}><div><b>${esc(t||'כותרת המודעה')}</b><p>${esc(x||'הטקסט שיופיע מתחת לכותרת')}</p></div><button type="button" tabindex="-1">קבעו תור</button></div>`;
 const fileBtn=(id,label)=>`<label class="fbtn"><input type="file" id="${id}" accept="image/*" hidden>${IC.img}<span class="ft" data-def="${label}">${label}</span></label>`;
 const dnum=(s,o)=>new Date(s+'T00:00').toLocaleDateString('he-IL',o);
@@ -2463,7 +2484,7 @@ function availTab(){
 function moreTab(){
   const subs={
     svc:['טיפולים ומחירים',IC.svc,'טיפולים',SERVICES.length],
-    ads:['מודעות',MI.ads,ads.length?'פעילות':'אין מודעות פעילות',ads.length],
+    ads:['מודעות',MI.ads,ads.filter(adLive).length?'פעילות':'אין מודעות פעילות',ads.filter(adLive).length],
     prods:['קטלוג מוצרים',IC.bag,'מוצרים',prods.length],
     gal:['גלריה',IC.img,'תמונות',gal.length],
     osp:['שליחת הודעות',IC.bell,'וואטסאפ או התראה, לכולם או ללקוח מסוים'],
@@ -2493,8 +2514,9 @@ function moreTab(){
       <div class="adprev-l">כך זה ייראה</div>
       <div class="adprev" id="adPrev">${adPrevHtml(ti,tx,st.adImg)}</div>
       <input class="ctl" id="aTitle" placeholder="כותרת" maxlength="60" value="${esc(ti)}"><input class="ctl" id="aText" placeholder="טקסט קצר" maxlength="120" value="${esc(tx)}">${fileBtn('aImg',st.adImg?'תמונה נבחרה · להחלפה':'תמונת רקע (לא חובה)')}
+      ${adDurHtml()}
       <button class="adpub" type="button" data-act="addAd"><span>פרסום המודעה</span></button></div>`;
-    h+='<h2>מודעות פעילות</h2>'+(ads.length?ads.map(a=>`<div class="adrow"><div class="adprev sm">${adPrevHtml(a.title,a.text,a.img)}</div><button class="addel" type="button" data-act="delAd" data-id="${a.id}" aria-label="מחיקה"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>מחיקה</button></div>`).join(''):'<div class="empty"><p class="muted">אין מודעות פעילות, ולכן הלקוחות לא רואים באנר במסך הבית.</p></div>');
+    h+='<h2>המודעות שלך</h2>'+(ads.length?ads.map(a=>`<div class="adrow${adLive(a)?'':' off'}"><div class="adprev sm">${adPrevHtml(a.title,a.text,a.img)}</div><div class="adrow-b"><span class="adleft${adLive(a)?'':' end'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${adLeft(a.until)}</span><button class="addel" type="button" data-act="delAd" data-id="${a.id}" aria-label="מחיקה"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>מחיקה</button></div></div>`).join(''):'<div class="empty"><p class="muted">אין מודעות פעילות, ולכן הלקוחות לא רואים באנר במסך הבית.</p></div>');
   }
   if(st.sub==='gal'){
     h+=`<label class="addtile"><input type="file" id="gImg" accept="image/*" multiple hidden><span class="pl">+</span>הוספת תמונה</label>`;
@@ -3175,7 +3197,7 @@ async function migrateImgs(){
 const imgRatio=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.width/i.height||1);i.onerror=()=>res(1);i.src=src});
 document.querySelector('.socials').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.empty){e.preventDefault();toast('הספר עדיין לא הוסיף קישור')}});
 function renderExtras(){renderRevs();renderProds();
-  $('#promos').innerHTML=ads.map(a=>`<div class="promo${a.img?' img':''}"${a.img?` style="background-image:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.15)),url(${a.img})"`:''}><div><b>${esc(a.title)}</b><p>${esc(a.text)}</p></div><button data-go="book">קבעו תור</button></div>`).join('');
+  $('#promos').innerHTML=ads.filter(adLive).map(a=>`<div class="promo${a.img?' img':''}"${a.img?` style="background-image:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.15)),url(${a.img})"`:''}><div><b>${esc(a.title)}</b><p>${esc(a.text)}</p></div><button data-go="book">קבעו תור</button></div>`).join('');
   {const gsig=JSON.stringify(gal.map(g=>[g.t,(g.img||'').length,g.pos,g.g]));
    if(gsig!==galSig){galSig=gsig;const h=gal.map((g,k)=>`<button class="look" data-view="${k}" style="background:${g.img?`linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.05)),url(${safeImg(g.img)}) ${g.pos||'center'}/cover`:g.g}">${esc(g.t)}</button>`).join('');mqG.loop=false;
     $('#gallery').innerHTML=mqG.loop?h+h.replace(/<button class="look"/g,'<button tabindex="-1" aria-hidden="true" class="look"'):h;mqG.restore()}}
@@ -3969,11 +3991,13 @@ const bizForm=()=>`<h2>פרטי המספרה</h2><input class="ctl" id="zName" p
 
 $('#admin').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='adDur'){st.adDur=b.dataset.v;st.adT=($('#aTitle')||{}).value;st.adX=($('#aText')||{}).value;renderAdmin();return}
+  if(a==='adU'){st.adU=b.dataset.v;st.adT=($('#aTitle')||{}).value;st.adX=($('#aText')||{}).value;renderAdmin();return}
   if(a==='adTpl'){const t=AD_TPL[+b.dataset.i];if(t){st.adT=t.n;st.adX=t.x;renderAdmin();setTimeout(()=>{const e=$('#aText');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},60)}return}
   if(a==='addAd'){
     const title=$('#aTitle').value.trim();if(!title)return toast('כתבו כותרת למודעה');
     const img=st.adImg||'';st.adImg='';st.adT=null;st.adX=null;
-    const next=[...ads,{id:Date.now(),title,text:$('#aText').value.trim(),img}];
+    const next=[...ads.filter(adLive),{id:Date.now(),title,text:$('#aText').value.trim(),img,until:adUntil()}];
     if(!putChk('ads',next))return toast(NOSPACE);
     ads=next;toast('המודעה פורסמה');renderAdmin();
   }
@@ -4508,7 +4532,8 @@ async function pushSend(){
   }catch(ex){st.pRes='השליחה נכשלה: '+ex.message}
   st.pBusy=false;renderAdmin();
 }
-$('#admin').addEventListener('input',e=>{const k={pTitle:'pT',pBody:'pB',pLink:'pL',aTitle:'adT',aText:'adX'}[e.target.id];if(k)st[k]=e.target.value;if(k==='adT'||k==='adX'){const p=$('#adPrev');if(p)p.innerHTML=adPrevHtml(st.adT||'',st.adX||'',st.adImg)}});
+$('#admin').addEventListener('input',e=>{const k={pTitle:'pT',pBody:'pB',pLink:'pL',aTitle:'adT',aText:'adX'}[e.target.id];if(k)st[k]=e.target.value;if(e.target.id==='adN'){st.adN=e.target.value;const u=$('#adUntilTx');if(u)u.textContent=adUntilTxt()}
+  if(k==='adT'||k==='adX'){const p=$('#adPrev');if(p)p.innerHTML=adPrevHtml(st.adT||'',st.adX||'',st.adImg)}});
 $('#admin').addEventListener('change',e=>{if(e.target.id==='pUser')st.pUser=e.target.value});
 $('#admin').addEventListener('click',e=>{
   const b=e.target.closest('[data-act^="osp"]');if(!b)return;const a=b.dataset.act;
