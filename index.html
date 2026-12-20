@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='f8e229ed8f';
+  var APP_VER='a1735ff4d4';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:f8e229ed8f */
+/* APPVER_TAG:a1735ff4d4 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1372,6 +1372,36 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .rform.rf2 .rsend:disabled{opacity:.4;cursor:default}
 .rform.rf2 .rsend:not(:disabled):active{transform:scale(.97)}
 </style>
+<style id="a2hs2">
+/* ===== הוספה למסך הבית: זכוכית נקייה ===== */
+.a2hs-card{gap:14px!important;margin:14px 0 6px!important;padding:14px 16px!important;border-radius:22px!important;isolation:isolate;overflow:hidden;
+ background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035))!important;border:1px solid rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.35)!important}
+.a2hs-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 120% at 100% 0,rgba(255,255,255,.16),transparent 60%)}
+.a2hs-ic{width:44px!important;height:44px!important;border-radius:15px!important;background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.a2hs-ic svg{stroke:#fff!important;stroke-width:1.6!important}
+.a2hs-tx b{font-size:15px!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2hs-tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2hs-tx span{font-size:12.5px!important}
+.a2hs-go{border-radius:999px!important;padding:9px 16px!important;color:#fff!important;font-weight:700!important;
+ background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16))!important;border:1px solid rgba(255,255,255,.36)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.3)}
+.a2hs-go:active{transform:scale(.95)}
+.a2hs-card .a2hs-go{margin-left:16px}
+.a2hs-x{top:5px!important;left:5px!important;width:20px!important;height:20px!important}
+.a2hs-x{top:6px!important;left:6px!important;width:22px;height:22px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important}
+.a2hs-x svg{width:12px;height:12px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round}
+.a2hs-card .a2hs-tx{padding-left:8px}
+#a2hsSheet{background:rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#a2hsSheet .pnl{background:linear-gradient(170deg,rgba(40,40,46,.82),rgba(18,18,22,.9))!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.14);border-bottom:0;border-radius:30px 30px 0 0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),0 -20px 50px rgba(0,0,0,.5)}
+#a2hsSheet .grip{background:rgba(255,255,255,.3)!important;width:44px!important}
+#a2hsSheet h3{font-size:19px!important;font-weight:800}
+#a2hsSheet .tabs{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1);border-radius:16px!important}
+#a2hsSheet .tabs button{border-radius:12px!important}
+#a2hsSheet .tabs button.on{color:#fff!important;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.1))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.3)}
+#a2hsSheet .st{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1);border-radius:18px!important}
+#a2hsSheet .st .t i{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1))!important;color:#fff!important;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#a2hsSheet .ok,#a2hsSheet .now{border-radius:18px!important;color:#fff!important;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 55%,rgba(255,255,255,.14))!important;border:1px solid rgba(255,255,255,.34)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),0 8px 20px rgba(0,0,0,.35)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="טוען"><svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1482,10 +1512,10 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
   <div class="who"><h1 id="bizLine"></h1><p class="muted" id="hello">בוקר טוב!</p></div>
   <div class="slide" id="slideBook" role="button" tabindex="0" aria-label="זימון תור. החליקו ימינה או הקישו"><span class="fill"></span><span class="lbl"><span class="shine">זימון תור</span></span><span class="knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
   <div id="a2hsCard" class="a2hs-card" hidden>
-    <div class="a2hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9 11l3 3 3-3"/></svg></div>
-    <div class="a2hs-tx"><b>הוסיפו את האפליקציה לטלפון</b><span>גישה מהירה לזימון תור, ישר ממסך הבית</span></div>
-    <button type="button" id="a2hsOpen" class="a2hs-go">הוספה</button>
-    <button type="button" id="a2hsX" class="a2hs-x" aria-label="סגירה">×</button>
+    <div class="a2hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10.5 18.5h3"/></svg></div>
+    <div class="a2hs-tx"><b>הוסיפו למסך הבית</b><span>זימון תור בלחיצה אחת</span></div>
+    <button type="button" id="a2hsOpen" class="a2hs-go">התקנה</button>
+    <button type="button" id="a2hsX" class="a2hs-x" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
   </div>
   <div id="nextBox"></div>
   <div id="pushCard"></div>
@@ -1548,10 +1578,10 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 <section class="screen" id="admin">
   <div class="mhead"><div class="ahd"><h1>ניהול המספרה</h1><p class="muted" id="adminDate"></p></div><button class="slot outbtn" data-act="out" type="button" aria-label="התנתקות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H9"/><path d="M14 8l4 4-4 4M18 12H9"/></svg></button></div>
   <div id="a2hsCardAdm" class="a2hs-card" hidden>
-    <div class="a2hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9 11l3 3 3-3"/></svg></div>
-    <div class="a2hs-tx"><b>הוסיפו את האפליקציה לטלפון</b><span>גישה מהירה לזימון תור, ישר ממסך הבית</span></div>
-    <button type="button" id="a2hsOpenAdm" class="a2hs-go">הוספה</button>
-    <button type="button" id="a2hsXAdm" class="a2hs-x" aria-label="סגירה">×</button>
+    <div class="a2hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10.5 18.5h3"/></svg></div>
+    <div class="a2hs-tx"><b>הוסיפו למסך הבית</b><span>זימון תור בלחיצה אחת</span></div>
+    <button type="button" id="a2hsOpenAdm" class="a2hs-go">התקנה</button>
+    <button type="button" id="a2hsXAdm" class="a2hs-x" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
   </div>
   <div id="adminBody"></div>
 </section>
@@ -5180,7 +5210,7 @@ const IOS=[
  ['לוחצים על <b>"הוספה"</b> בפינה למעלה. זהו, האייקון במסך הבית','<img alt="חלון הוספה למסך הבית באייפון" src="data:image/jpeg;base64,'+IMG+'">']
 ];
 const AND=[
- ['לוחצים על <b>שלוש הנקודות ⋮</b> בפינה העליונה של Chrome',W('<rect width="240" height="34" fill="#fff"/><rect x="12" y="7" width="170" height="20" rx="10" fill="#eef0f3"/>'+tx(100,21,'clever-crepe...netlify.app','middle','#666',9)+dots(218,17)+lines(56)+lines(96)+ring(218,17,15))],
+ ['לוחצים על <b>שלוש הנקודות ⋮</b> בפינה העליונה של Chrome',W('<rect width="240" height="34" fill="#fff"/><rect x="12" y="7" width="170" height="20" rx="10" fill="#eef0f3"/>'+tx(100,21,'avitan-barbershop.web.app','middle','#666',9)+dots(218,17)+lines(56)+lines(96)+ring(218,17,15))],
  ['בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>',W('<rect x="60" y="8" width="170" height="116" rx="10" fill="#fff" stroke="#dde0e5"/>'+tx(218,30,'כרטיסייה חדשה')+tx(218,56,'היסטוריה')+'<rect x="64" y="64" width="162" height="26" rx="6" fill="#fff3e0" stroke="'+O+'" stroke-width="2"/>'+tx(218,81,'התקנת אפליקציה','end','#000')+tx(218,108,'הגדרות'))],
  ['לוחצים על <b>"התקנה"</b> (או "הוספה") לאישור',W(appDlg('התקנת אפליקציה?','ביטול','התקנה'))]
 ];
