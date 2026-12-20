@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='863f55bfbb';
+  var APP_VER='ca09b9d060';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:863f55bfbb */
+/* APPVER_TAG:ca09b9d060 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1227,7 +1227,7 @@ html[data-theme=light] .pnot{background:linear-gradient(145deg,rgba(255,200,140,
 <style id="opsw1">
 .opsw{width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;text-align:right;font:inherit;color:inherit;cursor:pointer;
 background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--gl-b,rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 26px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.opsw .opi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.08)}
+.opsw .opi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.08)}.opsw .opi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:rgb(var(--a,245,154,46))}.opsw[aria-checked="true"] .opi svg{color:#fff}
 .opsw .opt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.opsw .opt b{font-size:14.5px}.opsw .opt small{font-size:12px;color:var(--muted,#b9b2a8);line-height:1.35}
 .opsw .opk{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .25s}
 .opsw .opk i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#e9e3da);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:right .25s cubic-bezier(.3,1.4,.5,1)}
@@ -1330,6 +1330,16 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 #pushAsk ul li{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
 #pushAsk .pa-ok{width:100%;padding:15px;border:0;border-radius:18px;font:inherit;font-size:16.5px;font-weight:800;color:#1a1000;background:linear-gradient(135deg,#ffc06a,#f39320);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(243,147,32,.4);cursor:pointer}
 #pushAsk .pa-no{width:100%;margin-top:8px;padding:12px;border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:14.5px;cursor:pointer}
+</style>
+<style id="likers1">
+#storyV .lcnt{border:0;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18)}
+#storyV .lcnt .lcs{font-size:12.5px;font-weight:600;opacity:.8;margin-inline-start:2px}
+.sheet .lkt{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:17px;padding:6px 0 10px}
+.sheet .lkt svg,.sheet .lkh svg{width:18px;height:18px;fill:#ff4d6d;stroke:none}
+.sheet .lkr{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:6px}
+.sheet .lka{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a1000;background:linear-gradient(145deg,#ffb04d,#f08a1c)}
+.sheet .lkn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.sheet .lkn small{opacity:.6;font-size:12.5px;direction:ltr;text-align:right}
+.sheet .lke{text-align:center;opacity:.65;padding:14px 0}
 </style>
 </head>
 <body>
@@ -1909,8 +1919,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20c',title:'מה חדש באפליקציה',sub:'',items:[
- ['🔔','אישור התראות בכניסה','מיד אחרי ההתחברות מופיע חלון קצר לאישור התראות — לחיצה אחת ומקבלים תזכורות, תורים שהתפנו ומבצעים','all']
+const WN={id:'2026-12-20d',title:'מה חדש באפליקציה',sub:'',items:[
+ ['❤️','מי עשה לייק לסטורי','בסטורי לוחצים על מונה הלייקים ורואים מי עשה לייק — שם, טלפון ומתי','admin'],
+ ['⚙️','מתגי התראות עברו להגדרות','המתגים של התראות ללקוחות (תורים חדשים, מחירים ומבצעים) נמצאים עכשיו בהגדרות','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2335,9 +2346,7 @@ function availTab(){
   let h=`<div class="ainfo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.1"/></svg></i><p>בחרו יום ופתחו לו שעות. יום בלי שעות פתוחות הוא סגור ללקוחות.</p></div>
   <div class="mhead"><button class="arrow" type="button" data-act="amNext" aria-label="החודש הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="amt"><strong>${fmtMonth(y,mo)}</strong><small>${monthOpen?monthOpen+' ימים פתוחים':'אין ימים פתוחים'}</small></div><button class="arrow" type="button" data-act="amPrev" aria-label="החודש הקודם" ${prevOff?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <div class="cal"><div class="grid">${g}</div></div>
-  <div class="aleg"><span><i class="lg open"></i>יום פתוח</span><span><i class="lg today"></i>היום</span><span><i class="lg sel"></i>נבחר</span></div>
-  <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">📣</span><span class="opt"><b>התראה ללקוחות על תורים חדשים</b><small>${openPush?'פועל: כשתפתח שעות, הלקוחות יקבלו התראה לטלפון':'כבוי: פתיחת שעות לא תשלח התראה ללקוחות'}</small></span><span class="opk"><i></i></span></button>
-  <button type="button" class="opsw" data-act="updPushT" role="switch" aria-checked="${updPush}"><span class="opi">🔔</span><span class="opt"><b>עדכונים ללקוחות</b><small>${updPush?'פועל: שינוי מחיר, טיפול/מוצר חדש, מודעה או מבצע חדש ועבודה חדשה בגלריה — הלקוחות יקבלו התראה':'כבוי: שינויים במחירים, מודעות ומוצרים לא ישלחו התראה'}</small></span><span class="opk"><i></i></span></button>`;
+  <div class="aleg"><span><i class="lg open"></i>יום פתוח</span><span><i class="lg today"></i>היום</span><span><i class="lg sel"></i>נבחר</span></div>`;
   if(st.ad){
     const o=avail[st.ad]||[],bk=appts.filter(a=>a.date===st.ad).map(a=>a.time);
     h+=`<div class="addcard adc"><div class="adhead"><div><b>${fmtDate(st.ad)}</b><small>${o.length?o.length+' שעות פתוחות':'היום סגור ללקוחות'}</small></div><span class="astate${o.length?' on':''}">${o.length?'פתוח':'סגור'}</span></div>${(()=>{
@@ -2396,7 +2405,7 @@ function moreTab(){
   if(st.sub==='osp')h+=pushForm();
   if(st.sub==='look')h+='<div class="appt" style="padding-bottom:18px">'+themeBox()+'</div>';
   if(st.sub==='set'){
-    h+=avForm()+heroForm()+bizForm()+'<h2>התראות לטלפון</h2><div class="pushSlot">'+pushSlotHtml()+'</div>'+accountBox();
+    h+=avForm()+heroForm()+bizForm()+'<h2>התראות לטלפון</h2><div class="pushSlot">'+pushSlotHtml()+'</div>'+custPushBox()+accountBox();
   }
   return h;
 }
@@ -3221,7 +3230,7 @@ function stPause(on){
 }
 function stHold(on){stPause(on);$('#storyV').classList.toggle('hold',on)}
 /* לייקים: Supabase (טבלת story_likes), ואם אין טבלה - שמירה מקומית */
-const stLikes={};
+const stLikes={},stLikers={};
 const lkLocal=()=>{try{return JSON.parse(localStorage.getItem('storyLikes')||'{}')}catch(e){return {}}};
 function lkPaint(s){
   const c=stLikes[s.id]||{n:0,me:false};
@@ -3231,8 +3240,8 @@ function lkPaint(s){
 async function lkLoad(s){
   let n=0,me=false,ok=false;
   try{
-    if(sb){const {data,error}=await sb.from('story_likes').select('user_id').eq('story_id',String(s.id));
-      if(!error&&data){ok=true;n=data.length;me=!!user&&data.some(r=>r.user_id===user.id)}}
+    if(sb){const {data,error}=await sb.from('story_likes').select('*').eq('story_id',String(s.id));
+      if(!error&&data){ok=true;n=data.length;me=!!user&&data.some(r=>r.user_id===user.id);stLikers[s.id]=data}}
   }catch(e){}
   if(!ok){me=!!lkLocal()[s.id];n=me?1:0}
   stLikes[s.id]={n,me,ok};lkPaint(s);
@@ -3243,11 +3252,20 @@ async function lkToggle(s){
   if(c.me){const b=document.createElement('div');b.className='bst';b.innerHTML=SI.heart;$('#storyV').appendChild(b);setTimeout(()=>b.remove(),1000);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
   try{
     if(c.ok&&user){
-      const r=c.me?await sb.from('story_likes').insert({story_id:String(s.id),user_id:user.id}):await sb.from('story_likes').delete().eq('story_id',String(s.id)).eq('user_id',user.id);
+      const r=c.me?await sb.from('story_likes').insert({story_id:String(s.id),user_id:user.id,name:String(user.name||''),phone:String(user.phone||''),at:Date.now()}):await sb.from('story_likes').delete().eq('story_id',String(s.id)).eq('user_id',user.id);
       if(r.error)throw r.error;
     }
   }catch(e){c.ok=false}
   const l=lkLocal();if(c.me)l[s.id]=1;else delete l[s.id];try{localStorage.setItem('storyLikes',JSON.stringify(l))}catch(e){}
+}
+/* לספר: מי עשה לייק לסטורי */
+async function likersSheet(s){
+  let L=stLikers[s.id]||[];
+  if(L.some(r=>!r.name)){try{if(!window._custMap){const r=await sb.rpc('admin_customers');window._custMap={};(r.data||[]).forEach(c=>{window._custMap[c.id]=c})}}catch(e){}}
+  const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-(+t||Date.parse(t)))/60e3);return m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`};
+  const rows=L.map(r=>{const c=(window._custMap||{})[r.user_id]||{};const nm=r.name||c.name||'לקוח';const ph=r.phone||c.phone||'';
+    return `<div class="lkr"><span class="lka">${esc(String(nm).trim()[0]||'?')}</span><span class="lkn"><b>${esc(nm)}</b><small>${esc(ph)}${r.at?' · '+ago(r.at):''}</small></span><span class="lkh">${SI.heart}</span></div>`}).join('');
+  stSheet(`<div class="lkt">${SI.heart} ${L.length} לייקים</div>${rows||'<div class="lke">עוד אין לייקים לסטורי הזה</div>'}<button type="button" data-sx="cancel">סגירה</button>`);
 }
 function stSheet(h){
   stPause(true);stSheetOff();
@@ -3268,7 +3286,7 @@ function stOpen(i){
     (admin?stBtn('more',SI.more,'עוד'):'')+stBtn('x',SI.x,'סגירה')+`</div>`+
     (vid?`<video class="sm" src="${esc(s.url)}" playsinline autoplay ${m.mute?'muted':''} style="filter:${flt}"></video>`:`<img class="sm" decoding="async" src="${esc(s.url)}" alt="" style="filter:${flt}">`)+
     `<div class="sov">${stOv(m,true)}</div>`+
-    `<div class="sbot">${admin?`<div class="lcnt">${SI.heart}<b>0</b></div>`:`<button type="button" class="hb" data-sx="like" aria-label="לייק">${SI.heart}</button>`}</div>`;
+    `<div class="sbot">${admin?`<button type="button" class="lcnt" data-sx="likers" aria-label="מי עשה לייק">${SI.heart}<b>0</b><span class="lcs">מי?</span></button>`:`<button type="button" class="hb" data-sx="like" aria-label="לייק">${SI.heart}</button>`}</div>`;
   avStyle($('#stAv'),biz.avatar?biz:{avatar:settingsReady?DEFAULT_AV:'',avR:1,avZ:1,avX:50,avY:50});
   lkLoad(s);
   if((m.texts||[]).some(t=>t.f))stFontsLoad();
@@ -3294,6 +3312,7 @@ $('#storyV').addEventListener('click',async e=>{
   const a=b.dataset.sx,s=stories[stIdx];
   if(a==='x')return stClose();
   if(a==='like'&&s)return lkToggle(s);
+  if(a==='likers'&&s)return likersSheet(s);
   if(a==='book'){stClose();if(admin)toast('הכפתור מעביר לקוחות לקביעת תור');else go('book');return}
   if(a==='cancel'){stSheetOff();stPause(false);return}
   if(a==='more'&&admin)return stSheet(`<button type="button" data-sx="sadd">${SI.plus}הוספת סטורי</button><button type="button" class="dg" data-sx="sdel">${SI.trash}מחיקת הסטורי</button><button type="button" data-sx="cancel">ביטול</button>`);
@@ -4248,6 +4267,13 @@ document.querySelectorAll('.themeTabsSlot').forEach(el=>{el.innerHTML=themeBtns(
 setAuthMode('login');paintSw();
 
 
+
+/* מתגי התראות ללקוחות — בהגדרות הספר */
+const SVG_MEGA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const SVG_TAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
+const custPushBox=()=>`<h2>התראות ללקוחות</h2>
+  <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">${SVG_MEGA}</span><span class="opt"><b>תורים חדשים ותורים אחרונים</b><small>${openPush?'פועל: כשנפתחות שעות או כשנשארים תורים בודדים — הלקוחות מקבלים התראה':'כבוי: לא נשלחות התראות על תורים'}</small></span><span class="opk"><i></i></span></button>
+  <button type="button" class="opsw" data-act="updPushT" role="switch" aria-checked="${updPush}"><span class="opi">${SVG_TAG}</span><span class="opt"><b>מחירים, מבצעים ועדכונים</b><small>${updPush?'פועל: שינוי מחיר, מבצע, מוצר או טיפול חדש ועבודה בגלריה — הלקוחות מקבלים התראה':'כבוי: שינויים לא שולחים התראה'}</small></span><span class="opk"><i></i></span></button>`;
 /* ===== בחירת לקוח רשום בהוספת תור ידני ===== */
 let custList=null,custLoading=false;
 async function loadCustList(){custLoading=true;try{const r=await sb.rpc('admin_customers');custList=(!r.error&&r.data?r.data:[]).filter(c=>c.name||c.phone).map(c=>({...c,phone:normPhone(c.phone||'')})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'))}catch(e){custList=[]}custLoading=false;paintSug()}
