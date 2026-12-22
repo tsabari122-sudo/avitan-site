@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='022135620f';
+  var APP_VER='067c973634';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:022135620f */
+/* APPVER_TAG:067c973634 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1228,6 +1228,12 @@ html[data-theme=light] .pnot{background:linear-gradient(145deg,rgba(255,200,140,
 .opsw{width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;text-align:right;font:inherit;color:inherit;cursor:pointer;
 background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--gl-b,rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 26px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .opsw .opi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.08)}.opsw .opi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:rgb(var(--a,245,154,46))}.opsw[aria-checked="true"] .opi svg{color:#fff}
+.chbox{margin-top:14px;padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 26px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.chbox b{font-size:15px}.chbox small{font-size:12px;color:var(--muted,#b9b2a8);line-height:1.4}.chbox .chh{min-height:17px}.chn{margin-top:12px;font-size:12.5px}
+.chseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0 8px;padding:4px;border-radius:17px;background:rgba(0,0,0,.24);box-shadow:inset 0 1px 4px rgba(0,0,0,.35)}
+.chseg button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:13px;background:none;color:var(--muted,#b9b2a8);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.chseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chseg button[aria-pressed=true]{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1));border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.25)}
 .opsw .opt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.opsw .opt b{font-size:14.5px}.opsw .opt small{font-size:12px;color:var(--muted,#b9b2a8);line-height:1.35}
 .opsw .opk{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .25s}
 .opsw .opk i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#e9e3da);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:right .25s cubic-bezier(.3,1.4,.5,1)}
@@ -2097,8 +2103,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-20l',title:'מה חדש באפליקציה',sub:'',items:[
- ['🛍️','קטלוג המוצרים בעיצוב חדש','המוצרים מסודרים ברשת נקייה שלא זזה לבד, עם מחיר ברור ותגית הנחה כשיש מבצע','customer']
+const WN={id:'2026-12-22a',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>','בוחרים איפה לשלוח','בהגדרות הניהול אפשר לבחור איפה נשלחות ההודעות: באפליקציה, בוואטסאפ או בשניהם. בחירה אחת ללקוחות ואחת למנהל','admin'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>','העדכונים מגיעים מהאפליקציה','אישור תור, תזכורת ועדכונים מגיעים עכשיו כהתראה מהאפליקציה. כדי לא לפספס, ודאו שההתראות מופעלות','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2108,7 +2115,7 @@ function wnShow(){
   const o=document.createElement('div');o.id='wnOb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','מה חדש');
   const pages=items.map((it,i)=>`<section class="ob-p${i?'':' on'}"><div class="ob-art" aria-hidden="true"><div class="wn-ic"><span></span></div></div><span class="wn-tag2">✦ חדש באפליקציה${items.length>1?' · '+(i+1)+'/'+items.length:''}</span><h2></h2><p></p></section>`).join('');
   o.innerHTML=`<div class="ob-pages">${pages}</div><div class="ob-dots" aria-hidden="true">${items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="ob-acts"><button type="button" class="ob-back" hidden>חזרה</button><button type="button" class="ob-next"></button></div>`;
-  o.querySelectorAll('.ob-p').forEach((sec,i)=>{sec.querySelector('.wn-ic span').textContent=items[i][0];sec.querySelector('h2').textContent=items[i][1];sec.querySelector('p').textContent=items[i][2]});
+  o.querySelectorAll('.ob-p').forEach((sec,i)=>{{const ic=sec.querySelector('.wn-ic span'),v=items[i][0];if(v.startsWith('<svg'))ic.innerHTML=v;else ic.textContent=v};sec.querySelector('h2').textContent=items[i][1];sec.querySelector('p').textContent=items[i][2]});
   document.body.appendChild(o);
   let k=0;const secs=[...o.querySelectorAll('.ob-p')],dots=[...o.querySelectorAll('.ob-dots i')],nx=o.querySelector('.ob-next'),bk=o.querySelector('.ob-back');
   const paint=dir=>{o.dataset.dir=dir||'';secs.forEach((x,i)=>x.classList.toggle('on',i===k));dots.forEach((d,i)=>{d.className=i<k?'done':i===k?'on':''});
@@ -2796,10 +2803,10 @@ function ident(raw){
 }
 const fromRow=r=>({id:r.id,uid:r.user_id,svc:r.svc,min:r.minutes,price:r.price,date:r.date,time:r.time,name:r.name,phone:r.phone,creq:!!r.cancel_req});
 const pend=new Set();let syncErr='';
-const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:avail;
+const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?{on:updPush}:k==='channels'?chan:avail;
 const syncSeq={};
 function syncSet(k,v){
-  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush'].includes(k))return;
+  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels'].includes(k))return;
   pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   sb.from('settings').upsert({key:k,value:v}).then(r=>{
     if(r.error){console.error(r.error);syncErr=String(r.error.message||r.error.code||'שגיאה')}
@@ -2814,6 +2821,7 @@ async function loadSettings(){
   const rem=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
   if(Array.isArray(rem.svcs)&&rem.svcs.length&&!pend.has('svcs')){SERVICES=mkSvcs(rem.svcs);if(st.svc>=SERVICES.length)st.svc=0}
   if(rem.openpush&&!pend.has('openpush'))openPush=rem.openpush.on!==false;
+  if(rem.channels&&!pend.has('channels'))chan=chanFix(rem.channels);
   if(rem.updpush&&!pend.has('updpush'))updPush=rem.updpush.on!==false;
   if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
   [['biz',rem.biz],['ads',rem.ads],['gal2',rem.gal2],['avail',rem.avail],['svcs',rem.svcs],['prods',rem.prods]].forEach(([k,v])=>{if(v&&!pend.has(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}});
@@ -4286,6 +4294,8 @@ addEventListener('pointerup',()=>{
 rail.addEventListener('click',e=>{if(rail._sw){e.stopPropagation();e.preventDefault()}},true);
 
 /* ===== זמינות, רשימת המתנה וביקורות ===== */
+const chanFix=v=>{const ok=x=>['app','wa','both'].includes(x);return{cust:v&&ok(v.cust)?v.cust:'app',mgr:v&&ok(v.mgr)?v.mgr:'both'}};
+let chan=chanFix(load('channels',{}));
 let avail=load('avail',{}),waitlist=[],reviews=[],openPush=load('openpush',{on:true}).on!==false,updPush=load('updpush',{on:true}).on!==false;
 const WD=['א','ב','ג','ד','ה','ו','ש'];
 const toMin=x=>(+x.slice(0,2))*60+(+x.slice(3));
@@ -4310,6 +4320,7 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='addTime'&&st.ad){const v=(document.getElementById('cTime').value||'').trim();if(!/^\d{2}:\d{2}$/.test(v))return toast('בחרו שעה');if(isPastSlot(st.ad,v))return toast('אי אפשר לפתוח שעה שכבר עברה');const o=new Set(avail[st.ad]||[]);o.add(v);toast('השעה נוספה');setDay(st.ad,[...o].sort())}
   if(a==='allDay'&&st.ad){const l0=futureOnly(st.ad,TIMES),l=l0.length?l0:futureOnly(st.ad,EXTRA),keep=(avail[st.ad]||[]).filter(x=>isPastSlot(st.ad,x));if(!l.length&&!keep.length)return toast('כל השעות של היום כבר עברו');setDay(st.ad,[...new Set([...keep,...l])].sort())}
   if(a==='closeDay'&&st.ad)setDay(st.ad,[]);
+  if(a==='chSet'){const w=b.dataset.w,v=b.dataset.v;if(chan[w]===v)return;chan=chanFix({...chan,[w]:v});try{localStorage.setItem('channels',JSON.stringify(chan))}catch(e){}put('channels',chan);renderAdmin();toast((w==='cust'?'ללקוחות: ':'למנהל: ')+CH_LBL[v]);return}
   if(a==='updPushT'){updPush=!updPush;try{localStorage.setItem('updpush',JSON.stringify({on:updPush}))}catch(e){}put('updpush',{on:updPush});renderAdmin();toast(updPush?'עדכונים ללקוחות: פועל':'עדכונים ללקוחות: כבוי');return}
   if(a==='openPushT'){openPush=!openPush;try{localStorage.setItem('openpush',JSON.stringify({on:openPush}))}catch(e){}put('openpush',{on:openPush});renderAdmin();toast(openPush?'התראות על תורים חדשים: פועל':'התראות על תורים חדשים: כבוי');return}
   if(a==='saveDay'){clearTimeout(_avT);Object.keys(avail).forEach(k=>{if(k<t||!avail[k].length)delete avail[k]});put('avail',avail);st.ad=null;renderAdmin();toast('נשמר ✓');return}
@@ -4349,7 +4360,7 @@ $('#wlModal').addEventListener('click',async e=>{
   const q=st.qty||1,btn=$('#wlOk');btn.disabled=true;
   const {data,error}=await sb.from('waitlist').insert({user_id:user.id,name,phone,date:st.date,svc:SERVICES[st.svc].n+(q>1?' ×'+q:'')+' · '+labs}).select().single();
   if(error){btn.disabled=false;wlClose();return error.code==='23505'?toast('כבר נמצאים ברשימה ליום הזה'):errT(error)}
-  waitlist.push(data);st.waitPrefs=[];wlClose();toast('נוספתם לרשימת ההמתנה ✓ נעדכן אתכם בוואטסאפ');renderBook();
+  waitlist.push(data);st.waitPrefs=[];wlClose();toast('נוספתם לרשימת ההמתנה ✓ נעדכן אתכם');renderBook();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wlModal').hidden)wlClose()});
 function renderMyWait(){
@@ -4499,7 +4510,12 @@ setAuthMode('login');paintSw();
 /* מתגי התראות ללקוחות — בהגדרות הספר */
 const SVG_MEGA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const SVG_TAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
-const custPushBox=()=>`<h2>התראות ללקוחות</h2>
+const CH_LBL={app:'אפליקציה',wa:'וואטסאפ',both:'שניהם'};
+const CH_IC={app:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.7A8.5 8.5 0 1 1 21 12z"/></svg>',both:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 12.5 4.5 4.5L16 7.5M11.5 16l1 1 9-9.5"/></svg>'};
+const chHint=(w,v)=>w==='cust'?(v==='app'?'רק התראה מהאפליקציה. לקוח שלא אישר התראות לא יקבל הודעה.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.'):(v==='app'?'רק התראה מהאפליקציה. צריך לאשר התראות בטלפון.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.');
+const chRow=(w,t,sub)=>`<div class="chbox"><b>${t}</b><small>${sub}</small><div class="chseg" role="group" aria-label="${t}">${['app','wa','both'].map(v=>`<button type="button" data-act="chSet" data-w="${w}" data-v="${v}" aria-pressed="${chan[w]===v}">${CH_IC[v]}<span>${CH_LBL[v]}</span></button>`).join('')}</div><small class="chh">${chHint(w,chan[w])}</small></div>`;
+const chanBox=()=>`<h2>איפה לשלוח</h2>${chRow('cust','הודעות ללקוחות','אישור תור, הזזה, ביטול, תזכורת, תודה ורשימת המתנה')}${chRow('mgr','הודעות למנהל','תור חדש, הזזה, ביטול, בקשת ביטול וסיכום בוקר')}<p class="muted chn">קוד אימות נשלח תמיד בוואטסאפ.</p>`;
+const custPushBox=()=>`${chanBox()}<h2 style="margin-top:26px">התראות ללקוחות</h2>
   <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">${SVG_MEGA}</span><span class="opt"><b>תורים חדשים ותורים אחרונים</b><small>${openPush?'פועל: כשנפתחות שעות או כשנשארים תורים בודדים — הלקוחות מקבלים התראה':'כבוי: לא נשלחות התראות על תורים'}</small></span><span class="opk"><i></i></span></button>
   <button type="button" class="opsw" data-act="updPushT" role="switch" aria-checked="${updPush}"><span class="opi">${SVG_TAG}</span><span class="opt"><b>מחירים, מבצעים ועדכונים</b><small>${updPush?'פועל: שינוי מחיר, מבצע, מוצר או טיפול חדש ועבודה בגלריה — הלקוחות מקבלים התראה':'כבוי: שינויים לא שולחים התראה'}</small></span><span class="opk"><i></i></span></button>`;
 /* ===== בחירת לקוח רשום בהוספת תור ידני ===== */
