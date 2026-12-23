@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='067c973634';
+  var APP_VER='c7a1e48db3';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:067c973634 */
+/* APPVER_TAG:c7a1e48db3 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2242,8 +2242,8 @@ function renderBook(){
     box.innerHTML=sl.length?(nq>1?`<p class="muted" style="margin-bottom:10px">בחרו ${nq} שעות, אחת לכל תור (נבחרו ${st.times.length} מתוך ${nq})</p>`:'')+`<div class="slots">${sl.map(s=>`<button class="slot" data-t="${s.hh}" aria-pressed="${st.times.includes(s.hh)}" ${s.taken?'disabled':''}>${s.hh}</button>`).join('')}</div>`:'';
     {
       const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken),none=!sl.length;
-      if(mine){const pf=String(mine.svc||'').split(' · ')[1];wb.innerHTML=`<div class="wlcta on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 4.5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 4.5-8 8.5s8 4.5 8 8.5"/></svg></i><span><b>אתם ברשימת ההמתנה ✓</b><small>${pf?esc(pf)+' · ':''}נעדכן אתכם בוואטסאפ ברגע שיתפנה מקום</small></span></div><button type="button" class="wlleave" data-wlleave="${mine.id}">יציאה מרשימת ההמתנה</button>`}
-      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':none?'<p class="muted" style="margin-bottom:12px">עוד לא נפתחו שעות ליום הזה. היכנסו לרשימת ההמתנה ותקבלו הודעה בוואטסאפ ברגע שייפתח מקום ✂️</p>':'')+'<button class="wlcta" id="joinWait" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 4.5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 4.5-8 8.5s8 4.5 8 8.5"/></svg></i><span><b>הצטרפות לרשימת המתנה</b><small>נעדכן אתכם בוואטסאפ ברגע שיתפנה מקום</small></span><em>‹</em></button>';
+      if(mine){const pf=String(mine.svc||'').split(' · ')[1];wb.innerHTML=`<div class="wlcta on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 4.5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 4.5-8 8.5s8 4.5 8 8.5"/></svg></i><span><b>אתם ברשימת ההמתנה ✓</b><small>${pf?esc(pf)+' · ':''}נעדכן אתכם ברגע שיתפנה מקום</small></span></div><button type="button" class="wlleave" data-wlleave="${mine.id}">יציאה מרשימת ההמתנה</button>`}
+      else wb.innerHTML=(full?'<p class="muted" style="margin-bottom:12px">כל התורים ביום הזה תפוסים.</p>':none?'<p class="muted" style="margin-bottom:12px">עוד לא נפתחו שעות ליום הזה. היכנסו לרשימת ההמתנה ותקבלו הודעה בוואטסאפ ברגע שייפתח מקום ✂️</p>':'')+'<button class="wlcta" id="joinWait" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 4.5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 4.5-8 8.5s8 4.5 8 8.5"/></svg></i><span><b>הצטרפות לרשימת המתנה</b><small>נעדכן אתכם ברגע שיתפנה מקום</small></span><em>‹</em></button>';
     }
   }
   renderCart();upd();
