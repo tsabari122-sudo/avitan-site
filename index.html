@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='d4a1d94275';
+  var APP_VER='91aac595a4';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:d4a1d94275 */
+/* APPVER_TAG:91aac595a4 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2131,11 +2131,11 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24e',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5.500 8.500h13l1 11.500h-15zM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500"/></svg>','קטלוג מוצרים חדש','תמונות גדולות, מחיר ברור והוספה לתור בלחיצה אחת','customer'],
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5.500 8.500h13l1 11.500h-15zM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500"/></svg>','ניהול מוצרים חדש','לוחצים על מוצר כדי לערוך שם, מחיר, תמונה או מבצע, והכול נשמר בלחיצה אחת','admin']
+const WN={id:'2026-12-24d',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg>','מסך הגדרות חדש','המראה, ההתראות והסיסמה שלכם מסודרים במקום אחד, וההתראות נדלקות ונכבות במתג','customer'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m5 17 5-4.500 3.500 3 2.500-2 3 3.500"/></svg>','גלריה חדשה לניהול','לוחצים על תמונה כדי לתת שם, להחליף, להגדיל או למחוק. את הסדר משנים בגרירה','admin']
 ]};
-function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
+function wnSeen(){try{const v=localStorage.getItem('wn_seen');return v==='2026-12-24e'?WN.id:v}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
 function wnShow(){
   if(document.getElementById('wnOb'))return;
@@ -2651,7 +2651,8 @@ function moreTab(){
     h+=galTab();
   }
   if(st.sub==='prods'){
-    h+=prodTab();
+    h+=`<label class="addtile"><input type="file" id="pImg" accept="image/*" hidden><span class="pl">+</span>הוספת מוצר</label>`;
+    h+=prods.length?'<div class="pgrid">'+prods.map(p=>`<div class="appt prow"><div class="ptop"><label class="pph" style="${p.img?`background-image:url(&quot;${p.img}&quot;)`:''}"><input type="file" accept="image/*" data-prep="${p.id}" hidden>${p.img?'':IC.img}<span class="pedit">${p.img?'החלפת תמונה':'הוספת תמונה'}</span></label><div class="pf"><span class="lbl">שם המוצר</span><input class="ctl" data-pk="n" data-pid="${p.id}" value="${esc(p.n||'')}" placeholder="שם המוצר" maxlength="60">${+p.was>0?`<span class="lbl">מחיר רגיל (₪)</span><input class="ctl" data-pk="w" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${p.was}" placeholder="0"><span class="lbl">🏷️ מחיר במבצע (₪)</span><input class="ctl pdsale" data-pk="p" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${+p.p>0&&+p.p<+p.was?p.p:''}" placeholder="למשל ${Math.round(p.was*.8)}">`:`<span class="lbl">מחיר (₪)</span><input class="ctl" data-pk="p" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${+p.p>0?p.p:''}" placeholder="0">`}</div></div>${+p.was>0?`<div class="pdbadge">🏷️ במבצע${+p.p<+p.was?`: ₪${p.p} במקום ₪${p.was} (‎-${Math.round((1-p.p/p.was)*100)}%)`:' — הכניסו מחיר מבצע נמוך מהמחיר הרגיל'}</div>`:''}${(!String(p.n||'').trim()||!(+p.p>0))?'<p class="muted" style="margin-top:10px">לא מוצג ללקוחות עד שמגדירים שם ומחיר</p>':''}<div class="acts"><button class="cancel neutral pdbtn${+p.was>0?' on':''}" type="button" data-act="pDisc" data-id="${p.id}">${+p.was>0?'ביטול הנחה':'🏷️ הנחה'}</button>${p.img?`<button class="cancel neutral" type="button" data-act="delProdImg" data-id="${p.id}">מחיקת תמונה</button>`:''}<button class="cancel" type="button" data-act="delProd" data-id="${p.id}">מחיקת מוצר</button></div></div>`).join('')+'</div>':'<div class="empty" style="margin-top:18px"><p class="muted">אין מוצרים בקטלוג.</p></div>';
   }
   if(st.sub==='osp')h+=pushForm();
   if(st.sub==='look')h+='<div class="appt" style="padding-bottom:18px">'+themeBox()+'</div>';
@@ -2687,47 +2688,6 @@ function galTab(){
   galSeen=g&&!ord?st.gE:null;
   return h;
 }
-/* ===== ניהול הקטלוג: רשת מוצרים, ועורך אחד לכל מוצר ===== */
-let prodSeen=null;
-const prodCur=()=>prods.find(x=>String(x.id)===String(st.pE));
-const prodOpen=p=>{const sale=+p.was>0;st.pE=String(p.id);st.pD={n:p.n||'',reg:sale?p.was:(+p.p>0?p.p:''),sale,sp:sale&&+p.p<+p.was?p.p:''}};
-const prodPct=()=>{const d=st.pD;return +d.reg>0&&+d.sp>0&&+d.sp<+d.reg?`הנחה של ${Math.round((1-d.sp/d.reg)*100)}%`:'צריך להיות נמוך מהמחיר הרגיל'};
-function prodTab(){
-  const n=prods.length,off=prods.filter(p=>!String(p.n||'').trim()||!(+p.p>0)).length;
-  let h=`<p class="muted gm-sub">${n?`${n===1?'מוצר אחד':n+' מוצרים'}. לוחצים על מוצר כדי לערוך מחיר, תמונה או מבצע.`:'כאן מוסיפים את המוצרים שהלקוחות יכולים להוסיף לתור.'}</p>`;
-  if(off)h+=`<p class="pt-warn">${off===1?'מוצר אחד לא מוצג':off+' מוצרים לא מוצגים'} ללקוחות, כי חסר שם או מחיר.</p>`;
-  h+=`<div class="gm">${`<label class="svt add gm-add pt-add${n?'':' big'}"><input type="file" id="pImg" accept="image/*" hidden><span class="svt-plus">${gic('plus')}</span><b>הוספת מוצר</b><small>מתחילים מתמונה</small></label>`}${prods.map(p=>{const sale=+p.was>+p.p&&+p.p>0,ok=String(p.n||'').trim()&&+p.p>0;
-    return `<button type="button" class="pc2 pc3 pt${ok?'':' off'}" data-act="pE" data-id="${p.id}" aria-label="עריכת ${esc(p.n||'מוצר בלי שם')}"><span class="pc2-img"${p.img?` style="background-image:url(&quot;${safeImg(p.img)}&quot;)"`:''}>${p.img?'':IC.img}${sale?`<span class="pc2-tag">-${Math.round((1-p.p/p.was)*100)}%</span>`:''}<span class="gt-e">${gic('pen')}</span></span><b class="pc2-n">${esc(p.n||'בלי שם')}</b><span class="pc3-f"><span class="pc3-p">${+p.p>0?`${sale?`<s>₪${p.was}</s>`:''}<b>₪${p.p}</b>`:'<b class="no">בלי מחיר</b>'}</span>${ok?'':'<em class="pt-off">לא מוצג</em>'}</span></button>`}).join('')}</div>`;
-  const p=prodCur(),k=prods.indexOf(p),d=st.pD;
-  if(p&&d)h+=`<div class="svsh gsh${prodSeen===st.pE?' still':''}"><div class="svsh-bg" data-act="pX"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-label="עריכת מוצר"><div class="svsh-g"></div>
-    <div class="svsh-h"><b>${p.n?'עריכת מוצר':'מוצר חדש'}</b><button type="button" class="svsh-x" data-act="pX" aria-label="סגירה">${gic('x')}</button></div>
-    <div class="gs-top"><div class="pt-pic"${p.img?` style="background-image:url(&quot;${safeImg(p.img)}&quot;)"`:''}>${p.img?'':IC.img}</div><div class="gs-act"><label><input type="file" accept="image/*" data-prep="${p.id}" hidden>${gic('swap')}<span>${p.img?'החלפת תמונה':'הוספת תמונה'}</span></label>${p.img?`<button type="button" data-act="pCrop">${gic('crop')}<span>הגדלה ומיקום</span></button>`:''}<button type="button" class="del" data-act="delProd" data-id="${p.id}">${gic('del')}<span>מחיקת המוצר</span></button></div></div>
-    <label class="lbl" for="pdN">שם המוצר</label><input class="ctl" id="pdN" data-pd="n" value="${esc(d.n)}" placeholder="למשל: ווקס מט" maxlength="60">
-    <label class="lbl" for="pdR">${d.sale?'מחיר רגיל (₪)':'מחיר (₪)'}</label><input class="ctl" id="pdR" data-pd="reg" type="number" inputmode="decimal" min="0" value="${esc(String(d.reg))}" placeholder="0">
-    <div class="svsale"><div><b>מבצע</b><small>הלקוחות רואים את המחיר הרגיל מחוק ואת מחיר המבצע</small></div><button type="button" class="svsw${d.sale?' on':''}" data-act="pSale" role="switch" aria-checked="${d.sale}" aria-label="מבצע"><i></i></button></div>
-    ${d.sale?`<label class="lbl" for="pdS">מחיר במבצע (₪)</label><input class="ctl" id="pdS" data-pd="sp" type="number" inputmode="decimal" min="0" value="${esc(String(d.sp))}" placeholder="${+d.reg>0?'למשל '+Math.max(1,Math.round(d.reg*.8)):'0'}"><p class="muted pt-pct" id="pdPct">${prodPct()}</p>`:''}
-    ${prods.length>1?`<span class="lbl">מקום בקטלוג</span><div class="gs-pos"><button type="button" data-act="pMv" data-d="-1" aria-label="הזזה קדימה"${k?'':' disabled'}>${gic('pv')}</button><span><b>${k+1}</b> מתוך ${prods.length}</span><button type="button" data-act="pMv" data-d="1" aria-label="הזזה אחורה"${k<prods.length-1?'':' disabled'}>${gic('nx')}</button><button type="button" class="first" data-act="pMv" data-d="0"${k?'':' disabled'}>${k?'להציג ראשון':'מוצג ראשון'}</button></div>`:''}
-    <button type="button" class="svsave" data-act="pSave">שמירה</button></div></div>`;
-  prodSeen=p?st.pE:null;
-  return h;
-}
-$('#admin').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pd;if(!k||!st.pD)return;st.pD[k]=e.target.value;const x=$('#pdPct');if(x)x.textContent=prodPct()});
-$('#admin').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='pE'){const p=prods.find(x=>String(x.id)===b.dataset.id);if(p){prodOpen(p);renderAdmin()}return}
-  if(a==='pX'){st.pE=null;st.pD=null;renderAdmin();return}
-  const p=prodCur(),d=st.pD;if(!p||!d)return;
-  if(a==='pSale'){d.sale=!d.sale;renderAdmin();if(d.sale)$('#pdS').focus({preventScroll:false});return}
-  if(a==='pMv'){const k=prods.indexOf(p),s=+b.dataset.d,to=s?k+s:0;if(to<0||to>=prods.length)return;const nx=prods.filter(x=>x!==p);nx.splice(to,0,p);prods=nx;put('prods',prods);renderAdmin();return}
-  if(a==='pCrop'){b.disabled=true;try{const r=await fetch(safeImg(p.img));if(!r.ok)throw 0;const img=await cropImg(await r.blob(),{ar:1,w:640,q:.88,title:'תמונת המוצר'});if(img){const nx=prods.map(x=>String(x.id)===String(p.id)?{...x,img}:x);if(!putChk('prods',nx))return toast(NOSPACE);prods=nx;toast('התמונה עודכנה');renderAdmin()}}catch(_){toast('לא הצלחנו לפתוח את התמונה, נסו "החלפת תמונה"')}finally{b.disabled=false}return}
-  if(a==='pSave'){
-    const n=String(d.n).trim(),c=v=>Math.round(+v*100)/100,reg=c(d.reg),sp=c(d.sp);
-    if(!n)return toast('כתבו שם למוצר');if(!(reg>0))return toast('כתבו מחיר');
-    if(d.sale&&!(sp>0&&sp<reg))return toast('מחיר המבצע צריך להיות נמוך מהמחיר הרגיל');
-    const nx=prods.map(x=>{if(String(x.id)!==String(p.id))return x;const y={...x,n,p:d.sale?sp:reg};if(d.sale)y.was=reg;else delete y.was;return y});
-    if(!putChk('prods',nx))return toast(NOSPACE);
-    prods=nx;st.pE=null;st.pD=null;toast(d.sale?'המבצע נשמר':'המוצר נשמר');renderAdmin();return}
-});
 const galCur=()=>gal.find(x=>String(x.id)===String(st.gE));
 const galKeep=()=>{const g=galCur(),i=$('#gName');if(g&&i)g.t=i.value.trim();return g};
 $('#admin').addEventListener('input',e=>{if(e.target.id!=='gName')return;const p=$('#gPrevT'),v=e.target.value.trim();p.textContent=v||'בלי שם';p.classList.toggle('no',!v)});
@@ -2825,7 +2785,7 @@ $('#admin').addEventListener('click',async e=>{
   const sg=e.target.closest('[data-sub]');if(sg){st.sub=sg.dataset.sub;st.am=null;renderAdmin();return window.scrollTo(0,0)}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='retrySync'){[...pend].forEach(k=>syncSet(k,syncVal(k)));return toast('מנסה לשמור שוב...')}
-  if(a==='subBack'){st.sub=null;st.gE=null;st.gOrd=false;st.pE=null;st.pD=null;renderAdmin();return window.scrollTo(0,0)}
+  if(a==='subBack'){st.sub=null;st.gE=null;st.gOrd=false;renderAdmin();return window.scrollTo(0,0)}
   if(a==='toggleAdd'){st.mProds=[];st.addOpen=!st.addOpen;return renderAdmin()}
   if(a==='mpick'){const c=(custList||[])[+b.dataset.i];if(c){$('#mName').value=c.name;$('#mPhone').value=c.phone;$('#mPick').value='';$('#mSug').innerHTML=`<div class="mchosen">✓ נבחר: <b>${esc(c.name)}</b> · ${esc(c.phone)}${c.push?' · 🔔 יקבל התראה':''}</div>`}return}
   if(a==='liveInfo')return liveInfo();
@@ -4850,37 +4810,33 @@ const visProds=()=>prods.filter(p=>p&&String(p.n||'').trim()&&+p.p>0);
 const cartItems=()=>st.cart.map(id=>prods.find(p=>String(p.id)===String(id))).filter(p=>p&&String(p.n||'').trim()&&+p.p>0);
 const cartTotal=()=>cartItems().reduce((n,p)=>n+(+p.p||0),0);
 let prodSig='';
-/* כרטיס מוצר אחד לכל המקומות: מסך הבית והזמנת התור */
-const PADD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg><span>הוספה</span>',PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>בתור</span>';
-const prodCard=(p,attr,inC)=>{const sale=+p.was>+p.p;return `<article class="pc2 pc3"><div class="pc2-img"${p.img?` style="background-image:url(&quot;${p.img}&quot;)"`:''}>${p.img?'':IC.img}${sale?`<span class="pc2-tag">-${Math.round((1-p.p/p.was)*100)}%</span>`:''}</div><b class="pc2-n">${esc(p.n)}</b><div class="pc3-f"><span class="pc3-p">${sale?`<s>₪${p.was}</s>`:''}<b>₪${p.p}</b></span><button type="button" class="pc2-add${inC?' in':''}" ${attr}="${p.id}" aria-pressed="${inC}" aria-label="${inC?'בתור: ':'הוספה לתור: '}${esc(p.n)}">${inC?PIN:PADD}</button></div></article>`};
-let prodAll=false;
 function renderProds(){
   const rail=$('#prodRail');if(!rail)return;
   const list=visProds();
   $('#prodH').hidden=rail.hidden=!list.length;
   const n=cartItems().length,chip=$('#cartChip');chip.hidden=true;chip.textContent='';
-  const sig=JSON.stringify([list.map(p=>[p.id,p.n,p.p,p.was,p.img]),st.cart,prodAll]);
+  const sig=JSON.stringify([list.map(p=>[p.id,p.n,p.p,(p.img||'').length]),st.cart]);
   if(sig===prodSig)return;prodSig=sig;
-  /* קטלוג סטטי — בלי תנועה אוטומטית. מעל 4 מוצרים: כפתור להצגת כולם */
-  const more=list.length>4,sh=more&&!prodAll?list.slice(0,4):list;
-  rail._moved=false;rail.classList.add('pstatic');
-  rail.innerHTML=`<p class="muted pc3-sub">בוחרים מוצר ומוסיפים אותו לתור</p><div class="pc3-grid">${sh.map(p=>prodCard(p,'data-padd',st.cart.map(String).includes(String(p.id)))).join('')}</div>${more?`<button type="button" class="pc3-more" data-pmore aria-expanded="${prodAll}"><span>${prodAll?'הצגת פחות':`כל המוצרים (${list.length})`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${prodAll?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}"/></svg></button>`:''}`;
+  const ph=list.map(p=>{const inC=st.cart.map(String).includes(String(p.id));
+    const sale=+p.was>+p.p;
+    return `<article class="pc2${sale?' sale':''}"><div class="pc2-img"${p.img?` style="background-image:url(&quot;${p.img}&quot;)"`:''}>${p.img?'':IC.img}${sale?`<span class="pc2-tag">-${Math.round((1-p.p/p.was)*100)}%</span>`:''}</div><b class="pc2-n">${esc(p.n)}</b><div class="pc2-pr">${sale?`<s>₪${p.was}</s>`:''}<span>₪${p.p}</span></div><button type="button" class="pc2-add${inC?' in':''}" data-padd="${p.id}">${inC?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>בתור':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>הוספה לתור'}</button></article>`});
+  /* קטלוג סטטי — בלי תנועה אוטומטית */
+  rail._moved=false;rail.classList.add('pstatic');rail.innerHTML=`<div class="pc2-grid">${ph.join('')}</div>`;
 }
 $('#prodRail').addEventListener('click',e=>{
   if($('#prodRail')._moved)return;
-  if(e.target.closest('[data-pmore]')){prodAll=!prodAll;renderProds();if(!prodAll)$('#prodH').scrollIntoView({block:'start',behavior:'smooth'});return}
   const b=e.target.closest('[data-padd]');if(!b)return;
   const id=String(b.dataset.padd);if(!st.cart.map(String).includes(id))st.cart.push(id);
   toast('המוצר נוסף לתור');st.svcPicked=false;st.qty=1;st.nextStep=1;go('book');
 });
 let cartSig='';
-const cartSigNow=()=>JSON.stringify([visProds().map(p=>[p.id,p.n,p.p,p.was,p.img]),st.cart.map(String)]);
+const cartSigNow=()=>JSON.stringify([visProds().map(p=>[p.id,p.n,p.p,(p.img||'').length]),st.cart.map(String)]);
 function renderCart(){
   const box=$('#cartBox');if(!box)return;
   const sig=cartSigNow();if(sig===cartSig&&box.firstChild)return;cartSig=sig;
   const list=visProds(),inCart=id=>st.cart.map(String).includes(String(id));
   const old=box.querySelector('.prodrail'),sl=old?old.scrollLeft:0;
-  box.innerHTML=list.length?`<h2>הוסיפו מוצר לתור</h2><div class="prodrail" id="cartRail">${list.map(p=>prodCard(p,'data-padd2',inCart(p.id))).join('')}</div>`:'';
+  box.innerHTML=list.length?`<h2>הוסיפו מוצר לתור</h2><div class="prodrail" id="cartRail">${list.map(p=>`<article class="pcard"><div class="pimg"${p.img?` style="background-image:url(&quot;${p.img}&quot;)"`:''}>${p.img?'':IC.img}</div><b class="pname">${esc(p.n)}</b><div class="pfoot"><span class="pprice">${+p.was>+p.p?`<s>₪${p.was}</s> `:''}₪${p.p}</span><button type="button" class="padd${inCart(p.id)?' in':''}" data-padd2="${p.id}" aria-pressed="${inCart(p.id)}">${inCart(p.id)?'✓ בתור':'הוספה לתור'}</button></div></article>`).join('')}</div>`:'';
   const nr=box.querySelector('.prodrail');if(nr&&sl)nr.scrollLeft=sl;
 }
 $('#cartBox').addEventListener('click',e=>{
@@ -4889,7 +4845,7 @@ $('#cartBox').addEventListener('click',e=>{
   const id=String(a2.dataset.padd2),on=st.cart.map(String).includes(id);
   st.cart=on?st.cart.filter(x=>String(x)!==id):[...st.cart,id];
   /* עדכון הכפתור במקום, כדי שהפס לא יקפוץ להתחלה */
-  a2.classList.toggle('in',!on);a2.setAttribute('aria-pressed',String(!on));a2.innerHTML=on?PADD:PIN;
+  a2.classList.toggle('in',!on);a2.setAttribute('aria-pressed',String(!on));a2.textContent=on?'הוספה לתור':'✓ בתור';
   prodSig='';cartSig=cartSigNow();upd();
 });
 /* גרירה בעכבר על הפס (במסך מגע ההחלקה עובדת מעצמה, כמו במסך הבית) */
@@ -4983,7 +4939,7 @@ $('#admin').addEventListener('change',async e=>{
     const img=await cropImg(f,{ar:1,w:560,q:.82,title:'תמונת המוצר'});el.value='';if(!img)return;
     const next=[...prods,{id:Date.now(),n:'',p:0,img}];
     if(!putChk('prods',next))return toast(NOSPACE);
-    prods=next;prodOpen(next[next.length-1]);toast('עכשיו כותבים שם ומחיר');renderAdmin();return;
+    prods=next;toast('המוצר נוסף, הוסיפו שם ומחיר');renderAdmin();return;
   }
   if(el.dataset&&el.dataset.prep){
     const f=el.files[0],p=prods.find(x=>String(x.id)===el.dataset.prep);if(!f||!p)return;
@@ -4992,11 +4948,24 @@ $('#admin').addEventListener('change',async e=>{
     if(!putChk('prods',next))return toast(NOSPACE);
     prods=next;toast('התמונה עודכנה');renderAdmin();return;
   }
+  if(el.dataset&&el.dataset.pk){
+    const p=prods.find(x=>String(x.id)===el.dataset.pid);if(!p)return;
+    const v=Math.round(+el.value*100)/100;
+    if(el.dataset.pk==='n')p.n=el.value.trim();
+    else if(el.dataset.pk==='w'){if(v>0)p.was=v}
+    else{if(+p.was>0&&!(v>0&&v<+p.was))return toast('מחיר המבצע צריך להיות נמוך מהמחיר הרגיל');p.p=v>0?v:0}
+    put('prods',prods);toast('נשמר');if(+p.was>0)renderAdmin();
+  }
 });
 $('#admin').addEventListener('click',e=>{
-  const b=e.target.closest('[data-act="delProd"],[data-act="delProdImg"]');if(!b)return;
+  const b=e.target.closest('[data-act="delProd"],[data-act="delProdImg"],[data-act="pDisc"]');if(!b)return;
   const p=prods.find(x=>String(x.id)===b.dataset.id);if(!p)return;
-  if(b.dataset.act==='delProd'){if(!confirm('למחוק את המוצר?'))return;prods=prods.filter(x=>x!==p);st.pE=null;st.pD=null;put('prods',prods);toast('המוצר נמחק')}
+  if(b.dataset.act==='pDisc'){
+    if(+p.was>0){p.p=p.was;delete p.was;put('prods',prods);toast('ההנחה בוטלה');}
+    else{if(!(+p.p>0))return toast('קודם הגדירו מחיר למוצר');p.was=p.p;toast('הכניסו מחיר במבצע');}
+    renderAdmin();if(+p.was>0)setTimeout(()=>{const i=document.querySelector(`.pdsale[data-pid="${p.id}"]`);if(i){i.focus();i.scrollIntoView({block:'center'})}},80);return;
+  }
+  if(b.dataset.act==='delProd'){if(!confirm('למחוק את המוצר?'))return;prods=prods.filter(x=>x!==p);put('prods',prods);toast('המוצר נמחק')}
   else{p.img='';put('prods',prods);toast('התמונה נמחקה')}
   renderAdmin();
 });
@@ -6382,36 +6351,6 @@ html[data-theme=light] body:not(#_):not(#_) .fx-acts .p{color:rgb(var(--kf));bac
 html[data-theme=light] body:not(#_):not(#_) .fx-acts .x{background:none;border:0;box-shadow:none}
 @media (max-height:640px){.fx-tk{--th:184px}.fx-tk-top{padding:16px}.fx-tk-time{font-size:48px;margin-top:8px}.fx-acts{margin-top:14px}}
 </style>
-<style id="prods3">
-/* קטלוג: תמונה עד הקצה, שם, מחיר והוספה בשורה אחת */
-.pc3{padding:0 0 12px!important;gap:0!important;border-radius:24px;color:inherit;text-align:right;font:inherit}
-.pc3 .pc2-img{display:grid;width:100%;border:0!important;border-radius:0;background-color:rgba(255,255,255,.07);background-size:cover;background-position:center}
-.pc3 .pc2-img::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08)}
-.pc3 .pc2-n{font-size:14.5px;line-height:1.32;min-height:2.64em;padding:0;margin:11px 13px 0}
-.pc3-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:9px 13px 0;min-height:38px}
-.pc3-p{display:flex;flex-direction:column;line-height:1.1;font-variant-numeric:tabular-nums}.pc3-p b{font-size:18px;font-weight:800}.pc3-p s{font-size:12px;opacity:.6;margin-bottom:2px}.pc3-p b.no{font-size:14px;font-weight:500;opacity:.65}
-.pc3 .pc2-add{width:auto;margin:0;height:38px;padding:0 13px 0 15px;border-radius:99px;font-size:13px;gap:5px;flex:none}.pc3 .pc2-add svg{width:15px;height:15px}
-.pc3-sub{margin:-6px 0 14px}
-@media (max-width:374px){.pc3 .pc2-add{width:40px;padding:0;justify-content:center}.pc3 .pc2-add span{display:none}.pc3 .pc2-add svg{width:18px;height:18px}#cartRail .pc3{min-width:136px}}
-#prodRail.pstatic{display:block;margin-inline:0;padding:0}#prodRail.pstatic[hidden]{display:none}
-.pc3-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (min-width:600px){.pc3-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
-.pc3-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border-radius:18px;font:inherit;font-size:14.5px;font-weight:700;color:inherit;cursor:pointer;background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.pc3-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#cartRail{gap:14px;padding-top:10px;padding-bottom:42px;margin-top:-8px;margin-bottom:-28px}#cartRail .pc3{flex:0 0 calc(50% - 31px);min-width:160px;scroll-snap-align:start}
-.pt{cursor:pointer;width:100%}.pt:active{transform:scale(.97)}.pt.off .pc2-img{filter:grayscale(.7);opacity:.7}
-.pt .gt-e{color:#fff;left:auto;right:10px}.pt .gt-e svg{width:16px;height:16px;stroke-width:1.7}
-.pt-off{font-style:normal;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
-.pt-add{aspect-ratio:auto!important;min-height:200px}
-.pt-warn{margin:0 0 14px;padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.45;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
-.pt-pic{flex:0 0 46%;aspect-ratio:1;border-radius:22px;background:rgba(255,255,255,.07) center/cover no-repeat;border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 14px 26px -14px rgba(0,0,0,.6);display:grid;place-items:center}
-.pt-pic svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6}
-.pt-pct{font-size:13px;margin:7px 2px 0!important}
-.svsh .svsale{margin-top:14px}
-html[data-theme=light] :is(.pt-off,.pt-warn){background:rgba(20,19,19,.06);border-color:rgba(20,19,19,.08)}
-html[data-theme=light] .pc3-more{background:linear-gradient(155deg,#fff,rgba(255,255,255,.55));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 10px 22px -8px rgba(var(--ks),.28)}
-html[data-theme=light] .pt-pic{border-color:#fff;box-shadow:0 16px 26px -14px rgba(var(--ks),.5)}
-</style>
 <style id="noclip">
 /* פסים נגללים: מקום לצל, כדי שלא ייחתך בקו ישר וייראה כמו מלבן מאחורי הכפתורים */
 #mineTabs,#admin .tabs,.adtpl,.osptpl{margin-inline:-24px!important;padding-inline:24px!important;scroll-padding-inline:24px;padding-top:12px!important;padding-bottom:36px!important}
@@ -6420,6 +6359,8 @@ html[data-theme=light] .pt-pic{border-color:#fff;box-shadow:0 16px 26px -14px rg
 :is(.adtpl,.osptpl){margin-top:-10px!important;margin-bottom:-18px!important}
 .adtpl{margin-inline:-16px!important;padding-inline:16px!important;scroll-padding-inline:16px}
 #gallery{padding-top:10px!important;margin-top:-10px!important;padding-bottom:42px!important;margin-bottom:-36px!important}
+#cartRail{padding-top:10px!important;margin-top:-6px!important;padding-bottom:44px!important;margin-bottom:-32px!important}
+.pc2-grid{margin:-8px -24px -30px!important;padding:12px 24px 44px!important;scroll-padding-inline:24px}
 </style>
 <style id="lightv7">
 /* תצוגה בהירה v7: בהיר ונקי, וכל הכפתורים וההדגשות בזכוכית שחורה (צבע האפליקציה משפיע רק על הכהה) */
