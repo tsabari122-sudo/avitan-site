@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='fec0dfb747';
+  var APP_VER='b6c2db71f1';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:fec0dfb747 */
+/* APPVER_TAG:b6c2db71f1 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1731,12 +1731,16 @@ s.wasp{opacity:.6;margin-inline-end:2px}
   <div class="chbox stc st-list">
     <button type="button" class="st-row" id="stPass" aria-expanded="false" aria-controls="stPassBox"><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="10.500" width="15" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/></svg></span><span class="st-t"><b>סיסמה</b><small>הצגת הסיסמה או בחירת חדשה</small></span><svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="st-fold" id="stPassBox"><div>
-      <label class="st-l" for="myPassView">הסיסמה הנוכחית</label>
+      <div id="stCur"><label class="st-l" for="myPassView">הסיסמה הנוכחית</label>
       <div class="pass-field settings-pass-field">
         <input id="myPassView" type="password" readonly tabindex="-1" autocomplete="off" placeholder="לא שמורה במכשיר" aria-label="הסיסמה שלי לכניסה לחשבון">
         <button class="pass-toggle" id="toggleMyPass" type="button" aria-label="הצגת הסיסמה שלי" aria-pressed="false">הצג</button>
       </div>
       <p class="muted" id="myPassNote"></p>
+      <button type="button" class="st-link st-forgot" id="stForgot">לא זוכרים? קבלת קוד בוואטסאפ</button></div>
+      <div id="stCode" hidden><label class="st-l" for="stCodeIn">הקוד מהוואטסאפ</label>
+        <div class="pass-field settings-pass-field"><input id="stCodeIn" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 ספרות" dir="ltr"></div>
+        <button type="button" class="st-link st-forgot" id="stCodeX">חזרה לסיסמה הנוכחית</button></div>
       <label class="st-l" for="settingsNewPassword">סיסמה חדשה</label>
       <div class="pass-field settings-pass-field">
         <input id="settingsNewPassword" type="password" placeholder="לפחות 6 תווים" autocomplete="new-password" minlength="6">
@@ -2005,6 +2009,12 @@ const sb=(()=>{
         let ex=null;try{const c=JSON.parse(localStorage.getItem('prof')||'null');if(c&&c.id===u.uid)ex={name:c.name||'',phone:c.phone||'',accent:(localStorage.getItem('accent')??'33'),terms_accepted_at:null}}catch(_){}
         return{data:{session:{user:await mkUser(u,ex)}}};
       },
+      /* שינוי סיסמה: Firebase דורש אימות מחדש אם הכניסה לא הייתה בדקות האחרונות */
+      async changePw(cur,pw){
+        const u=auth.currentUser;if(!u)return{error:{message:'no_user',code:'no_user'}};
+        try{if(cur)await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur))}catch(e){return{error:{...authErr(e),step:'cur'}}}
+        try{await u.updatePassword(pw);return{error:null}}catch(e){return{error:authErr(e)}}
+      },
       async updateUser(p){
         try{
           if(p.password)await auth.currentUser.updatePassword(p.password);
@@ -2121,8 +2131,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24c',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg>','מסך הגדרות חדש','המראה, ההתראות והסיסמה שלכם מסודרים במקום אחד, וההתראות נדלקות ונכבות במתג','customer']
+const WN={id:'2026-12-24d',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg>','מסך הגדרות חדש','המראה, ההתראות והסיסמה שלכם מסודרים במקום אחד, וההתראות נדלקות ונכבות במתג','customer'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m5 17 5-4.500 3.500 3 2.500-2 3 3.500"/></svg>','גלריה חדשה לניהול','לוחצים על תמונה כדי לתת שם, להחליף, להגדיל או למחוק. את הסדר משנים בגרירה','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2179,10 +2190,14 @@ const pwGet=()=>{try{const o=JSON.parse(localStorage.getItem(PW_KEY)||'null');re
 const pwClear=()=>{try{localStorage.removeItem(PW_KEY)}catch(e){}};
 function renderPassView(){
   const f=$('#myPassView'),t=$('#toggleMyPass'),n=$('#myPassNote');if(!f)return;
-  const v=pwGet();f.type='password';f.value=v;t.textContent='הצג';t.setAttribute('aria-pressed','false');t.disabled=!v;
-  n.textContent=v?'הסיסמה שמורה רק במכשיר הזה.':'כדי לראות אותה כאן, התנתקו והתחברו מחדש.';
+  const v=pwGet(),had0=f.readOnly;
+  /* שמורה במכשיר: רק מציגים. לא שמורה: שדה להקלדת הסיסמה הנוכחית */
+  if(v||had0){f.type='password';f.value=v;t.textContent='הצג';t.setAttribute('aria-pressed','false')}
+  f.readOnly=!!v;f.tabIndex=v?-1:0;f.placeholder='הקלידו את הסיסמה הנוכחית';f.autocomplete=v?'off':'current-password';
+  n.textContent=v?'הסיסמה שמורה רק במכשיר הזה.':'צריך אותה כדי לבחור סיסמה חדשה.';
+  $('#stForgot').hidden=!!v||!(user&&user.phone);
 }
-function renderSettings(){if(user){$('#settingsName').textContent=user.name||'—';$('#settingsAv').textContent=(user.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'·';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras()}
+function renderSettings(){if(user){$('#settingsName').textContent=user.name||'—';$('#settingsAv').textContent=(user.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'·';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras();try{paintPushCard()}catch(e){}}
 $('#logoutSettings').onclick=askOut;
 $('#stPass').onclick=()=>{const b=$('#stPass'),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('#stPassBox').classList.toggle('on',o)};
 
@@ -2633,8 +2648,7 @@ function moreTab(){
     h+='<h2>המודעות שלך</h2>'+(ads.length?ads.map(a=>`<div class="adrow${adLive(a)?'':' off'}"><div class="adprev sm">${adPrevHtml(a.title,a.text,a.img)}</div><div class="adrow-b"><span class="adleft${adLive(a)?'':' end'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${adLeft(a.until)}</span><button class="addel" type="button" data-act="delAd" data-id="${a.id}" aria-label="מחיקה"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>מחיקה</button></div></div>`).join(''):'<div class="empty"><p class="muted">אין מודעות פעילות, ולכן הלקוחות לא רואים באנר במסך הבית.</p></div>');
   }
   if(st.sub==='gal'){
-    h+=`<label class="addtile"><input type="file" id="gImg" accept="image/*" multiple hidden><span class="pl">+</span>הוספת תמונה</label>`;
-    h+=gal.length?'<div class="gg">'+gal.map(g=>`<div class="gi"><div class="ph" style="${g.img?`background-image:url(${safeImg(g.img)})`:`background:${g.g}`}"></div><input data-gcap="${g.id}" value="${esc(g.t||'')}" placeholder="שם הסגנון" maxlength="30"><button class="x" type="button" data-act="delGal" data-id="${g.id}" aria-label="מחיקת תמונה">✕</button></div>`).join('')+'</div>':'<div class="empty" style="margin-top:18px"><p class="muted">הגלריה ריקה.</p></div>';
+    h+=galTab();
   }
   if(st.sub==='prods'){
     h+=`<label class="addtile"><input type="file" id="pImg" accept="image/*" hidden><span class="pl">+</span>הוספת מוצר</label>`;
@@ -2648,18 +2662,77 @@ function moreTab(){
   return h;
 }
 
+/* ===== ניהול הגלריה: רשת תמונות, עורך לכל תמונה, ושינוי סדר בגרירה ===== */
+const GIC={pen:'<path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 3 3L8 18.500z"/><path d="m14.500 6 3 3"/>',grip:'<path d="M12 4v16M4 12h16M12 4 9.500 6.500M12 4l2.500 2.500M12 20l-2.500-2.500M12 20l2.500-2.500M4 12l2.500-2.500M4 12l2.500 2.500M20 12l-2.500-2.500M20 12l-2.500 2.500"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',swap:'<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m5 17 5-4.500 3.500 3 2.500-2 3 3.500"/>',crop:'<path d="M7 3v11a3 3 0 0 0 3 3h11M3 7h11a3 3 0 0 1 3 3v11"/>',nx:'<path d="m14.500 6-6 6 6 6"/>',pv:'<path d="m9.500 6 6 6-6 6"/>',star:'<path d="M5 20V5M5 5h12l-2.500 4L17 13H5"/>',plus:'<path d="M12 5v14M5 12h14"/>',del:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',x:'<path d="M7 7l10 10M17 7 7 17"/>'};
+const gic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${GIC[k]}</svg>`;
+const GNAMES=['פייד נמוך','פייד גבוה','קרופ','תספורת וזקן','תספורת ילד','גוונים'];
+const galPic=g=>g.img?`<img src="${safeImg(g.img)}" alt="" loading="lazy" draggable="false">`:`<i style="background:${g.g||'#333'}"></i>`;
+let galSeen=null;
+function galTab(){
+  const n=gal.length,ord=!!st.gOrd&&n>1;
+  let h=`<p class="muted gm-sub">${ord?'גוררים תמונה למקום החדש. הסדר נשמר לבד.':n?`${n===1?'תמונה אחת':n+' תמונות'}. לוחצים על תמונה כדי לערוך אותה.`:'כאן מראים ללקוחות את העבודות שלך.'}</p>`;
+  if(n)h+=`<div class="gm-bar">${ord?`<button type="button" class="on" data-act="gOrd">${gic('ok')}<span>סיום</span></button>`:`${n>1?`<button type="button" data-act="gOrd">${gic('grip')}<span>שינוי סדר</span></button>`:''}<button type="button" data-act="gView">${gic('eye')}<span>איך הלקוחות רואים</span></button>`}</div>`;
+  const add=`<label class="svt add gm-add${n?'':' big'}"><input type="file" id="gImg" accept="image/*" multiple hidden><span class="svt-plus">${gic('plus')}</span><b>הוספת תמונות</b><small>${n?'אפשר לבחור כמה ביחד':'בוחרים מהטלפון, אפשר כמה ביחד'}</small></label>`;
+  h+=`<div class="gm${ord?' ord':''}">${ord?'':add}${gal.map((g,i)=>`<button type="button" class="gt" data-act="gE" data-id="${g.id}" aria-label="${ord?'גרירת':'עריכת'} ${esc(g.t||'תמונה '+(i+1))}">${galPic(g)}<span class="gt-n">${i+1}</span><span class="gt-e">${gic(ord?'grip':'pen')}</span><b class="${g.t?'':'no'}">${esc(g.t||'בלי שם')}</b></button>`).join('')}</div>`;
+  const k=gal.findIndex(x=>String(x.id)===String(st.gE)),g=gal[k];
+  if(g&&!ord){
+    h+=`<div class="svsh gsh${galSeen===st.gE?' still':''}"><div class="svsh-bg" data-act="gX"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-label="עריכת תמונה"><div class="svsh-g"></div>
+      <div class="svsh-h"><b>עריכת תמונה</b><button type="button" class="svsh-x" data-act="gX" aria-label="סגירה">${gic('x')}</button></div>
+      <div class="gs-top"><div class="gt gs-pic">${galPic(g)}<b id="gPrevT" class="${g.t?'':'no'}">${esc(g.t||'בלי שם')}</b></div>
+        <div class="gs-act"><label><input type="file" accept="image/*" data-grep="${g.id}" hidden>${gic('swap')}<span>החלפת תמונה</span></label>${g.img?`<button type="button" data-act="gCrop">${gic('crop')}<span>הגדלה ומיקום</span></button>`:''}<button type="button" class="del" data-act="delGal" data-id="${g.id}">${gic('del')}<span>מחיקה</span></button></div></div>
+      <label class="lbl" for="gName">שם הסגנון</label><input class="ctl" id="gName" value="${esc(g.t||'')}" placeholder="למשל: פייד נמוך" maxlength="30">
+      <div class="gs-tags">${GNAMES.map(x=>`<button type="button" data-act="gTag" data-v="${x}">${x}</button>`).join('')}</div>
+      ${gal.length>1?`<span class="lbl">מקום בגלריה</span><div class="gs-pos"><button type="button" data-act="gMv" data-d="-1" aria-label="הזזה קדימה"${k?'':' disabled'}>${gic('pv')}</button><span><b>${k+1}</b> מתוך ${gal.length}</span><button type="button" data-act="gMv" data-d="1" aria-label="הזזה אחורה"${k<gal.length-1?'':' disabled'}>${gic('nx')}</button><button type="button" class="first" data-act="gMv" data-d="0"${k?'':' disabled'}>${k?'להציג ראשונה':'מוצגת ראשונה'}</button></div>`:''}
+      <button type="button" class="svsave" data-act="gSave">שמירה</button></div></div>`;
+  }
+  galSeen=g&&!ord?st.gE:null;
+  return h;
+}
+const galCur=()=>gal.find(x=>String(x.id)===String(st.gE));
+const galKeep=()=>{const g=galCur(),i=$('#gName');if(g&&i)g.t=i.value.trim();return g};
+$('#admin').addEventListener('input',e=>{if(e.target.id!=='gName')return;const p=$('#gPrevT'),v=e.target.value.trim();p.textContent=v||'בלי שם';p.classList.toggle('no',!v)});
+$('#admin').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='gE'){if(st.gOrd)return;st.gE=b.dataset.id;renderAdmin();return}
+  if(a==='gX'){st.gE=null;renderAdmin();return}
+  if(a==='gOrd'){st.gOrd=!st.gOrd;st.gE=null;renderAdmin();return}
+  if(a==='gView'){galOpen(0);const k=$('#galV .gbook');if(k)k.style.display='none';return}
+  if(a==='gTag'){const i=$('#gName');i.value=b.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(a==='gSave'){if(!galKeep())return;put('gal2',gal);st.gE=null;toast('נשמר');renderAdmin();return}
+  if(a==='gMv'){const g=galKeep();if(!g)return;const k=gal.indexOf(g),d=+b.dataset.d,to=d?k+d:0;if(to<0||to>=gal.length)return;const nx=gal.filter(x=>x!==g);nx.splice(to,0,g);gal=nx;put('gal2',gal);renderAdmin();return}
+  if(a==='gCrop'){const g=galKeep();if(!g)return;b.disabled=true;
+    try{const r=await fetch(safeImg(g.img));if(!r.ok)throw 0;const img=await cropImg(await r.blob(),{ar:4/5,w:800,q:.88,title:'הגדלה ומיקום'});if(img)galSetImg(g.id,img)}
+    catch(_){toast('לא הצלחנו לפתוח את התמונה, נסו "החלפת תמונה"')}finally{b.disabled=false}return}
+});
+function galSetImg(id,img){const nx=gal.map(x=>String(x.id)===String(id)?{...x,img,pos:undefined}:x);if(!putChk('gal2',nx))return toast(NOSPACE);gal=nx;toast('התמונה עודכנה');renderAdmin()}
+/* גרירה לשינוי סדר */
+{let d=null;const box=$('#admin');
+const over=()=>{const t=document.elementFromPoint(d.x,d.y),o=t&&t.closest('.gm.ord .gt');if(!o||o===d.el)return;
+  const all=[...d.el.parentNode.children];all.indexOf(d.el)<all.indexOf(o)?o.after(d.el):o.before(d.el)};
+const place=()=>{d.gh.style.transform=`translate(${d.x-d.ox}px,${d.y-d.oy}px) scale(1.05)`};
+const loop=()=>{if(!d)return;const v=d.y<110?-9:d.y>innerHeight-130?9:0;if(v){scrollBy(0,v);over()}d.raf=requestAnimationFrame(loop)};
+box.addEventListener('pointerdown',e=>{const el=e.target.closest('.gm.ord .gt');if(!el||d||e.button)return;e.preventDefault();
+  const r=el.getBoundingClientRect(),gh=el.cloneNode(true);gh.className='gt gt-gh';gh.style.width=r.width+'px';gh.style.height=r.height+'px';document.body.appendChild(gh);
+  d={id:e.pointerId,el,gh,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top};galDrag=true;el.classList.add('hole');place();loop()});
+addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;place();over()});
+const end=e=>{if(!d||e.pointerId!==d.id)return;cancelAnimationFrame(d.raf);d.gh.remove();d.el.classList.remove('hole');
+  const ids=[...document.querySelectorAll('.gm.ord .gt')].map(x=>x.dataset.id);d=null;galDrag=false;
+  if(ids.join()!==gal.map(x=>String(x.id)).join()){const m=new Map(gal.map(x=>[String(x.id),x]));gal=[...ids.map(i=>m.get(i)).filter(Boolean),...gal.filter(x=>!ids.includes(String(x.id)))];put('gal2',gal)}
+  renderAdmin()};
+addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+
 /* בחירת תמונות לגלריה: נוסף מיד, בלי כפתור "הוספה" */
 $('#admin').addEventListener('change',async e=>{
   const el=e.target;
   if(el.id==='gImg'){
     const fs=[...el.files];if(!fs.length)return;
     const added=[];
-    for(const f of fs){const img=await cropImg(f,{ar:4/5,w:800,q:.8,title:'מיקום התמונה בגלריה'});if(img)added.push({id:Date.now()+added.length,t:'',img})}
+    for(const [k,f] of fs.entries()){const img=await cropImg(f,{ar:4/5,w:800,q:.85,title:fs.length>1?`תמונה ${k+1} מתוך ${fs.length}`:'מיקום התמונה בגלריה'});if(img)added.push({id:Date.now()+added.length,t:'',img})}
     el.value='';
     if(!added.length)return;
     const next=[...gal,...added];
     if(!putChk('gal2',next))return toast(NOSPACE);
-    gal=next;toast(added.length>1?'התמונות נוספו':'התמונה נוספה');renderAdmin();return;
+    gal=next;if(added.length===1)st.gE=String(added[0].id);toast(added.length>1?'התמונות נוספו':'התמונה נוספה');renderAdmin();return;
   }
   if(el.id==='zAv'||el.id==='zHero'){
     const f=el.files[0];if(!f)return;const hero=el.id==='zHero';
@@ -2677,9 +2750,9 @@ $('#admin').addEventListener('change',async e=>{
     {const p=$('#adPrev');if(p)p.innerHTML=adPrevHtml(($('#aTitle')||{}).value||'',($('#aText')||{}).value||'',st.adImg)}
     return;
   }
-  if(el.dataset&&el.dataset.gcap!==undefined){
-    const g=gal.find(x=>String(x.id)===el.dataset.gcap);if(!g)return;
-    g.t=el.value.trim();put('gal2',gal);toast('נשמר');return;
+  if(el.dataset&&el.dataset.grep){
+    const f=el.files[0],id=el.dataset.grep;if(!f)return;galKeep();
+    const img=await cropImg(f,{ar:4/5,w:800,q:.85,title:'מיקום התמונה בגלריה'});el.value='';if(img)galSetImg(id,img);return;
   }
   if(el.type==='file'&&el.closest('.fbtn')){
     const ft=el.closest('.fbtn').querySelector('.ft'),f=el.files[0];
@@ -2712,7 +2785,7 @@ $('#admin').addEventListener('click',async e=>{
   const sg=e.target.closest('[data-sub]');if(sg){st.sub=sg.dataset.sub;st.am=null;renderAdmin();return window.scrollTo(0,0)}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='retrySync'){[...pend].forEach(k=>syncSet(k,syncVal(k)));return toast('מנסה לשמור שוב...')}
-  if(a==='subBack'){st.sub=null;renderAdmin();return window.scrollTo(0,0)}
+  if(a==='subBack'){st.sub=null;st.gE=null;st.gOrd=false;renderAdmin();return window.scrollTo(0,0)}
   if(a==='toggleAdd'){st.mProds=[];st.addOpen=!st.addOpen;return renderAdmin()}
   if(a==='mpick'){const c=(custList||[])[+b.dataset.i];if(c){$('#mName').value=c.name;$('#mPhone').value=c.phone;$('#mPick').value='';$('#mSug').innerHTML=`<div class="mchosen">✓ נבחר: <b>${esc(c.name)}</b> · ${esc(c.phone)}${c.push?' · 🔔 יקבל התראה':''}</div>`}return}
   if(a==='liveInfo')return liveInfo();
@@ -2832,7 +2905,8 @@ function syncSet(k,v){
     paintSync();
   }).catch(()=>{syncErr='אין חיבור לשרת';paintSync()});
 }
-function paintSync(){const ae=document.activeElement;if(st.view==='admin'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))renderAdmin()}
+let galDrag=false;
+function paintSync(){const ae=document.activeElement;if(galDrag)return;if(st.view==='admin'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))renderAdmin()}
 const syncBanner=()=>pend.size&&syncErr?`<div class="warn"><span><b>השינוי נשמר רק במכשיר הזה ולא בשרת,</b> לכן לקוחות לא יראו אותו.<br>הסיבה: ${esc(syncErr)}</span><button type="button" data-act="retrySync">נסו שוב</button></div>`:'';
 async function loadSettings(){
   const {data,error}=await sb.from('settings').select('key,value');
@@ -3267,18 +3341,43 @@ $('#saveSettingsPassword').addEventListener('click',async()=>{
   if(!value||value.length<6){msg.textContent='יש להזין סיסמה חדשה באורך של 6 תווים לפחות.';return}
   if(PIN_LOGIN&&!/^\d{6}$/.test(value)){msg.textContent='הקוד האישי חייב להיות בן 6 ספרות בדיוק.';return}
   if(!sb||!user){msg.textContent='יש להתחבר מחדש לפני עדכון הסיסמה.';return}
-  button.disabled=true;
+  const byCode=!$('#stCode').hidden,cur=byCode?'':($('#myPassView').value||''),code=$('#stCodeIn').value.replace(/\D/g,'');
+  if(byCode&&code.length!==6){msg.textContent='הקלידו את הקוד בן 6 הספרות מהוואטסאפ.';return}
+  button.disabled=true;button.textContent='שומר...';
   try{
-    const {error}=await sb.auth.updateUser({password:value});
-    if(error)throw error;
-    pwSave(user.id,value);renderPassView();
+    if(byCode){
+      const r=await botPost('/otp/reset',{phone:normPhone(user.phone),code,password:value});
+      if(!r.ok){msg.textContent=resetErrMsg(r.status===0?'offline':r.error);return}
+      const l=await sb.auth.signInWithPassword({email:r.data.email,password:value});
+      if(l.error)console.warn('relogin',l.error);
+    }else{
+      const {error}=await sb.auth.changePw(cur,value);
+      if(error){
+        const m=error.code||'';
+        if(error.step==='cur'&&/Invalid login/.test(error.message)){pwClear();renderPassView();$('#myPassView').value='';msg.textContent='הסיסמה הנוכחית לא נכונה. הקלידו אותה שוב, או בקשו קוד בוואטסאפ.';return}
+        if(/requires-recent-login/.test(m)){msg.textContent='הקלידו למעלה את הסיסמה הנוכחית ואז שמרו שוב.';return}
+        if(/no_user|token-expired|user-token/.test(m)){msg.textContent='החיבור לחשבון פג. התנתקו, התחברו ונסו שוב.';return}
+        msg.textContent=/rate limit/.test(error.message)?'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.':/network/.test(error.message)?'אין חיבור לאינטרנט, נסו שוב.':'לא הצלחנו לעדכן את הסיסמה, נסו שוב.';return;
+      }
+    }
+    pwSave(user.id,value);stCodeView(false);renderPassView();
     field.value='';field.type='password';
     const toggle=$('#toggleSettingsPassword');toggle.textContent='הצג';toggle.setAttribute('aria-pressed','false');
     msg.textContent='הסיסמה עודכנה בהצלחה.';toast('הסיסמה עודכנה');
   }catch(error){
-    msg.textContent='לא הצלחנו לעדכן את הסיסמה. '+(error&&error.message?error.message:'נסו שוב.');
-  }finally{button.disabled=false}
+    console.warn('pw',error);msg.textContent='לא הצלחנו לעדכן את הסיסמה, נסו שוב.';
+  }finally{button.disabled=false;button.textContent='שמירת הסיסמה החדשה'}
 });
+function stCodeView(on){$('#stCode').hidden=!on;$('#stCur').hidden=on;$('#stCodeIn').value=''}
+$('#stCodeX').onclick=()=>{stCodeView(false);$('#settingsPassMsg').textContent=''};
+$('#stForgot').onclick=async()=>{
+  const b=$('#stForgot'),msg=$('#settingsPassMsg');if(!user||!user.phone)return;
+  b.disabled=true;b.textContent='שולח קוד...';msg.textContent='';
+  try{const r=await botPost('/otp/reset-request',{phone:normPhone(user.phone)});
+    if(!r.ok){msg.textContent=resetErrMsg(r.status===0?'offline':r.error);return}
+    stCodeView(true);toast('שלחנו קוד בוואטסאפ');$('#stCodeIn').focus();
+  }finally{b.disabled=false;b.textContent='לא זוכרים? קבלת קוד בוואטסאפ'}
+};
 
 
 
@@ -4131,7 +4230,7 @@ $('#admin').addEventListener('click',async e=>{
     ads=next;toast('המודעה פורסמה');renderAdmin();
   }
   if(a==='delAd'){ads=ads.filter(x=>String(x.id)!==b.dataset.id);put('ads',ads);toast('המודעה נמחקה');renderAdmin()}
-  if(a==='delGal'){gal=gal.filter(x=>String(x.id)!==b.dataset.id);put('gal2',gal);toast('התמונה הוסרה');renderAdmin()}
+  if(a==='delGal'){if(!confirm('למחוק את התמונה מהגלריה?'))return;st.gE=null;gal=gal.filter(x=>String(x.id)!==b.dataset.id);put('gal2',gal);toast('התמונה הוסרה');renderAdmin()}
   if(a==='ntfyTest'){pushBarber('booked',{name:'בדיקה',svc:'התראת בדיקה',date:iso(new Date()),time:'12:00',phone:''},true);toast('נשלחה התראת בדיקה')}
   if(a==='enableNotif'){try{const r=await Notification.requestPermission();toast(r==='granted'?'ההתראות הופעלו':'ההתראות לא הופעלו')}catch(err){}renderAdmin()}
   if(a==='rmAv'){
@@ -6175,6 +6274,41 @@ html[data-theme=light] .st-out .st-ic{color:#b3341f;background:linear-gradient(1
 html[data-theme=light] .st-link{background:rgba(255,255,255,.7);border-color:rgba(20,19,19,.1);box-shadow:inset 0 1px 0 #fff,0 3px 8px -2px rgba(20,19,19,.14)}
 .st-fold.on>div{margin:0 -14px;padding:0 14px 18px}.st-fold.on+.st-out{margin-top:0}
 @media (prefers-reduced-motion:reduce){.st-fold,.st-ch,.st-row .opk,.st-row .opk i{transition:none}}
+</style>
+<style id="gal1">
+/* ניהול הגלריה */
+.gm-sub{margin:-4px 2px 14px}
+.gm-bar{display:flex;gap:10px;margin-bottom:14px}
+.gm-bar button,.gs-act>*,.gs-pos button,.gs-tags button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:13.5px;border-radius:16px;background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px rgba(0,0,0,.2)}
+.gm-bar button{flex:1;min-height:46px;padding:0 10px}
+:is(.gm-bar,.gs-act,.gs-pos,.gt-e,.gm-add,.gsh .svsh-x) svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gt{all:unset;box-sizing:border-box;position:relative;display:block;aspect-ratio:4/5;border-radius:24px;overflow:hidden;cursor:pointer;color:#fff;isolation:isolate;border:1px solid rgba(255,255,255,.24);box-shadow:0 14px 28px -12px rgba(0,0,0,.55);transition:transform .2s}
+.gt:active{transform:scale(.97)}
+.gt>:is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;-webkit-user-drag:none}
+.gt::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.12) 42%,transparent 62%)}
+.gt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42);pointer-events:none}
+.gt>b{position:absolute;right:14px;left:14px;bottom:13px;font-size:15px;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.6);overflow-wrap:anywhere}.gt>b.no{font-weight:500;opacity:.72}
+.gt-n,.gt-e{position:absolute;top:10px;height:32px;min-width:32px;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(20,18,17,.42);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.gt-n{right:10px}.gt-e{left:10px}.gt-e svg{width:16px;height:16px}
+.gm-add{aspect-ratio:4/5;gap:5px;text-align:center}.gm-add .svt-plus{margin-bottom:8px}.gm-add small{font-size:12px;color:var(--muted)}
+.gm-add.big{grid-column:1/-1;aspect-ratio:auto;min-height:230px}
+.gm.ord .gt{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gt.hole{opacity:.28}
+.gt-gh{position:fixed;left:0;top:0;z-index:9500;pointer-events:none;transition:none!important;box-shadow:0 26px 50px rgba(0,0,0,.55)}
+.gsh.still :is(.svsh-bg,.svsh-p),.gsh.still.svsh{animation:none!important}
+.gs-top{display:flex;gap:14px;margin-top:12px}.gs-pic{flex:0 0 46%;cursor:default}.gs-pic:active{transform:none}
+.gs-act{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}.gs-act>*{flex:1;justify-content:flex-start;padding:0 14px;min-height:48px;text-align:right}
+.gs-act .del{color:#ff9b8f}
+.gs-tags{display:flex;gap:8px;overflow-x:auto;margin:10px -20px -8px;padding:2px 20px 20px;scrollbar-width:none}.gs-tags::-webkit-scrollbar{display:none}
+.gs-tags button{flex:none;padding:9px 14px;font-size:13px;font-weight:600;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.gs-pos{display:flex;align-items:center;gap:10px}.gs-pos button{height:46px;min-width:46px}.gs-pos .first{flex:1;padding:0 12px}.gs-pos>span{font-size:14px;min-width:74px;text-align:center}.gs-pos button:disabled{opacity:.4;cursor:default}
+:is(.gm-bar button,.gt,.gs-act>*,.gs-pos button,.gs-tags button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+html[data-theme=light] :is(.gm-bar button:not(.on),.gs-act>*,.gs-pos button,.gs-tags button){color:#1c1a19;background:linear-gradient(155deg,#fff,rgba(255,255,255,.55));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 6px 16px -4px rgba(var(--ks),.24)}
+html[data-theme=light] .gm-bar .on{color:rgb(var(--kf));background:linear-gradient(170deg,rgb(var(--k1)),rgb(var(--k2)))}
+html[data-theme=light] .gs-act .del{color:#b3341f!important}
+html[data-theme=light] .gt{color:#fff;border-color:rgba(255,255,255,.95);box-shadow:0 16px 28px -14px rgba(var(--ks),.5)}
+.st-forgot{margin:10px 0 0!important}#stCodeIn{padding:14px 16px;text-align:center;letter-spacing:6px;font-weight:700}#stCodeIn::placeholder{letter-spacing:0;font-weight:400}#stCode[hidden],#stCur[hidden],.st-forgot[hidden]{display:none}
 </style>
 <style id="lightv7">
 /* תצוגה בהירה v7: בהיר ונקי, וכל הכפתורים וההדגשות בזכוכית שחורה (צבע האפליקציה משפיע רק על הכהה) */
