@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='162d820acd';
+  var APP_VER='181c7ad430';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:162d820acd */
+/* APPVER_TAG:181c7ad430 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2134,9 +2134,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24g',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','אפשר לקרוא אותו בכל רגע: במסך הבית, בהגדרות, ולפני שמסיימים לקבוע תור','customer'],
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','הלקוחות רואים אותו במסך הבית, בהגדרות ולפני קביעת תור. עורכים אותו בהגדרות, תחת "המספרה"','admin']
+const WN={id:'2026-12-24h',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','אישור התקנון','לפני שהתור נקבע קוראים את התקנון ומסמנים שמאשרים. אפשר לקרוא אותו גם במסך הבית','customer'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','אישור תקנון בקביעת תור','תור נקבע רק אחרי שהלקוח אישר את התקנון. מכבים ומדליקים בהגדרות, תחת "המספרה"','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2308,7 +2308,10 @@ $('#slotsBox').addEventListener('click',e=>{const b=e.target.closest('.slot');if
 $('#prevM').onclick=()=>{st.month=new Date(st.month.getFullYear(),st.month.getMonth()-1,1);renderBook()};
 $('#nextM').onclick=()=>{st.month=new Date(st.month.getFullYear(),st.month.getMonth()+1,1);renderBook()};
 $('#name').oninput=$('#phone').oninput=upd;
-$('#confirm').onclick=async()=>{
+/* לפני שהתור נקבע הלקוח מאשר את התקנון (המנהל יכול לכבות את זה בהגדרות) */
+const termsAsk=()=>!(biz&&biz.termsAsk===false);
+$('#confirm').onclick=()=>{if(termsAsk())termsOpen('',()=>{if(!st.date||!st.time||$('#confirm').disabled){renderBook();return toast('השעה השתנתה, בחרו שעה שוב')}bookNow()});else bookNow()};
+async function bookNow(){
   const s=SERVICES[st.svc],btn=$('#confirm');btn.disabled=true;
   const it=cartItems(),q=st.qty||1;
   const ts=(st.times&&st.times.length?st.times:[st.time]).slice(0,q);
@@ -2324,7 +2327,7 @@ $('#confirm').onclick=async()=>{
   (data||[]).forEach(r=>{const a=fromRow(r);appts.push(a);if(!window.__newAppt)window.__newAppt=a;notify('booked',a)});
   st.date=null;st.time=null;st.times=[];st.cart=[];st.svcPicked=false;st.qty=1;st.bookStep=1;$('#name').value=$('#phone').value='';
   toast(rows.length>1?rows.length+' תורים נקבעו בהצלחה':'התור נקבע בהצלחה');go('mine');try{window.openTicketNew&&window.openTicketNew()}catch(e){}
-};
+}
 
 const apptAt=a=>new Date(a.date+'T'+String(a.time||'00:00').slice(0,5));
 /* תווית "בעוד X" לכרטיס התור הקרוב (tick מעדכן כל שנייה) */
@@ -4241,6 +4244,7 @@ $('#admin').addEventListener('click',async e=>{
     biz=nb;toast('חזרה לתמונה המקורית');renderAdmin();
   }
   if(a==='rmHero'){const nb={...biz};delete nb.hero;if(!putChk('biz',nb))return toast(NOSPACE);biz=nb;toast('חזרה לתמונה המקורית');renderAdmin()}
+  if(a==='termsT'){const on=!termsAsk(),nb={...biz,termsAsk:on};if(!putChk('biz',nb))return toast(NOSPACE);biz=nb;toast(on?'אישור תקנון: פועל':'אישור תקנון: כבוי');renderAdmin();return}
   if(a==='viewTerms'){termsOpen($('#zTerms').value.trim());return}
   if(a==='saveTerms'){const t=$('#zTerms').value.trim();if(!t)return toast('התקנון ריק, כתבו לפחות סעיף אחד');
     const nb={...biz,terms:t};if(!putChk('biz',nb))return toast(NOSPACE);
@@ -4667,7 +4671,7 @@ function setTab(){
   const trm=`<label class="st-l" for="zTerms">כל שורה חדשה היא סעיף נפרד</label><textarea class="ctl" id="zTerms" data-bz="terms" rows="10" maxlength="3000">${esc(st.bizD&&st.bizD.terms!=null?st.bizD.terms:termsText())}</textarea><button type="button" class="brnow" data-act="saveTerms">שמירת התקנון</button><button type="button" class="st-link sf-pv" data-act="viewTerms">איך הלקוחות רואים</button>`;
   const det=`${bizFld('zName','name','שם המספרה','maxlength="60"')}${bizFld('zAddr','addr','כתובת (לניווט בוויז)')}<div class="sf-2">${bizFld('zCity','city','עיר')}${bizFld('zPhone','phone','טלפון','type="tel" inputmode="tel" dir="ltr"')}</div><div class="sf-2">${bizFld('zIg','ig','אינסטגרם','dir="ltr" placeholder="שם משתמש"')}${bizFld('zTt','tt','טיקטוק','dir="ltr" placeholder="שם משתמש"')}</div><button type="button" class="brnow" data-act="saveBiz">שמירת הפרטים</button>`;
   return `<div class="chbox stc sp-card"><div class="sp-hero" id="heroPrev"><label class="sp-btn"><input type="file" id="zHero" accept="image/*" hidden>${si('cam')}<span>תמונה ראשית</span></label></div><label class="sp-av" aria-label="החלפת תמונת פרופיל"><input type="file" id="zAv" accept="image/*" hidden><span id="avPrev"></span><i>${si('cam')}</i></label><div class="sp-n"><b>${esc(biz.name||'המספרה')}</b><span>${esc([biz.addr,biz.city].filter(Boolean).join(', ')||'עוד לא הוספת כתובת')}</span></div></div>
-  <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר, וצבע')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
+  <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}${sSwitch('termsT',termsAsk(),gic('ok'),'אישור תקנון בקביעת תור',termsAsk()?'פועל. בלי אישור התור לא נקבע':'כבוי. התור נקבע בלי אישור')}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר, וצבע')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
   <h2 class="st-h">ההתראות שלי</h2><div class="chbox stc sg"><div class="sg-i pushCust">${pushCustHtml()}</div>${sFold('brief',si('sun'),'סיכום בוקר',brief.on?`פועל, כל יום ב־${brief.time}`:'כבוי',br)}</div>
   <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו או נגמרים','התראה כשנפתחות שעות או נשארים תורים בודדים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}</div>
   <h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
@@ -5033,12 +5037,13 @@ $('#admin').addEventListener('click',e=>{
 /* ===== תקנון המספרה: הטקסט של בעל העסק, ואפשר לערוך אותו בהגדרות המנהל ===== */
 const TERMS0='התקנון הרשמי של העסק: המספרה הוא מקום שמכבד את עצמו ואת הערך של הלקוחות אז בשביל להימנע מאי נעימות יש להודיע על ביטול תור 4 שעות מראש.\nובנוגע לאיחור, איחור עד 5 דקות (כמובן שעם להודיע מראש) אחרי 5 דקות איחור אני אחליט אם אפשרי להכניס אותך (בשביל לתת מענה ללקוח הבא ולתת שירות מקסימלי) ובמקרה שלא, תחוייב על תשלום מלא!\nאנא המנעו מאי נעימות.\nקביעת תור מאשרת את התקנון!';
 const termsText=()=>(biz&&typeof biz.terms==='string'&&biz.terms.trim())||TERMS0;
-function termsOpen(txt){
+function termsOpen(txt,onOk){
   if(document.getElementById('termsS'))return;
   const back=document.activeElement,o=document.createElement('div');o.id='termsS';o.className='svsh';
-  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="tmT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="tmT">תקנון המספרה</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="tm-b">${(txt||termsText()).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</div><button type="button" class="svsave">הבנתי</button></div>`;
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="tmT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="tmT">${onOk?'רגע לפני שקובעים':'תקנון המספרה'}</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="tm-b">${(txt||termsText()).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</div>${onOk?'<label class="tm-ok"><input type="checkbox"><span>קראתי ואני מאשר/ת את התקנון</span></label><button type="button" class="svsave" disabled>אישור וקביעת התור</button>':'<button type="button" class="svsave">הבנתי</button>'}</div>`;
   const key=e=>{if(e.key==='Escape')done()},done=()=>{removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
-  o.querySelector('.svsh-bg').onclick=o.querySelector('.svsh-x').onclick=o.querySelector('.svsave').onclick=done;
+  const go1=o.querySelector('.svsave');o.querySelector('.svsh-bg').onclick=o.querySelector('.svsh-x').onclick=go1.onclick=done;
+  if(onOk){const c=o.querySelector('.tm-ok input');c.onchange=()=>{go1.disabled=!c.checked};go1.onclick=()=>{if(!c.checked)return;done();onOk()}}
   addEventListener('keydown',key);document.body.appendChild(o);o.querySelector('.svsh-p').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-terms]'))termsOpen()});
@@ -6410,7 +6415,17 @@ html[data-theme=light] .sg .st-out,html[data-theme=light] .sg .st-out .st-ic{col
 </style>
 <style id="termsCss">
 /* תקנון */
-#termsS .svsh-p{outline:0}
+#termsS .svsh-p{outline:0;display:flex;flex-direction:column;overflow:hidden}#termsS .svsh-p>*{flex:none}
+#termsS .tm-b{flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;margin:6px -20px 4px;padding:8px 20px 22px}
+#termsS .svsave{margin-top:12px}#termsS .svsave:disabled{opacity:.45;cursor:default}
+.tm-ok{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:20px;font-weight:700;font-size:15px;cursor:pointer;background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.tm-ok input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin:0;border-radius:9px;border:2px solid currentColor;background:none;cursor:pointer}
+.tm-ok input:checked{background:rgb(var(--a,245,154,46));border-color:rgb(var(--a,245,154,46));color:#1a1206}
+.tm-ok input:checked::after{content:'';width:12px;height:7px;margin-top:-3px;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.tm-ok:focus-within{outline:2px solid rgba(255,255,255,.45);outline-offset:2px}
+html[data-theme=light] .tm-ok{background:linear-gradient(145deg,#fff,rgba(255,255,255,.6));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 8px 18px -6px rgba(var(--ks),.26)}
+html[data-theme=light] .tm-ok:focus-within{outline-color:rgba(20,19,19,.3)}
+html[data-theme=light] .tm-ok input:checked{background:linear-gradient(170deg,rgb(var(--k1)),rgb(var(--k2)));border-color:rgb(var(--k2));color:rgb(var(--kf))}
 .tm-b{display:grid;gap:10px;margin:14px 0 18px}
 .tm-b p{margin:0;padding:14px 16px;border-radius:18px;font-size:15px;line-height:1.62;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
 html[data-theme=light] .tm-b p{background:linear-gradient(155deg,#fff,rgba(255,255,255,.6));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 6px 16px -6px rgba(var(--ks),.22)}
