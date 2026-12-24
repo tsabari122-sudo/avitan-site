@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='4a6f16240e';
+  var APP_VER='ad66aecab3';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:4a6f16240e */
+/* APPVER_TAG:ad66aecab3 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2583,7 +2583,7 @@ function moreTab(){
     const order=['svc','prods','gal','ads','look','set','osp'];
     const tiles=order.map(k=>{const [n,i,s,c]=subs[k],w=k==='osp';
       return `<button class="mtile${w?' wide':''}" type="button" data-sub="${k}" data-c="${k}"><span class="mtop"><span class="mi">${i}</span>${w?'':(c!==undefined?`<span class="mn">${c}</span>`:'')}</span><span class="mt"><b>${n}</b><small>${s}</small></span>${w?'<span class="ch">‹</span>':''}</button>`}).join('');
-    return hero+'<div class="mgrid">'+tiles+'</div>';
+    return hero+'<div class="mgrid">'+tiles+`<button class="mtile wide" type="button" data-opn data-c="svc"><span class="mtop"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M8.300 7.700 20 18M8.300 16.300 20 6"/></svg></span></span><span class="mt"><b>פתיחה 2027: תצוגה מקדימה</b><small>רק מנהלים רואים. עוד לא פורסם ללקוחות</small></span><span class="ch">‹</span></button>`+'</div>';
   }
   let h=`<button class="back" type="button" data-act="subBack">› חזרה</button><h2 style="margin-top:6px">${subs[st.sub][0]}</h2>`;
   if(st.sub==='svc'){
@@ -5947,5 +5947,156 @@ html[data-theme=light] body:not(#_):not(#_) .avatar{border:4px solid #fff!import
 html[data-theme=light] body:not(#_):not(#_) .seg{background:rgba(90,60,30,.08)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:inset 0 1px 3px rgba(80,50,20,.12)!important}
 html[data-theme=light] body:not(#_):not(#_) .seg button[aria-pressed=true]{color:var(--text)!important;background:linear-gradient(160deg,#fff,rgba(255,255,255,.75))!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(80,50,20,.18)!important}
 </style>
+<style id="opnCss">
+/* ===== חגיגת הפתיחה 2027: גוזרים סרט ===== */
+#opn{position:fixed;inset:0;z-index:2147483000;overflow:hidden;color:#fff;direction:rtl;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .45s;--rib:48.5%;
+ background:radial-gradient(90% 46% at 50% 42%,rgba(245,154,46,.34),transparent 70%),radial-gradient(70% 40% at 100% 0,rgba(217,120,15,.34),transparent 70%),radial-gradient(70% 44% at 0 100%,rgba(150,80,30,.4),transparent 72%),linear-gradient(180deg,#120c08,#0b0807)}
+#opn.in{opacity:1}
+html[data-theme=light] #opn{color:#1c1714;background:radial-gradient(80% 42% at 50% 42%,rgba(255,190,110,.7),transparent 70%),radial-gradient(60% 36% at 100% 0,rgba(255,176,80,.55),transparent 70%),radial-gradient(70% 40% at 0 88%,rgba(150,176,220,.6),transparent 72%),linear-gradient(180deg,#fcf8f3,#f3ece3)}
+#opn canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#opn .oN{position:absolute;left:50%;top:var(--rib);width:min(92vw,46vh,430px);transform:translate(-50%,-97%);overflow:visible}
+#opn .oS{position:absolute;left:0;top:0;width:2px;height:2px;overflow:visible;pointer-events:none;transform-origin:0 0;will-change:transform}
+#opn .oT{position:absolute;top:calc(env(safe-area-inset-top,0px) + 7.5vh);left:20px;right:20px}
+#opn .oB{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 5vh);padding:0 28px;max-width:440px;margin:0 auto;box-sizing:border-box}
+#opn .oC{display:inline-block;padding:8px 18px;border-radius:99px;font-size:14px;font-weight:700;background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#opn h2{margin:14px 0 0;font-size:clamp(27px,9vw,36px);font-weight:800;line-height:1.12;letter-spacing:-.4px;color:inherit}
+#opn p{margin:0 0 20px;font-size:16.5px;line-height:1.5;opacity:.84;color:inherit}
+#opn .oA,#opn .oZ{transition:opacity .4s,transform .6s cubic-bezier(.2,1,.3,1)}
+#opn .oZ{position:absolute;inset:0;opacity:0;transform:translateY(14px);pointer-events:none}
+#opn .oB .oZ{padding:0 28px;top:auto}
+#opn.cut .oA{opacity:0;transform:translateY(-12px);pointer-events:none}
+#opn.cut .oZ{opacity:1;transform:none;pointer-events:auto;transition-delay:.55s}
+#opn .oK{position:relative;height:66px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16.5px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 16px 34px rgba(0,0,0,.4);color:inherit;width:100%;font-family:inherit;padding:0;cursor:pointer;box-sizing:border-box}
+#opn .oK:focus-visible{outline:3px solid #ffb95e;outline-offset:3px}
+html[data-theme=light] #opn .oC{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.45));border-color:#fff}
+html[data-theme=light] #opn .oK{background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.42));border-color:#fff;box-shadow:inset 0 1.5px 1px #fff,0 16px 32px -12px rgba(90,58,25,.4)}
+#opn .oK i{position:absolute;right:6px;top:6px;width:64px;height:52px;border-radius:18px;display:grid;place-items:center;color:#241608;background:radial-gradient(120% 80% at 30% 0,rgba(255,255,255,.8),transparent 55%),linear-gradient(160deg,#ffd091,#f0962a);box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(240,150,42,.4);will-change:transform}
+#opn .oK svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#opn .oK.idle i{animation:opnNudge 2.6s ease-in-out infinite}
+@keyframes opnNudge{0%,55%,100%{transform:none}70%{transform:translateX(-16px)}82%{transform:none}91%{transform:translateX(-7px)}}
+#opn .oX{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;border:0;background:none;color:inherit;opacity:.6;display:grid;place-items:center;cursor:pointer}
+#opn .oX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.opncard{position:relative;overflow:hidden;margin-top:18px;border-radius:26px;padding:18px 18px 16px;color:#fff;text-align:right;border:1px solid rgba(255,255,255,.26);background:radial-gradient(80% 130% at 0 0,rgba(255,176,80,.5),transparent 62%),linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.04));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 18px 36px rgba(0,0,0,.4)}
+.opncard .y{position:absolute;left:14px;top:9px;font-size:clamp(50px,16.5vw,66px);font-weight:900;letter-spacing:-4px;direction:ltr;line-height:1;color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,214,160,.35));-webkit-background-clip:text;background-clip:text;padding-right:5px}
+.opncard small{font-size:13px;font-weight:600;opacity:.8;display:block}.opncard b{display:block;font-size:21px;font-weight:800;margin:3px 0 28px}
+.opncard .rib{position:absolute;left:0;right:0;top:80px;height:14px;background:linear-gradient(180deg,#ffe0ad,#f5a03a 38%,#c96f14 82%,#ee9c3b);box-shadow:0 5px 12px rgba(0,0,0,.35)}
+.opncard .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;font-size:14px}.opncard .rw span{opacity:.88;line-height:1.4}
+.opncard .rw button{flex:none;min-height:44px;font:inherit;font-weight:700;color:inherit;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer}
+html[data-theme=light] .opncard{color:#1c1714;border-color:#fff;background:radial-gradient(80% 130% at 0 0,rgba(255,176,80,.62),transparent 62%),linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.4));box-shadow:inset 0 1.5px 1px #fff,0 18px 34px -14px rgba(90,58,25,.4)}
+html[data-theme=light] .opncard .y{background-image:linear-gradient(180deg,#fff,rgba(255,255,255,.55))}
+html[data-theme=light] .opncard .rw button{border-color:#fff;background:linear-gradient(160deg,#fff,rgba(255,255,255,.6));box-shadow:inset 0 1px 0 #fff,0 6px 14px -4px rgba(90,58,25,.3)}
+html[data-theme=light] .opncard .rib{box-shadow:0 5px 12px rgba(120,70,20,.25)}
+</style>
+<script id="opnJs">
+/* חגיגת הפתיחה. on:false = לקוחות לא רואים כלום; תצוגה מקדימה למנהל מתוך "עוד", או בקישור ?opening=1 */
+const OPENING={on:false,from:'2027-01-01',to:'2027-01-31'};
+function opnCard(){
+  if(document.querySelector('.opncard'))return;
+  const c=document.createElement('div');c.className='opncard';
+  c.innerHTML='<div class="y" aria-hidden="true">2027</div><small>המספרה של אביטן</small><b>חוגגים פתיחה</b><div class="rib"></div><div class="rw"><span>האפליקציה החדשה כאן.<br>התור הבא שלכם במרחק לחיצה</span><button type="button">קבעו תור</button></div>';
+  c.querySelector('button').onclick=()=>go('book');
+  document.getElementById('slideBook').after(c);
+}
+function opnShow(){
+  if(document.getElementById('opn'))return;
+  const light=document.documentElement.dataset.theme==='light',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const o=document.createElement('div');o.id='opn';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','פתיחה רשמית 2027');
+  const blade=`<path d="M-2 -5.500 L-92 -1.500 Q-97 0 -92 1.800 L-2 5.500 Z" fill="url(#oStl)" stroke="#6d737c" stroke-width=".5"/><path d="M0 -4 Q26 -5 40 10 L36 15 Q22 4 0 5 Z" fill="#cfd3d9" stroke="#7b818a" stroke-width=".5"/><ellipse cx="56" cy="21" rx="20" ry="14" transform="rotate(20 56 21)" fill="none" stroke="#7d4a1c" stroke-width="7.500"/><ellipse cx="56" cy="21" rx="20" ry="14" transform="rotate(20 56 21)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.300"/>`;
+  o.innerHTML=`<svg class="oN" viewBox="0 0 366 124" aria-hidden="true"><defs><linearGradient id="oNum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="${light?'#fff':'#fff1dc'}" stop-opacity=".85"/><stop offset="1" stop-color="${light?'#ffe2b8':'#ffbf73'}" stop-opacity="${light?.7:.5}"/></linearGradient><linearGradient id="oStl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfd3d9"/><stop offset=".55" stop-color="#8d939c"/><stop offset="1" stop-color="#e9ecf0"/></linearGradient></defs><text x="179" y="120" text-anchor="middle" direction="ltr" font-weight="800" font-size="162" letter-spacing="-8" fill="url(#oNum)" stroke="#fff" stroke-opacity="${light?.95:.6}" stroke-width="1.400" style="filter:drop-shadow(0 9px 9px ${light?'rgba(107,58,12,.3)':'rgba(0,0,0,.42)'})">2027</text></svg>
+  <canvas aria-hidden="true"></canvas>
+  <svg class="oS" aria-hidden="true"><g style="filter:drop-shadow(0 8px 7px rgba(0,0,0,.35))"><g class="b1">${blade}</g><g class="b2"><g transform="scale(1 -1)">${blade}</g></g><circle r="5.500" fill="#f0a545" stroke="#7a420c"/><circle r="1.800" fill="#7a420c"/></g></svg>
+  <div class="oT"><div class="oA"><span class="oC">המספרה של אביטן</span><h2>האפליקציה החדשה<br>נפתחת רשמית</h2></div><div class="oZ"><span class="oC">2027 מתחילה כאן</span><h2>ברוכים הבאים</h2></div></div>
+  <div class="oB"><div class="oA"><p>גוזרים את הסרט ומתחילים את 2027<br>עם תספורת חדשה</p><button type="button" class="oK idle"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M8.300 7.700 20 18M8.300 16.300 20 6"/></svg></i><span>החליקו כדי לגזור</span></button></div><div class="oZ"><p>תודה שאתם איתנו מההתחלה.<br>קובעים תור בכמה לחיצות</p><button type="button" class="oK oE" tabindex="-1">נכנסים לאפליקציה</button></div></div>
+  <button type="button" class="oX" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  document.body.append(o);requestAnimationFrame(()=>o.classList.add('in'));
+  const cv=o.querySelector('canvas'),g=cv.getContext('2d'),S=o.querySelector('.oS'),b1=o.querySelector('.b1'),b2=o.querySelector('.b2'),K=o.querySelector('.oA .oK'),kn=K.querySelector('i'),kt=K.querySelector('span');
+  let W=0,H=0,k=1,Y=0,cx=0,bi=0,ci=0,rope=[],conf=[],alive=true,cut=false,p=0,shown=0,t0=performance.now(),tc=0,drop=false;
+  const N=44,TH=()=>38*k;
+  const bow=new Image();
+  bow.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="540" viewBox="-100 -60 200 180"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#ffe6bd"/><stop offset=".16" stop-color="#ffc06a"/><stop offset=".48" stop-color="#f0962a"/><stop offset=".8" stop-color="#b9600f"/><stop offset="1" stop-color="#e8953a"/></linearGradient><linearGradient id="d" x2="1" y2="1"><stop stop-color="#ffd491"/><stop offset=".45" stop-color="#ee9329"/><stop offset="1" stop-color="#8c450a"/></linearGradient><linearGradient id="e" x1="1" x2="0" y2="1"><stop stop-color="#ffd491"/><stop offset=".45" stop-color="#ee9329"/><stop offset="1" stop-color="#8c450a"/></linearGradient></defs><path d="M-4 8C-20 34-34 62-52 92L-34 88-24 104C-12 72 0 44 8 14Z" fill="url(#e)"/><path d="M4 8C20 34 34 62 52 92L34 88 24 104C12 72 0 44-8 14Z" fill="url(#d)"/><path d="M0 0C-22-44-78-52-86-22-92 4-60 30 0 6Z" fill="url(#e)"/><path d="M0 0C22-44 78-52 86-22 92 4 60 30 0 6Z" fill="url(#d)"/><path d="M-8 0C-28-22-58-28-66-14-68 2-44 10-8 4Z" fill="#7a3c08" opacity=".55"/><path d="M8 0C28-22 58-28 66-14 68 2 44 10 8 4Z" fill="#6a3206" opacity=".6"/><path d="M-14-14Q0-20 14-14 19 2 13 17 0 22-13 17-19 2-14-14Z" fill="url(#s)"/><path d="M-5-14Q-2 2-5 16M5-14Q3 2 6 16" stroke="#a5560c" stroke-opacity=".5" fill="none"/></svg>`);
+  function size(){
+    const d=Math.min(2,devicePixelRatio||1);W=o.clientWidth;H=o.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    k=Math.min(1.15,W/390,H/780);Y=H*.485+30*k;const c=W/2;
+    cx=c+52*k;ci=Math.round((cx+20)/(W+40)*(N-1));bi=Math.round((c-84*k+20)/(W+40)*(N-1));
+    if(!cut)rope=Array.from({length:N},(_,i)=>{const x=-20+i*(W+40)/(N-1),y=Y+Math.sin(i/(N-1)*Math.PI*3)*5*k;return{x,y,px:x,py:y,hx:x,hy:y}});
+  }
+  size();addEventListener('resize',size);
+  const seg=()=>(W+40)/(N-1);
+  function phys(){
+    if(!cut)return;const L=seg(),t=performance.now()-tc;
+    if(t>1500)drop=true;
+    for(const q of rope){const vx=(q.x-q.px)*.988,vy=(q.y-q.py)*.988;q.px=q.x;q.py=q.y;q.x+=vx;q.y+=vy+.27*k}
+    for(let n=0;n<14;n++){
+      for(let i=0;i<N-1;i++){if(i===ci)continue;const a=rope[i],b=rope[i+1],dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy)||1,f=(D-L)/D/2;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}
+      // קצת קשיחות, שהסרט לא יתקפל
+      for(let i=0;i<N-2;i++){if(i===ci||i+1===ci)continue;const a=rope[i],b=rope[i+2],dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy)||1;if(D<L*1.86){const f=(D-L*1.86)/D*.25;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}}
+      if(!drop)for(const i of[0,N-1]){rope[i].x=rope[i].hx;rope[i].y=rope[i].hy}
+    }
+  }
+  function strip(a,b,ragA,ragB){ // סרט סאטן בין הנקודות a..b
+    const h=TH()/2,P=[];
+    for(let i=a;i<=b;i++){const u=rope[Math.max(a,i-1)],v=rope[Math.min(b,i+1)],dx=v.x-u.x,dy=v.y-u.y,D=Math.hypot(dx,dy)||1;P.push({x:rope[i].x,y:rope[i].y,nx:-dy/D*h,ny:dx/D*h,tx:dx/D,ty:dy/D})}
+    const out=()=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q.x-q.nx,q.y-q.ny):g.moveTo(q.x-q.nx,q.y-q.ny));
+      const e=P[P.length-1],s=P[0],z=9*k;if(ragB)g.lineTo(e.x-z*e.tx,e.y-z*e.ty);for(let i=P.length-1;i>=0;i--)g.lineTo(P[i].x+P[i].nx,P[i].y+P[i].ny);if(ragA)g.lineTo(s.x+z*s.tx,s.y+z*s.ty);g.closePath()};
+    g.save();g.shadowColor=light?'rgba(107,58,12,.32)':'rgba(0,0,0,.45)';g.shadowBlur=14*k;g.shadowOffsetY=8*k;out();g.fillStyle='#ee9329';g.fill();g.restore();
+    g.save();out();g.clip();
+    for(let i=0;i<P.length-1;i++){const q=P[i],r=P[i+1],m=g.createLinearGradient(q.x-q.nx,q.y-q.ny,q.x+q.nx,q.y+q.ny),w=.5+.5*Math.sin(i*.55+rope[a+i].y*.02);
+      m.addColorStop(0,'#ffe6bd');m.addColorStop(.12+.1*w,'#ffc574');m.addColorStop(.48,w>.6?'#f7a23c':'#ee9329');m.addColorStop(.82,w<.35?'#a5540c':'#c06612');m.addColorStop(1,'#eb9a40');
+      g.fillStyle=m;g.beginPath();g.moveTo(q.x-q.nx*1.1-q.tx,q.y-q.ny*1.1-q.ty);g.lineTo(r.x-r.nx*1.1+r.tx,r.y-r.ny*1.1+r.ty);g.lineTo(r.x+r.nx*1.1+r.tx,r.y+r.ny*1.1+r.ty);g.lineTo(q.x+q.nx*1.1-q.tx,q.y+q.ny*1.1-q.ty);g.fill()}
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.3;g.beginPath();P.forEach((q,i)=>{const x=q.x-q.nx*.66,y=q.y-q.ny*.66;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore();
+  }
+  function burst(){
+    const C=['#ffd9a0','#f59a2e',light?'#8a5a2c':'#fff','#c9741a','#ffb95e'];
+    const add=(x,y,vx,vy)=>conf.push({x,y,vx,vy,w:4+Math.random()*5,h:8+Math.random()*11,a:Math.random()*6.3,va:(Math.random()-.5)*.3,f:Math.random()*6.3,vf:.1+Math.random()*.2,c:C[Math.random()*5|0],s:Math.random()<.22});
+    for(let i=0;i<90;i++){const a=-Math.PI/2+(Math.random()-.5)*2.5,v=(5+Math.random()*11)*k;add(cx,Y,Math.cos(a)*v,Math.sin(a)*v)}
+    for(let i=0;i<70;i++)add(Math.random()*W,-20-Math.random()*H*.7,(Math.random()-.5)*1.2,1+Math.random()*2);
+  }
+  function confetti(){
+    for(const c of conf){c.vy=Math.min(c.vy+.16*k,3.1*k);c.vx*=.982;c.x+=c.vx+Math.sin(c.f*.5)*.6;c.y+=c.vy;c.a+=c.va;c.f+=c.vf;
+      g.save();g.translate(c.x,c.y);g.rotate(c.a);g.globalAlpha=Math.max(0,Math.min(1,(H*.98-c.y)/(H*.2)));
+      if(c.s){g.strokeStyle=c.c;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(-12,0);g.quadraticCurveTo(-6,-9,0,0);g.quadraticCurveTo(6,9,12,0);g.stroke()}
+      else{g.scale(1,Math.cos(c.f));g.fillStyle=c.c;g.fillRect(-c.w/2,-c.h/2,c.w,c.h)}g.restore()}
+    conf=conf.filter(c=>c.y<H+30);
+  }
+  function scissors(now){
+    const s=k*.98,since=cut?now-tc:0;let q=shown,bob=(!cut&&p===0)?Math.sin((now-t0)/650)*4*k:0;
+    let open=17-4*Math.sin(q*9)*q,x=cx+34*k*(1-q),y=Y+(92-54*q)*k+bob,al=1;
+    if(cut){open=Math.max(0,13*(1-since/110));if(since>260){const u=(since-260)/520;open=Math.min(16,u*30);y+=u*u*420*k;x+=u*90*k;al=Math.max(0,1-u)}}
+    S.style.transform=`translate(${x}px,${y}px) rotate(74deg) scale(${s})`;S.style.opacity=al;
+    b1.setAttribute('transform',`rotate(${open})`);b2.setAttribute('transform',`rotate(${-open})`);
+  }
+  let last=0,acc=0;
+  function frame(now){
+    if(!alive)return;requestAnimationFrame(frame);const dt=Math.min(50,now-(last||now));last=now;acc+=dt;
+    shown+=(p-shown)*Math.min(1,dt/70);
+    if(!cut&&p>=1&&shown>.96)snip();
+    let steps=0;g.clearRect(0,0,W,H);
+    while(acc>=16.6&&steps<3){phys();acc-=16.6;steps++}
+    if(!cut)rope.forEach((q,i)=>{q.y=q.hy+Math.sin(now/900+i*.35)*1.4*k-Math.max(0,1-Math.abs(i-ci)/7)*shown*9*k;q.px=q.x;q.py=q.y});
+    if(cut&&!conf.length&&rope.every(q=>q.y>H+60)){alive=false;return}
+    if(!cut)strip(0,N-1);else{strip(0,ci,false,true);strip(ci+1,N-1,true,false)}
+    const b=rope[bi],n=rope[bi+1];if(bow.complete){g.save();g.translate(b.x,b.y-2*k);g.rotate(Math.atan2(n.y-b.y,n.x-b.x));g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=12*k;g.shadowOffsetY=7*k;g.drawImage(bow,-100*k,-60*k,200*k,180*k);g.restore()}
+    confetti();scissors(now);
+  }
+  function snip(){
+    cut=true;tc=performance.now();try{navigator.vibrate&&navigator.vibrate([18,40,30])}catch(e){}
+    for(let i=0;i<N;i++){const f=Math.max(0,1-Math.abs(i-ci)/9);rope[i].px=rope[i].x+(i<=ci?1:-1)*f*5*k;rope[i].py=rope[i].y+f*4*k}
+    if(!calm)burst();o.classList.add('cut');const e=o.querySelector('.oE');e.tabIndex=0;K.tabIndex=-1;setTimeout(()=>e.focus({preventScroll:true}),900);
+  }
+  const done=()=>{alive=false;removeEventListener('resize',size);o.classList.remove('in');opnCard();setTimeout(()=>o.remove(),460)};
+  // החלקה מימין לשמאל; לחיצה או מקלדת גוזרות לבד
+  let sx=null,moved=false;const room=()=>K.clientWidth-76;
+  const setP=v=>{p=Math.max(0,Math.min(1,v));kn.style.transform=`translateX(${-p*room()}px)`;kt.style.opacity=Math.max(0,1-p*2)};
+  K.addEventListener('pointerdown',e=>{if(cut)return;sx=e.clientX;moved=false;K.classList.remove('idle');kn.style.transition='none';try{K.setPointerCapture(e.pointerId)}catch(_){}});
+  K.addEventListener('pointermove',e=>{if(sx===null||cut)return;const d=sx-e.clientX;if(Math.abs(d)>6)moved=true;if(moved)setP(d/room()>.88?1:d/room())});
+  const up=()=>{if(sx===null)return;sx=null;if(moved&&!cut&&p<1){kn.style.transition='transform .4s cubic-bezier(.2,1.2,.4,1)';setP(0);setTimeout(()=>{if(!cut&&p===0){K.classList.add('idle')}},420)}};
+  K.addEventListener('pointerup',up);K.addEventListener('pointercancel',up);
+  K.addEventListener('click',()=>{if(moved||cut){moved=false;return}K.classList.remove('idle');const a=performance.now(),D=calm?1:750;(function r(){const u=Math.min(1,(performance.now()-a)/D);setP(u*u*(3-2*u));if(u<1&&alive)requestAnimationFrame(r)})()});
+  o.querySelector('.oE').onclick=done;o.querySelector('.oX').onclick=done;o.addEventListener('keydown',e=>{if(e.key==='Escape')done()});
+  requestAnimationFrame(frame);
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-opn]')){go('home');scrollTo(0,0);opnShow()}});
+if(/[?&]opening=1/.test(location.search))opnShow();
+</script>
 </body>
 </html>
