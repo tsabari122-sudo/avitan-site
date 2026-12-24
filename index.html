@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='39040aa36d';
+  var APP_VER='fec0dfb747';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:39040aa36d */
+/* APPVER_TAG:fec0dfb747 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1722,26 +1722,31 @@ s.wasp{opacity:.6;margin-inline-end:2px}
 
 <section class="screen" id="settingsScreen">
   <h1>הגדרות</h1>
-  <p class="muted" style="margin-top:8px">ניהול פרטי החשבון והעדפות האפליקציה</p>
-  <h2>פרטי החשבון</h2><div class="info"><div><span>שם</span><span id="settingsName">—</span></div><div><span>טלפון</span><span id="settingsPhone">—</span></div></div>
-  <div class="themeSlot"></div>
-  <h2>התראות לטלפון</h2><div class="pushSlot"></div>
-
-  <h2>הסיסמה שלי</h2>
-  <p class="muted" id="myPassNote" style="margin:8px 0 12px"></p>
-  <div class="pass-field settings-pass-field">
-    <input id="myPassView" type="password" readonly tabindex="-1" autocomplete="off" placeholder="—" aria-label="הסיסמה שלי לכניסה לחשבון">
-    <button class="pass-toggle" id="toggleMyPass" type="button" aria-label="הצגת הסיסמה שלי" aria-pressed="false">הצג</button>
+  <div class="chbox stc st-me"><span class="st-av" id="settingsAv" aria-hidden="true"></span><span class="st-who"><b id="settingsName">—</b><span id="settingsPhone" dir="ltr">—</span></span></div>
+  <h2 class="st-h">מראה</h2>
+  <div class="chbox stc st-look"><div class="themeSlot"></div></div>
+  <h2 class="st-h">התראות</h2>
+  <div class="chbox stc pushCust"></div>
+  <h2 class="st-h">חשבון</h2>
+  <div class="chbox stc st-list">
+    <button type="button" class="st-row" id="stPass" aria-expanded="false" aria-controls="stPassBox"><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="10.500" width="15" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/></svg></span><span class="st-t"><b>סיסמה</b><small>הצגת הסיסמה או בחירת חדשה</small></span><svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="st-fold" id="stPassBox"><div>
+      <label class="st-l" for="myPassView">הסיסמה הנוכחית</label>
+      <div class="pass-field settings-pass-field">
+        <input id="myPassView" type="password" readonly tabindex="-1" autocomplete="off" placeholder="לא שמורה במכשיר" aria-label="הסיסמה שלי לכניסה לחשבון">
+        <button class="pass-toggle" id="toggleMyPass" type="button" aria-label="הצגת הסיסמה שלי" aria-pressed="false">הצג</button>
+      </div>
+      <p class="muted" id="myPassNote"></p>
+      <label class="st-l" for="settingsNewPassword">סיסמה חדשה</label>
+      <div class="pass-field settings-pass-field">
+        <input id="settingsNewPassword" type="password" placeholder="לפחות 6 תווים" autocomplete="new-password" minlength="6">
+        <button class="pass-toggle" id="toggleSettingsPassword" type="button" aria-label="הצגת הסיסמה החדשה" aria-pressed="false">הצג</button>
+      </div>
+      <button class="brnow" id="saveSettingsPassword" type="button">שמירת הסיסמה החדשה</button>
+      <p class="muted" id="settingsPassMsg" role="status" aria-live="polite"></p>
+    </div></div>
+    <button type="button" class="st-row st-out" id="logoutSettings"><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M15 8l4 4-4 4M19 12H9.500"/></svg></span><span class="st-t"><b>התנתקות</b></span></button>
   </div>
-  <h2>עדכון סיסמה</h2>
-  <p class="muted" style="margin:8px 0 12px">בחרו סיסמה חדשה לכניסה לחשבון. אפשר להציג אותה בזמן ההקלדה.</p>
-  <div class="pass-field settings-pass-field">
-    <input id="settingsNewPassword" type="password" placeholder="סיסמה חדשה" autocomplete="new-password" minlength="6">
-    <button class="pass-toggle" id="toggleSettingsPassword" type="button" aria-label="הצגת הסיסמה החדשה" aria-pressed="false">הצג</button>
-  </div>
-  <button class="btn ghost" id="saveSettingsPassword" type="button"><span>עדכון סיסמה</span><span class="go">→</span></button>
-  <p class="muted" id="settingsPassMsg" role="status" aria-live="polite"></p>
-  <button class="btn ghost" id="logoutSettings" type="button"><span>התנתקות</span><span class="go">→</span></button>
 </section>
 <div class="wlm" id="wlModal" hidden><div class="wlbox" role="dialog" aria-modal="true" aria-labelledby="wlT">
 <button class="wlx" id="wlX" type="button" aria-label="סגירה">×</button>
@@ -2116,8 +2121,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24b',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M4.800 9.800l2 1.700M19.200 9.800l-2 1.700M9 21.500h6"/></svg>','סיכום בוקר בשליטה שלך','בהגדרות הניהול מפעילים או מכבים את הסיכום היומי, בוחרים שעה, ואיפה לקבל: אפליקציה, וואטסאפ או שניהם','admin']
+const WN={id:'2026-12-24c',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg>','מסך הגדרות חדש','המראה, ההתראות והסיסמה שלכם מסודרים במקום אחד, וההתראות נדלקות ונכבות במתג','customer']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2175,10 +2180,11 @@ const pwClear=()=>{try{localStorage.removeItem(PW_KEY)}catch(e){}};
 function renderPassView(){
   const f=$('#myPassView'),t=$('#toggleMyPass'),n=$('#myPassNote');if(!f)return;
   const v=pwGet();f.type='password';f.value=v;t.textContent='הצג';t.setAttribute('aria-pressed','false');t.disabled=!v;
-  n.textContent=v?'זו הסיסמה שבה נכנסים לחשבון. היא שמורה רק במכשיר הזה.':'הסיסמה לא שמורה במכשיר הזה. כדי לראות אותה כאן, התנתקו והתחברו מחדש.';
+  n.textContent=v?'הסיסמה שמורה רק במכשיר הזה.':'כדי לראות אותה כאן, התנתקו והתחברו מחדש.';
 }
-function renderSettings(){if(user){$('#settingsName').textContent=user.name||'—';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras()}
+function renderSettings(){if(user){$('#settingsName').textContent=user.name||'—';$('#settingsAv').textContent=(user.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'·';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras()}
 $('#logoutSettings').onclick=askOut;
+$('#stPass').onclick=()=>{const b=$('#stPass'),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('#stPassBox').classList.toggle('on',o)};
 
 function renderHome(){
   renderExtras();
@@ -4618,7 +4624,16 @@ function pushSlotHtml(){
     :on?`<button class="btn ghost" type="button" data-act="pushTest"><span>שליחת התראת בדיקה</span><span class="go">${BELL}</span></button><button class="btn ghost" type="button" data-act="pushOff" style="margin-top:8px;opacity:.8"><span>כיבוי התראות במכשיר הזה</span><span class="go">✕</span></button>`:'';
   return `<p class="muted" style="margin:8px 0 12px">${msg}</p>${btn}`;
 }
+/* התראות במסך ההגדרות של הלקוח: מתג אחד */
+function pushCustHtml(){
+  const ps=pushState(),on=ps==='granted'&&(()=>{try{return localStorage.getItem('push_on')==='1'}catch(e){return false}})();
+  const can=ps==='default'||ps==='granted';
+  const msg=ps==='install'?'באייפון צריך קודם להוסיף את האפליקציה למסך הבית: בספארי לוחצים על שיתוף, ואז "הוספה למסך הבית"':ps==='unsupported'?'הדפדפן הזה לא תומך בהתראות. נסו בכרום או בסמסונג אינטרנט':ps==='denied'?'ההתראות חסומות. מאשרים אותן בהגדרות הטלפון, תחת "התראות"':on?'פועל. אישורים, תזכורות ועדכונים':'אישורים, תזכורות ועדכונים';
+  const T='<span class="st-ic">'+BELL+'</span><span class="st-t"><b>התראות לטלפון</b><small>'+msg+'</small></span>';
+  return (can?`<button type="button" class="st-row opsw0" role="switch" aria-checked="${on}" data-act="${on?'pushOff':'pushOn'}"${pushBusy?' disabled':''}>${T}<span class="opk"><i></i></span></button>`:`<div class="st-row">${T}</div>`)+(on?'<button type="button" class="st-link" data-act="pushTest">שליחת התראת בדיקה</button>':'');
+}
 function paintPushCard(){
+  document.querySelectorAll('.pushCust').forEach(el=>{el.innerHTML=pushCustHtml()});
   document.querySelectorAll('.pushSlot').forEach(el=>{el.innerHTML=pushSlotHtml()});
   const c=$('#pushCard');if(!c)return;
   let dis=0;try{dis=+localStorage.getItem('push_x')||0}catch(e){}
@@ -6126,6 +6141,41 @@ function opnShow(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-opn]')){go('home');scrollTo(0,0);opnShow()}});
 if(/[?&]opening=1/.test(location.search))opnShow();
 </script>
+<style id="stc1">
+/* מסך ההגדרות של הלקוח */
+.st-h{margin:28px 6px 0!important;font-size:15px!important;font-weight:700;opacity:.72}
+.stc{margin-top:12px!important;gap:0!important}
+.st-me{flex-direction:row!important;align-items:center;gap:15px!important;margin-top:20px!important;padding:18px!important}
+.st-av{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;letter-spacing:.5px;background:radial-gradient(90% 70% at 28% 6%,rgba(255,255,255,.5),transparent 60%),linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 22px rgba(0,0,0,.28)}
+.st-who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.st-who b{font-size:20px!important;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.st-who span{font-size:15px;opacity:.72;font-variant-numeric:tabular-nums}
+.st-look h2{margin:18px 0 0!important;font-size:13.5px!important;font-weight:600;opacity:.75}.st-look .themeSlot>h2:first-child{margin-top:0!important}
+.st-look .chseg{margin:9px 0 0}.st-look .swatches{margin:12px 0 4px}
+.st-row{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;padding:2px 0;border:0;background:none;color:inherit;font:inherit;text-align:right}
+button.st-row{cursor:pointer}button.st-row:disabled{opacity:.6}
+.st-ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.st-ic svg,.st-ch{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.st-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.st-t b{font-size:15.5px!important;font-weight:700}
+.st-ch{flex:none;opacity:.6;transition:transform .3s}.st-row[aria-expanded=true] .st-ch{transform:rotate(180deg)}
+.st-list>.st-out{margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);color:#ff8f7d}
+.st-fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s cubic-bezier(.2,.9,.3,1),visibility .32s}.st-fold.on{grid-template-rows:1fr;visibility:visible}
+.st-fold>div{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.st-l{font-size:13px;font-weight:600;opacity:.78;margin:14px 2px 0}.st-fold .pass-field{margin:7px 0 0}.st-fold p{font-size:12.5px;margin:7px 2px 0!important;line-height:1.45}.st-fold .brnow{width:100%}#settingsPassMsg{min-height:0}
+.st-row .opk{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .25s}
+.st-row .opk i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#e9e3da);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:right .25s cubic-bezier(.3,1.4,.5,1)}
+.st-row[aria-checked=true] .opk{background:linear-gradient(135deg,rgb(var(--a2,255,176,77)),rgb(var(--a,240,138,28)))}.st-row[aria-checked=true] .opk i{right:23px}
+.st-row:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:14px}
+html[data-theme=light] .st-list>.st-out{color:#b3341f;border-top-color:rgba(20,19,19,.1)}
+html[data-theme=light] .st-row .opk{background:rgba(20,19,19,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.16)}
+html[data-theme=light] .st-row[aria-checked=true] .opk{background:linear-gradient(170deg,rgb(var(--k1)),rgb(var(--k2)))}
+html[data-theme=light] :is(.st-ic,.st-av){background:linear-gradient(150deg,#fff,rgba(var(--kt),.1));border-color:#fff;color:rgb(var(--kt));box-shadow:inset 0 1px 0 #fff,0 6px 14px -4px rgba(var(--ks),.24)}
+html[data-theme=light] .st-out .st-ic{color:#b3341f;background:linear-gradient(150deg,#fff,rgba(179,52,31,.1))}
+.st-look .sw[aria-checked=true]{transform:none;outline:2px solid currentColor;outline-offset:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.25)}
+.st-look .sw[aria-checked=true]::after{width:7px;height:12px}
+.st-link{align-self:flex-start;margin:8px 55px 0 0;padding:9px 16px;min-height:38px;border-radius:99px;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+html[data-theme=light] .st-link{background:rgba(255,255,255,.7);border-color:rgba(20,19,19,.1);box-shadow:inset 0 1px 0 #fff,0 3px 8px -2px rgba(20,19,19,.14)}
+.st-fold.on>div{margin:0 -14px;padding:0 14px 18px}.st-fold.on+.st-out{margin-top:0}
+@media (prefers-reduced-motion:reduce){.st-fold,.st-ch,.st-row .opk,.st-row .opk i{transition:none}}
+</style>
 <style id="lightv7">
 /* תצוגה בהירה v7: בהיר ונקי, וכל הכפתורים וההדגשות בזכוכית שחורה (צבע האפליקציה משפיע רק על הכהה) */
 html[data-theme=light]{--l1:28,26,25!important;--l2:70,67,65!important;--l3:16,15,15!important;--l4:214,213,212!important;--l5:206,205,204!important;--a:24,22,22!important;--a2:96,93,91!important;--a3:20,18,18!important;--a4:150,148,146!important;--a5:190,188,186!important;--a7:20,18,18!important;--a8:20,18,18!important;--ol:#171615!important;--k1:52,50,49;--k2:12,11,11;--kf:255,255,255;--kt:20,19,19;--ks:0,0,0;--tb:196,198,206;--tb2:214,206,198;--orange:#171615!important;--lb3:#f4f3f1!important;--text:#171615;--muted:#66625f}
