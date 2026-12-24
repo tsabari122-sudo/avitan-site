@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='bf068cac1c';
+  var APP_VER='5fd370931b';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:bf068cac1c */
+/* APPVER_TAG:5fd370931b */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1692,6 +1692,7 @@ s.wasp{opacity:.6;margin-inline-end:2px}
   <label class="field" hidden><input id="phone" type="tel" inputmode="tel" placeholder="טלפון" autocomplete="tel" dir="rtl" readonly></label>
   <div id="cartBox"></div>
   <div class="summary" id="summary"></div>
+  <p class="tm-note">קביעת התור מאשרת את <button type="button" data-terms>תקנון המספרה</button></p>
   <button class="btn" id="confirm" disabled><span>סיום הזמנה</span><span class="go">←</span></button>
   </div>
 </section>
@@ -1749,6 +1750,7 @@ s.wasp{opacity:.6;margin-inline-end:2px}
       <button class="brnow" id="saveSettingsPassword" type="button">שמירת הסיסמה החדשה</button>
       <p class="muted" id="settingsPassMsg" role="status" aria-live="polite"></p>
     </div></div>
+    <button type="button" class="st-row st-terms" data-terms><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg></span><span class="st-t"><b>תקנון המספרה</b><small>ביטול תור, איחורים ותשלום</small></span><svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button>
     <button type="button" class="st-row st-out" id="logoutSettings"><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M15 8l4 4-4 4M19 12H9.500"/></svg></span><span class="st-t"><b>התנתקות</b></span></button>
   </div>
 </section>
@@ -1809,7 +1811,7 @@ s.wasp{opacity:.6;margin-inline-end:2px}
       <div class="ob-art" aria-hidden="true"><div class="ob-heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div></div>
       <h2>ממני אליכם</h2>
       <p>אכפת לי שתהיה לכם חוויה טובה, מהרגע שקובעים תור ועד שיוצאים מהכיסא עם חיוך. תודה שבחרתם בי, ואני שמח שהצטרפתם. <b id="obSign"></b></p>
-      <div class="ob-terms" tabindex="0"><b>תקנון המספרה</b>התקנון הרשמי של העסק: המספרה הוא מקום שמכבד את עצמו ואת הערך של הלקוחות אז בשביל להימנע מאי נעימות יש להודיע על ביטול תור 4 שעות מראש. ובנוגע לאיחור, איחור עד 5 דקות (כמובן שעם להודיע מראש) אחרי 5 דקות איחור אני אחליט אם אפשרי להכניס אותך (בשביל לתת מענה ללקוח הבא ולתת שירות מקסימלי) ובמקרה שלא, תחוייב על תשלום מלא! אנא המנעו מאי נעימות. קביעת תור מאשרת את התקנון!</div>
+      <div class="ob-terms" tabindex="0"><b>תקנון המספרה</b><span id="obTermsTx"></span></div>
       <label class="ob-ok"><input type="checkbox" id="obOk"><span>קראתי ואני מאשר/ת את התקנון</span></label>
     </section>
   </div>
@@ -2131,8 +2133,9 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24f',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg>','הגדרות חדשות למנהל','הכול מסודר בקבוצות קצרות: המספרה, ההתראות שלך והודעות ללקוחות. לוחצים על שורה והיא נפתחת','admin']
+const WN={id:'2026-12-24g',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','אפשר לקרוא אותו בכל רגע: בהגדרות, ולפני שמסיימים לקבוע תור','customer'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','הלקוחות רואים אותו בהגדרות ולפני קביעת תור. עורכים אותו בהגדרות, תחת "המספרה"','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -4237,6 +4240,10 @@ $('#admin').addEventListener('click',async e=>{
     biz=nb;toast('חזרה לתמונה המקורית');renderAdmin();
   }
   if(a==='rmHero'){const nb={...biz};delete nb.hero;if(!putChk('biz',nb))return toast(NOSPACE);biz=nb;toast('חזרה לתמונה המקורית');renderAdmin()}
+  if(a==='viewTerms'){termsOpen($('#zTerms').value.trim());return}
+  if(a==='saveTerms'){const t=$('#zTerms').value.trim();if(!t)return toast('התקנון ריק, כתבו לפחות סעיף אחד');
+    const nb={...biz,terms:t};if(!putChk('biz',nb))return toast(NOSPACE);
+    biz=nb;if(st.bizD)delete st.bizD.terms;st.sf={...(st.sf||{}),terms:false};toast('התקנון נשמר');renderAdmin();return}
   if(a==='saveBiz'){
     const hero=biz.hero||'';
     const nb={...biz,name:$('#zName').value.trim(),city:$('#zCity').value.trim(),phone:$('#zPhone').value.trim(),addr:$('#zAddr').value.trim(),ig:$('#zIg').value.trim(),tt:$('#zTt').value.trim(),hero};
@@ -4656,9 +4663,10 @@ function setTab(){
   const chans=`<b class="sf-t">הודעות ללקוחות</b><small class="sf-s">אישור תור, הזזה, ביטול, תזכורת ורשימת המתנה</small>${sSeg('data-act="chSet" data-w="cust"',chan.cust,'הודעות ללקוחות')}<small class="sf-s">${chHint('cust',chan.cust)}</small>
     <b class="sf-t">הודעות אליך</b><small class="sf-s">תור חדש, הזזה, ביטול ובקשת ביטול</small>${sSeg('data-act="chSet" data-w="mgr"',chan.mgr,'הודעות למנהל')}<small class="sf-s">${chHint('mgr',chan.mgr)}</small><small class="sf-s sf-n">קוד אימות נשלח תמיד בוואטסאפ.</small>`;
   const br=`<div class="brrow"><span>שליחה כל יום</span><button type="button" class="st-row sf-sw" data-act="brT" role="switch" aria-checked="${brief.on}" aria-label="סיכום בוקר"><span class="opk"><i></i></span></button></div>${brief.on?`<div class="brrow"><label for="brTime">שעת השליחה</label><input class="ctl" type="time" id="brTime" value="${brief.time}"></div><b class="sf-t">איפה לקבל</b>${sSeg('data-act="brW"',brief.where,'איפה לקבל את הסיכום')}<button type="button" class="brnow" data-act="brNow"${st.brBusy?' disabled':''}>${st.brBusy?'שולח...':'שליחת הסיכום עכשיו'}</button>`:''}`;
+  const trm=`<label class="st-l" for="zTerms">כל שורה חדשה היא סעיף נפרד</label><textarea class="ctl" id="zTerms" data-bz="terms" rows="10" maxlength="3000">${esc(st.bizD&&st.bizD.terms!=null?st.bizD.terms:termsText())}</textarea><button type="button" class="brnow" data-act="saveTerms">שמירת התקנון</button><button type="button" class="st-link sf-pv" data-act="viewTerms">איך הלקוחות רואים</button>`;
   const det=`${bizFld('zName','name','שם המספרה','maxlength="60"')}${bizFld('zAddr','addr','כתובת (לניווט בוויז)')}<div class="sf-2">${bizFld('zCity','city','עיר')}${bizFld('zPhone','phone','טלפון','type="tel" inputmode="tel" dir="ltr"')}</div><div class="sf-2">${bizFld('zIg','ig','אינסטגרם','dir="ltr" placeholder="שם משתמש"')}${bizFld('zTt','tt','טיקטוק','dir="ltr" placeholder="שם משתמש"')}</div><button type="button" class="brnow" data-act="saveBiz">שמירת הפרטים</button>`;
   return `<div class="chbox stc sp-card"><div class="sp-hero" id="heroPrev"><label class="sp-btn"><input type="file" id="zHero" accept="image/*" hidden>${si('cam')}<span>תמונה ראשית</span></label></div><label class="sp-av" aria-label="החלפת תמונת פרופיל"><input type="file" id="zAv" accept="image/*" hidden><span id="avPrev"></span><i>${si('cam')}</i></label><div class="sp-n"><b>${esc(biz.name||'המספרה')}</b><span>${esc([biz.addr,biz.city].filter(Boolean).join(', ')||'עוד לא הוספת כתובת')}</span></div></div>
-  <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר, וצבע')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
+  <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר, וצבע')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
   <h2 class="st-h">ההתראות שלי</h2><div class="chbox stc sg"><div class="sg-i pushCust">${pushCustHtml()}</div>${sFold('brief',si('sun'),'סיכום בוקר',brief.on?`פועל, כל יום ב־${brief.time}`:'כבוי',br)}</div>
   <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו או נגמרים','התראה כשנפתחות שעות או נשארים תורים בודדים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}</div>
   <h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
@@ -5021,6 +5029,18 @@ $('#admin').addEventListener('click',e=>{
   document.addEventListener('click',e=>{if(suppress&&!prog&&e.target.closest&&e.target.closest('.btn')){e.stopPropagation();e.preventDefault()}},true);
 })();
 /* ===== מסך הכרות: מוצג פעם אחת למי שיצר חשבון, האפליקציה נטענת ברקע ===== */
+/* ===== תקנון המספרה: הטקסט של בעל העסק, ואפשר לערוך אותו בהגדרות המנהל ===== */
+const TERMS0='התקנון הרשמי של העסק: המספרה הוא מקום שמכבד את עצמו ואת הערך של הלקוחות אז בשביל להימנע מאי נעימות יש להודיע על ביטול תור 4 שעות מראש.\nובנוגע לאיחור, איחור עד 5 דקות (כמובן שעם להודיע מראש) אחרי 5 דקות איחור אני אחליט אם אפשרי להכניס אותך (בשביל לתת מענה ללקוח הבא ולתת שירות מקסימלי) ובמקרה שלא, תחוייב על תשלום מלא!\nאנא המנעו מאי נעימות.\nקביעת תור מאשרת את התקנון!';
+const termsText=()=>(biz&&typeof biz.terms==='string'&&biz.terms.trim())||TERMS0;
+function termsOpen(txt){
+  if(document.getElementById('termsS'))return;
+  const back=document.activeElement,o=document.createElement('div');o.id='termsS';o.className='svsh';
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="tmT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="tmT">תקנון המספרה</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="tm-b">${(txt||termsText()).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</div><button type="button" class="svsave">הבנתי</button></div>`;
+  const key=e=>{if(e.key==='Escape')done()},done=()=>{removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
+  o.querySelector('.svsh-bg').onclick=o.querySelector('.svsh-x').onclick=o.querySelector('.svsave').onclick=done;
+  addEventListener('keydown',key);document.body.appendChild(o);o.querySelector('.svsh-p').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-terms]'))termsOpen()});
 function maybeOnb(id){try{if(localStorage.getItem('onbNew_'+id)&&!localStorage.getItem('onb_'+id))showOnb(id)}catch(e){}}
 function showOnb(id){
   const el=document.getElementById('onb');if(!el||!el.hidden)return;
@@ -5030,6 +5050,7 @@ function showOnb(id){
   document.getElementById('obT0').textContent='ברוכים הבאים'+(biz&&biz.name?' ל'+biz.name:'!');
   const paint=()=>{pages.forEach((x,i)=>x.classList.toggle('on',i===p));dots.forEach((x,i)=>{x.classList.toggle('on',i===p);x.classList.toggle('done',i<p)});bk.hidden=p===0;const last=p===pages.length-1;nx.textContent=last?'בואו נתחיל':'המשך';nx.disabled=last&&!ok.checked;el.querySelector('.ob-pages').scrollTop=0};
   ok.checked=false;ok.onchange=paint;
+  document.getElementById('obTermsTx').textContent=termsText();
   document.getElementById('obSign').textContent=biz&&biz.name?biz.name:'';
   nx.onclick=()=>{
     if(p<pages.length-1){p++;el.dataset.dir='fwd';paint();return}
@@ -6385,6 +6406,19 @@ html[data-theme=light] body:not(#_):not(#_) .fx-acts .x{background:none;border:0
 html[data-theme=light] .sg-i+.sg-i{border-top-color:rgba(20,19,19,.08)}
 html[data-theme=light] .sp-av>span{border-color:#fff;box-shadow:0 14px 26px -6px rgba(var(--ks),.45)}
 html[data-theme=light] .sg .st-out,html[data-theme=light] .sg .st-out .st-ic{color:#b3341f}.sg .st-out,.sg .st-out .st-ic{color:#ff8f7d}
+</style>
+<style id="termsCss">
+/* תקנון */
+#termsS .svsh-p{outline:0}
+.tm-b{display:grid;gap:10px;margin:14px 0 18px}
+.tm-b p{margin:0;padding:14px 16px;border-radius:18px;font-size:15px;line-height:1.62;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+html[data-theme=light] .tm-b p{background:linear-gradient(155deg,#fff,rgba(255,255,255,.6));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 6px 16px -6px rgba(var(--ks),.22)}
+.tm-note{margin:16px 4px 12px;text-align:center;font-size:13.5px;opacity:.85}
+.tm-note button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px;margin:-10px 0}.tm-note button:focus-visible{outline:2px solid currentColor;border-radius:6px}
+.st-list>.st-terms{margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}html[data-theme=light] .st-list>.st-terms{border-top-color:rgba(20,19,19,.1)}
+.sg #zTerms{height:auto;min-height:220px;padding:13px 14px;font-size:15px;line-height:1.6;resize:vertical}
+.sf-pv{margin:12px 0 0!important}
+#obTermsTx{white-space:pre-line}
 </style>
 <style id="noclip">
 /* פסים נגללים: מקום לצל, כדי שלא ייחתך בקו ישר וייראה כמו מלבן מאחורי הכפתורים */
