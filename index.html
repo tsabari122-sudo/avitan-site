@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='8c78ea4514';
+  var APP_VER='39040aa36d';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:8c78ea4514 */
+/* APPVER_TAG:39040aa36d */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1245,6 +1245,8 @@ background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));bo
 .chseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .chseg button[aria-pressed=true]{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1));border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.25)}
 .chseg.thseg{grid-template-columns:repeat(2,1fr)}
+.brrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;font-size:14px;font-weight:600}.brrow .ctl{width:150px;margin:0;text-align:center;direction:ltr}
+.brnow{margin-top:12px;min-height:48px;border-radius:16px;font:inherit;font-weight:700;font-size:14.5px;color:inherit;cursor:pointer;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.brnow:disabled{opacity:.55}
 .opsw .opt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.opsw .opt b{font-size:14.5px}.opsw .opt small{font-size:12px;color:var(--muted,#b9b2a8);line-height:1.35}
 .opsw .opk{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .25s}
 .opsw .opk i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#e9e3da);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:right .25s cubic-bezier(.3,1.4,.5,1)}
@@ -2114,8 +2116,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-24a',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>','תצוגה בהירה חדשה','נקייה ובהירה, עם כפתורי זכוכית. בהגדרות בוחרים כהה או בהיר, זכוכית או צבע מלא, ואת הצבע שלכם','all']
+const WN={id:'2026-12-24b',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M4.800 9.800l2 1.700M19.200 9.800l-2 1.700M9 21.500h6"/></svg>','סיכום בוקר בשליטה שלך','בהגדרות הניהול מפעילים או מכבים את הסיכום היומי, בוחרים שעה, ואיפה לקבל: אפליקציה, וואטסאפ או שניהם','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2813,10 +2815,10 @@ function ident(raw){
 }
 const fromRow=r=>({id:r.id,uid:r.user_id,svc:r.svc,min:r.minutes,price:r.price,date:r.date,time:r.time,name:r.name,phone:r.phone,creq:!!r.cancel_req});
 const pend=new Set();let syncErr='';
-const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?{on:updPush}:k==='channels'?chan:avail;
+const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?{on:updPush}:k==='channels'?chan:k==='brief'?brief:avail;
 const syncSeq={};
 function syncSet(k,v){
-  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels'].includes(k))return;
+  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief'].includes(k))return;
   pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   sb.from('settings').upsert({key:k,value:v}).then(r=>{
     if(r.error){console.error(r.error);syncErr=String(r.error.message||r.error.code||'שגיאה')}
@@ -2832,6 +2834,7 @@ async function loadSettings(){
   if(Array.isArray(rem.svcs)&&rem.svcs.length&&!pend.has('svcs')){SERVICES=mkSvcs(rem.svcs);if(st.svc>=SERVICES.length)st.svc=0}
   if(rem.openpush&&!pend.has('openpush'))openPush=rem.openpush.on!==false;
   if(rem.channels&&!pend.has('channels'))chan=chanFix(rem.channels);
+  if(rem.brief&&!pend.has('brief'))brief=briefFix(rem.brief);
   if(rem.updpush&&!pend.has('updpush'))updPush=rem.updpush.on!==false;
   if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
   [['biz',rem.biz],['ads',rem.ads],['gal2',rem.gal2],['avail',rem.avail],['svcs',rem.svcs],['prods',rem.prods]].forEach(([k,v])=>{if(v&&!pend.has(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}});
@@ -4307,6 +4310,8 @@ rail.addEventListener('click',e=>{if(rail._sw){e.stopPropagation();e.preventDefa
 /* ===== זמינות, רשימת המתנה וביקורות ===== */
 const chanFix=v=>{const ok=x=>['app','wa','both'].includes(x);return{cust:v&&ok(v.cust)?v.cust:'app',mgr:v&&ok(v.mgr)?v.mgr:'both'}};
 let chan=chanFix(load('channels',{}));
+const briefFix=v=>({on:!(v&&v.on===false),where:v&&['app','wa','both'].includes(v.where)?v.where:'both',time:v&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)?v.time:'07:30'});
+let brief=briefFix(load('brief',{}));
 let avail=load('avail',{}),waitlist=[],reviews=[],openPush=load('openpush',{on:true}).on!==false,updPush=load('updpush',{on:true}).on!==false;
 const WD=['א','ב','ג','ד','ה','ו','ש'];
 const toMin=x=>(+x.slice(0,2))*60+(+x.slice(3));
@@ -4332,6 +4337,8 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='allDay'&&st.ad){const l0=futureOnly(st.ad,TIMES),l=l0.length?l0:futureOnly(st.ad,EXTRA),keep=(avail[st.ad]||[]).filter(x=>isPastSlot(st.ad,x));if(!l.length&&!keep.length)return toast('כל השעות של היום כבר עברו');setDay(st.ad,[...new Set([...keep,...l])].sort())}
   if(a==='closeDay'&&st.ad)setDay(st.ad,[]);
   if(a==='chSet'){const w=b.dataset.w,v=b.dataset.v;if(chan[w]===v)return;chan=chanFix({...chan,[w]:v});try{localStorage.setItem('channels',JSON.stringify(chan))}catch(e){}put('channels',chan);renderAdmin();toast((w==='cust'?'ללקוחות: ':'למנהל: ')+CH_LBL[v]);return}
+  if(a==='brT'||a==='brW'){const w=b.dataset.v;if(a==='brW'&&brief.where===w)return;brSave(a==='brT'?{on:!brief.on}:{where:w});toast(a==='brT'?(brief.on?'סיכום בוקר: פועל':'סיכום בוקר: כבוי'):'סיכום בוקר: '+CH_LBL[w]);return}
+  if(a==='brNow'){if(st.brBusy)return;st.brBusy=true;renderAdmin();(async()=>{let m;try{const d=await pushPost('/brief/now',{token:await idTok()}),x=[];if(d.app)x.push('באפליקציה');if(d.wa)x.push('בוואטסאפ');m=x.length?'הסיכום נשלח '+x.join(' וגם '):'הסיכום לא הגיע לאף מכשיר';if(d.waFail)m+=' (בוואטסאפ נכשל)'}catch(ex){m='השליחה נכשלה. נסו שוב בעוד דקה'}st.brBusy=false;renderAdmin();toast(m)})();return}
   if(a==='updPushT'){updPush=!updPush;try{localStorage.setItem('updpush',JSON.stringify({on:updPush}))}catch(e){}put('updpush',{on:updPush});renderAdmin();toast(updPush?'עדכונים ללקוחות: פועל':'עדכונים ללקוחות: כבוי');return}
   if(a==='openPushT'){openPush=!openPush;try{localStorage.setItem('openpush',JSON.stringify({on:openPush}))}catch(e){}put('openpush',{on:openPush});renderAdmin();toast(openPush?'התראות על תורים חדשים: פועל':'התראות על תורים חדשים: כבוי');return}
   if(a==='saveDay'){clearTimeout(_avT);Object.keys(avail).forEach(k=>{if(k<t||!avail[k].length)delete avail[k]});put('avail',avail);st.ad=null;renderAdmin();toast('נשמר ✓');return}
@@ -4531,7 +4538,12 @@ const CH_LBL={app:'אפליקציה',wa:'וואטסאפ',both:'שניהם'};
 const CH_IC={app:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.7A8.5 8.5 0 1 1 21 12z"/></svg>',both:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 12.5 4.5 4.5L16 7.5M11.5 16l1 1 9-9.5"/></svg>'};
 const chHint=(w,v)=>w==='cust'?(v==='app'?'רק התראה מהאפליקציה. לקוח שלא אישר התראות לא יקבל הודעה.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.'):(v==='app'?'רק התראה מהאפליקציה. צריך לאשר התראות בטלפון.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.');
 const chRow=(w,t,sub)=>`<div class="chbox"><b>${t}</b><small>${sub}</small><div class="chseg" role="group" aria-label="${t}">${['app','wa','both'].map(v=>`<button type="button" data-act="chSet" data-w="${w}" data-v="${v}" aria-pressed="${chan[w]===v}">${CH_IC[v]}<span>${CH_LBL[v]}</span></button>`).join('')}</div><small class="chh">${chHint(w,chan[w])}</small></div>`;
-const chanBox=()=>`<h2>איפה לשלוח</h2>${chRow('cust','הודעות ללקוחות','אישור תור, הזזה, ביטול, תזכורת, תודה ורשימת המתנה')}${chRow('mgr','הודעות למנהל','תור חדש, הזזה, ביטול, בקשת ביטול וסיכום בוקר')}<p class="muted chn">קוד אימות נשלח תמיד בוואטסאפ.</p>`;
+const brSave=x=>{brief=briefFix({...brief,...x});try{localStorage.setItem('brief',JSON.stringify(brief))}catch(e){}put('brief',brief);renderAdmin()};
+const briefBox=()=>`<h2 style="margin-top:26px">סיכום בוקר</h2>
+  <button type="button" class="opsw" data-act="brT" role="switch" aria-checked="${brief.on}"><span class="opi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M4.800 9.800l2 1.700M19.200 9.800l-2 1.700M9 21.500h6"/></svg></span><span class="opt"><b>סיכום יומי למנהל</b><small>${brief.on?`פועל: כל יום ב־${brief.time}, התורים של היום והשעות הפנויות`:'כבוי: לא יישלח סיכום'}</small></span><span class="opk"><i></i></span></button>
+  ${brief.on?`<div class="chbox"><b>איפה לקבל</b><div class="chseg" role="group" aria-label="איפה לקבל את הסיכום">${['app','wa','both'].map(v=>`<button type="button" data-act="brW" data-v="${v}" aria-pressed="${brief.where===v}">${CH_IC[v]}<span>${CH_LBL[v]}</span></button>`).join('')}</div><div class="brrow"><label for="brTime">שעת השליחה</label><input class="ctl" type="time" id="brTime" value="${brief.time}"></div><button type="button" class="brnow" data-act="brNow"${st.brBusy?' disabled':''}>${st.brBusy?'שולח...':'שליחת הסיכום עכשיו'}</button></div>`:''}`;
+document.getElementById('admin').addEventListener('change',e=>{if(e.target.id!=='brTime')return;const v=e.target.value;if(!/^\d{2}:\d{2}$/.test(v))return;brSave({time:v});toast('הסיכום יישלח ב־'+v)});
+const chanBox=()=>`<h2>איפה לשלוח</h2>${chRow('cust','הודעות ללקוחות','אישור תור, הזזה, ביטול, תזכורת, תודה ורשימת המתנה')}${chRow('mgr','הודעות למנהל','תור חדש, הזזה, ביטול ובקשת ביטול')}<p class="muted chn">קוד אימות נשלח תמיד בוואטסאפ.</p>${briefBox()}`;
 const custPushBox=()=>`${chanBox()}<h2 style="margin-top:26px">התראות ללקוחות</h2>
   <button type="button" class="opsw" data-act="openPushT" role="switch" aria-checked="${openPush}"><span class="opi">${SVG_MEGA}</span><span class="opt"><b>תורים חדשים ותורים אחרונים</b><small>${openPush?'פועל: כשנפתחות שעות או כשנשארים תורים בודדים — הלקוחות מקבלים התראה':'כבוי: לא נשלחות התראות על תורים'}</small></span><span class="opk"><i></i></span></button>
   <button type="button" class="opsw" data-act="updPushT" role="switch" aria-checked="${updPush}"><span class="opi">${SVG_TAG}</span><span class="opt"><b>מחירים, מבצעים ועדכונים</b><small>${updPush?'פועל: שינוי מחיר, מבצע, מוצר או טיפול חדש ועבודה בגלריה — הלקוחות מקבלים התראה':'כבוי: שינויים לא שולחים התראה'}</small></span><span class="opk"><i></i></span></button>`;
@@ -6127,7 +6139,7 @@ html[data-theme=light] body:not(#_):not(#_)::before{background:
 #opn{--k1:52,50,49;--k2:12,11,11;--kf:255,255,255;--kt:20,19,19;--ks:0,0,0}
 .sw.ink{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.7),rgba(255,255,255,0) 42%),linear-gradient(180deg,#4a4746,#0c0b0b)}
 .sw.ink[aria-checked=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 3px #fff,0 0 0 5px rgba(20,19,19,.75),0 6px 16px rgba(0,0,0,.35)}
-html[data-theme=light] body:not(#_):not(#_):not(#_) :is(.btn:not(.ghost),.slide,.adpub,.ospsend,.svsave,.pc2-add:not(.in),.a2hs-go,.rform.rf2 .rsend,#a2hsSheet .ok,#a2hsSheet .now,.promo button,.opncard button,.fx-cal,.pnB,.pa-ok,.wn-go,.wn-next,.ob-next){color:rgb(var(--kf))!important;background:radial-gradient(130% 90% at 28% -10%,rgba(255,255,255,.34),transparent 52%),linear-gradient(170deg,rgba(var(--k1),.95),rgba(var(--k2),.97))!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),0 14px 26px -8px rgba(var(--ks),.42)!important}
+html[data-theme=light] body:not(#_):not(#_):not(#_) :is(.btn:not(.ghost),.slide,.adpub,.brnow,.ospsend,.svsave,.pc2-add:not(.in),.a2hs-go,.rform.rf2 .rsend,#a2hsSheet .ok,#a2hsSheet .now,.promo button,.opncard button,.fx-cal,.pnB,.pa-ok,.wn-go,.wn-next,.ob-next){color:rgb(var(--kf))!important;background:radial-gradient(130% 90% at 28% -10%,rgba(255,255,255,.34),transparent 52%),linear-gradient(170deg,rgba(var(--k1),.95),rgba(var(--k2),.97))!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),0 14px 26px -8px rgba(var(--ks),.42)!important}
 html[data-theme=light] body:not(#_):not(#_):not(#_) .slide :is(.lbl,.shine){color:rgb(var(--kf))!important;-webkit-text-fill-color:rgb(var(--kf))!important;background:none!important}
 html[data-theme=light] body:not(#_):not(#_):not(#_) :is(.slide .knob,.btn:not(.ghost) .go){color:rgb(var(--kt))!important;background:linear-gradient(160deg,#fff,rgba(255,255,255,.82))!important;border:1px solid #fff!important;box-shadow:inset 0 1px 0 #fff,0 6px 14px rgba(0,0,0,.35)!important}
 html[data-theme=light] body:not(#_):not(#_):not(#_) .slide .fill{background:rgba(255,255,255,.14)!important}
@@ -6179,7 +6191,7 @@ html:not([data-theme=light]) .glrow{display:none}
 #opn .oK{-webkit-backdrop-filter:none!important}
 @media (min-width:700px){html[data-theme=light] body:not(#_):not(#_) .himg{box-shadow:0 16px 22px -16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.35)!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-theme=light][data-gl=glass]{--g1:.75;--g2:.9}}
-html[data-theme=light][data-gl=glass] body:not(#_):not(#_):not(#_) :is(.btn:not(.ghost),.slide,.adpub,.ospsend,.svsave,.pc2-add:not(.in),.a2hs-go,.rform.rf2 .rsend,#a2hsSheet .ok,#a2hsSheet .now,.promo button,.opncard button,.fx-cal,.pnB,.pa-ok,.wn-go,.wn-next,.ob-next){color:rgb(var(--gf))!important;background:radial-gradient(70% 90% at 16% -18%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),radial-gradient(60% 80% at 92% 118%,rgba(255,255,255,.42),transparent 62%),linear-gradient(172deg,rgba(var(--k1),var(--g1)),rgba(var(--k2),var(--g2)))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 2px 1.5px rgba(255,255,255,.95),inset 0 -2px 3px rgba(255,255,255,.4),inset 0 -9px 16px -6px rgba(var(--k2),.4),inset 0 0 0 1px rgba(var(--k2),.1),0 16px 28px -12px rgba(var(--ks),.5),0 2px 5px rgba(var(--ks),.12)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
+html[data-theme=light][data-gl=glass] body:not(#_):not(#_):not(#_) :is(.btn:not(.ghost),.slide,.adpub,.brnow,.ospsend,.svsave,.pc2-add:not(.in),.a2hs-go,.rform.rf2 .rsend,#a2hsSheet .ok,#a2hsSheet .now,.promo button,.opncard button,.fx-cal,.pnB,.pa-ok,.wn-go,.wn-next,.ob-next){color:rgb(var(--gf))!important;background:radial-gradient(70% 90% at 16% -18%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),radial-gradient(60% 80% at 92% 118%,rgba(255,255,255,.42),transparent 62%),linear-gradient(172deg,rgba(var(--k1),var(--g1)),rgba(var(--k2),var(--g2)))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 2px 1.5px rgba(255,255,255,.95),inset 0 -2px 3px rgba(255,255,255,.4),inset 0 -9px 16px -6px rgba(var(--k2),.4),inset 0 0 0 1px rgba(var(--k2),.1),0 16px 28px -12px rgba(var(--ks),.5),0 2px 5px rgba(var(--ks),.12)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
 html[data-theme=light][data-gl=glass] body:not(#_):not(#_):not(#_) :is(.slot[aria-pressed=true],.day.sel,.tabs button[aria-pressed=true],.chseg button[aria-pressed=true],.addur button.on,.adu button.on,.seg button[aria-pressed=true],.next .pill,.toast,#avPlus,.appt.up .uptime,.day.today.sel){color:rgb(var(--gf))!important;background:radial-gradient(70% 90% at 16% -18%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),radial-gradient(60% 80% at 92% 118%,rgba(255,255,255,.42),transparent 62%),linear-gradient(172deg,rgba(var(--k1),var(--g1)),rgba(var(--k2),var(--g2)))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 2px 1.5px rgba(255,255,255,.95),inset 0 -2px 3px rgba(255,255,255,.4),inset 0 -9px 16px -6px rgba(var(--k2),.4),inset 0 0 0 1px rgba(var(--k2),.1),0 16px 28px -12px rgba(var(--ks),.5),0 2px 5px rgba(var(--ks),.12)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
 html[data-theme=light][data-gl=glass] body:not(#_):not(#_):not(#_) #pill{color:rgb(var(--gf))!important;background:radial-gradient(70% 90% at 16% -18%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),radial-gradient(60% 80% at 92% 118%,rgba(255,255,255,.42),transparent 62%),linear-gradient(172deg,rgba(var(--k1),var(--g1)),rgba(var(--k2),var(--g2)))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 2px 1.5px rgba(255,255,255,.95),inset 0 -2px 3px rgba(255,255,255,.4),inset 0 -9px 16px -6px rgba(var(--k2),.4),inset 0 0 0 1px rgba(var(--k2),.1),0 16px 28px -12px rgba(var(--ks),.5),0 2px 5px rgba(var(--ks),.12)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
 html[data-theme=light][data-gl=glass] body:not(#_):not(#_):not(#_) #a2hsSheet .tabs button.on{color:rgb(var(--gf))!important;background:radial-gradient(70% 90% at 16% -18%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),radial-gradient(60% 80% at 92% 118%,rgba(255,255,255,.42),transparent 62%),linear-gradient(172deg,rgba(var(--k1),var(--g1)),rgba(var(--k2),var(--g2)))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 2px 1.5px rgba(255,255,255,.95),inset 0 -2px 3px rgba(255,255,255,.4),inset 0 -9px 16px -6px rgba(var(--k2),.4),inset 0 0 0 1px rgba(var(--k2),.1),0 16px 28px -12px rgba(var(--ks),.5),0 2px 5px rgba(var(--ks),.12)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
