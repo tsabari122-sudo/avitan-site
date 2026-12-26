@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='7ab6eae7ad';
+  var APP_VER='12ee814f1f';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:7ab6eae7ad */
+/* APPVER_TAG:12ee814f1f */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2136,9 +2136,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-26a',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M9 15l2.200 2.200L15.500 13"/></svg>','כבר יש לך תור?','כשקובעים עוד תור, האפליקציה מזכירה מתי התור הקיים שלך','customer'],
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M19.500 14.500A7.500 7.500 0 1 1 9.500 4.500a6 6 0 0 0 10 10z"/></svg>','פתיחת מוצאי שבת','אפשר לפתוח גם את מוצאי שבת, ליום אחד או לכל החודש, ולבחור מאיזו שעה. כל מסך הזמינות עוצב מחדש','admin']
+const WN={id:'2026-12-27a',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/></svg>','אף לקוח לא מפספס','לקוח שעוד לא אישר התראות מקבל את ההודעות בוואטסאפ. ברגע שהוא מאשר, הוא עובר למה שבחרת בהגדרות','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -4671,7 +4670,7 @@ const SVG_MEGA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1
 const SVG_TAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
 const CH_LBL={app:'אפליקציה',wa:'וואטסאפ',both:'שניהם'};
 const CH_IC={app:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.7A8.5 8.5 0 1 1 21 12z"/></svg>',both:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 12.5 4.5 4.5L16 7.5M11.5 16l1 1 9-9.5"/></svg>'};
-const chHint=(w,v)=>w==='cust'?(v==='app'?'רק התראה מהאפליקציה. לקוח שלא אישר התראות לא יקבל הודעה.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.'):(v==='app'?'רק התראה מהאפליקציה. צריך לאשר התראות בטלפון.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.');
+const chHint=(w,v)=>w==='cust'?(v==='app'?'התראה מהאפליקציה. מי שעוד לא אישר התראות מקבל בוואטסאפ, עד שהוא מאשר.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.'):(v==='app'?'רק התראה מהאפליקציה. צריך לאשר התראות בטלפון.':v==='wa'?'רק הודעת וואטסאפ מהבוט.':'גם התראה מהאפליקציה וגם הודעת וואטסאפ.');
 const brSave=x=>{brief=briefFix({...brief,...x});try{localStorage.setItem('brief',JSON.stringify(brief))}catch(e){}put('brief',brief);renderAdmin()};
 document.getElementById('admin').addEventListener('change',e=>{if(e.target.id!=='brTime')return;const v=e.target.value;if(!/^\d{2}:\d{2}$/.test(v))return;brSave({time:v});toast('הסיכום יישלח ב־'+v)});
 /* ===== הגדרות המנהל: פרופיל למעלה, ושורות שנפתחות בלחיצה ===== */
@@ -4693,7 +4692,7 @@ function setTab(){
   return `<div class="chbox stc sp-card"><div class="sp-hero" id="heroPrev"><label class="sp-btn"><input type="file" id="zHero" accept="image/*" hidden>${si('cam')}<span>תמונה ראשית</span></label></div><label class="sp-av" aria-label="החלפת תמונת פרופיל"><input type="file" id="zAv" accept="image/*" hidden><span id="avPrev"></span><i>${si('cam')}</i></label><div class="sp-n"><b>${esc(biz.name||'המספרה')}</b></div></div>
   <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}${sSwitch('termsT',termsAsk(),gic('ok'),'אישור תקנון בקביעת תור',termsAsk()?'פועל. בלי אישור התור לא נקבע':'כבוי. התור נקבע בלי אישור')}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר, וצבע')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
   <h2 class="st-h">ההתראות שלי</h2><div class="chbox stc sg"><div class="sg-i pushCust">${pushCustHtml()}</div>${sFold('brief',si('sun'),'סיכום בוקר',brief.on?`פועל, כל יום ב־${brief.time}`:'כבוי',br)}</div>
-  <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו או נגמרים','התראה כשנפתחות שעות או נשארים תורים בודדים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}</div>
+  <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו או נגמרים','הודעה אחת על פתיחה, ושוב רק על פתיחה חדשה אחרי 15 דקות')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}</div>
   <h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
 }
 $('#admin').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.bz;if(k)(st.bizD=st.bizD||{})[k]=e.target.value});
