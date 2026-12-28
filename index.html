@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='fa828ffda4';
+  var APP_VER='8e6f65efb5';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:fa828ffda4 */
+/* APPVER_TAG:8e6f65efb5 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -232,7 +232,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .toast{background:linear-gradient(180deg,rgba(var(--a2,255,176,80),.92),rgba(var(--a,245,154,46),.7));border:1px solid rgba(var(--a5,255,210,150),.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.svc,.info,.cal,.summary,.rev,.contact a,.stats div,.appt,.empty,.next,.slot,.tabs button,.arrow,.field input,.ctl{background:rgba(34,34,34,.96)}}
 .hero svg{width:230px;height:230px}
-.stripes{animation:pole 2.4s linear infinite}
+.stripes{animation:pole 2.4s linear infinite;will-change:transform}
 @keyframes pole{to{transform:translateY(-44px)}}
 @media (prefers-reduced-motion:reduce){.stripes{animation:none}}
 .chip svg{width:26px;height:26px;fill:none;stroke:var(--orange);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1111,7 +1111,9 @@ try{var _b=JSON.parse(localStorage.getItem('biz')||'null');if(_b)[_b.hero,_b.ava
 <meta name="apple-mobile-web-app-title" content="המספרה של אביטן">
 <style>
 #splash::before{content:'';position:absolute;left:50%;top:50%;width:272px;height:272px;margin:-136px 0 0 -136px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,var(--od,#f59a2e));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));opacity:0;pointer-events:none}
-#splash::after{content:'המספרה שלי';position:absolute;left:0;right:0;top:calc(50% + 152px);text-align:center;font-weight:700;font-size:19px;letter-spacing:.08em;color:var(--text,#fff);opacity:.85;pointer-events:none}
+html[data-theme=light] #splash svg{color:rgb(var(--kt,20,19,19))}
+html[data-theme=light] #splash::before{background:conic-gradient(from 0deg,transparent 0 55%,rgb(var(--kt,20,19,19)))}
+#splash::after{content:'המספרה של אביטן';position:absolute;left:0;right:0;top:calc(50% + 152px);text-align:center;font-weight:700;font-size:19px;letter-spacing:.08em;color:var(--text,#fff);opacity:.85;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
 #splash svg{animation:fxSpl 1.3s cubic-bezier(.2,.9,.3,1) both}
 #splash::before{animation:fxRingIn .4s .15s both,fxSpinR 1.8s linear infinite}
@@ -5229,9 +5231,8 @@ $('#aPass').addEventListener('input',paintStr);$('#authTabs').addEventListener('
 function badge(){if(rm.matches)return;const b=document.createElement('div');b.className='fx-ok';b.innerHTML='<i></i><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg>';document.body.appendChild(b);setTimeout(()=>b.remove(),1700)}
 /* מסך ברוכים הבאים אחרי התחברות: כרטיס אחד לשני המצבים (עם כפתור / נעלם לבד) */
 window.gtCard=btn=>{const c=document.createElement('div');c.className='fx-card gtc';c.tabIndex=-1;
-c.innerHTML='<div class="gt-pic" aria-hidden="true"><i></i></div><div class="gt-av" aria-hidden="true"></div><small class="gt-hi"></small><h2 id="gtT"></h2><p></p>'+(btn?'<button type="button" class="svsave fx-go">כניסה<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>':'');
+c.innerHTML='<div class="gt-pic" aria-hidden="true"><i></i></div><small class="gt-hi"></small><h2 id="gtT"></h2><p></p>'+(btn?'<button type="button" class="svsave fx-go">כניסה<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>':'');
 try{c.querySelector('.gt-pic i').style.backgroundImage='url("'+(biz.hero||HERO)+'")'}catch(e){}
-try{avStyle(c.querySelector('.gt-av'),biz.avatar?biz:{avatar:DEFAULT_AV,avR:1,avZ:1,avX:50,avY:50})}catch(e){}
 const h=new Date().getHours();c.querySelector('.gt-hi').textContent=h>=5&&h<12?'בוקר טוב':h>=12&&h<18?'צהריים טובים':h>=18?'ערב טוב':'לילה טוב';
 c.setName=()=>{let n='',ad=false;try{n=(user.name||'').trim().split(/\s+/)[0];ad=admin===true}catch(e){}const t=n||'ברוכים הבאים',e=c.querySelector('h2');if(e.textContent!==t)e.textContent=t;c.querySelector('p').textContent=ad?'היומן שלך מוכן':'טוב לראות אותך שוב'};c.setName();return c};
 function welcome(){if(rm.matches||window.__noWel)return;
@@ -5292,6 +5293,7 @@ const hero=document.querySelector('#auth.on .hero'),hs=hero&&hero.querySelector(
 const cl=svg.cloneNode(true);cl.innerHTML=cl.innerHTML.replace(/id="(sp\w+)"/g,'id="$1x"').replace(/url\(#(sp\w+)\)/g,'url(#$1x)');
 cl.style.cssText='position:fixed;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;z-index:101;pointer-events:none;margin:0;transform-origin:0 0;animation:none;color:'+getComputedStyle(svg).color;
 document.body.appendChild(cl);svg.style.visibility='hidden';
+try{document.querySelectorAll('.stripes').forEach(g=>g.getAnimations().forEach(x=>{x.startTime=0}))}catch(e){} /* כל העמודים באותו קצב: בלי קפיצה במעבר */
 let kf,opt={duration:750,delay:150,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'};
 if(hs){hero.style.animation='none';hero.style.opacity='1';hs.style.visibility='hidden';const b=hs.getBoundingClientRect();kf=[{transform:'none'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+')'}]}
 else{cl.style.transformOrigin='50% 50%';kf=[{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:0}];opt={duration:500,delay:100,easing:'ease-in',fill:'forwards'}}
@@ -5543,7 +5545,7 @@ html[data-theme=light] :is(.slot[aria-pressed=true],.tabs button[aria-pressed=tr
 .tabs button,.slot,.day{-webkit-tap-highlight-color:transparent}
 #authTabs{overflow:visible}
 /* ביצועים: בלי אנימציות שרצות כל הזמן במסך הבית */
-.slide .shine,.slide .knob::after,.near .nd,.stripes{animation:none!important}
+.slide .shine,.slide .knob::after,.near .nd{animation:none!important}
 </style>
 <script>
 /* תפריט תחתון: יורדים בגלילה למטה, חוזר בגלילה למעלה */
@@ -6536,12 +6538,11 @@ html[data-theme=light] .no-ap>i{color:rgb(var(--kt));background:linear-gradient(
  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.45);animation:gtIn .6s cubic-bezier(.2,.9,.3,1) both}
 .fx-wel .fx-card.gtc{width:min(calc(100% - 40px),350px)}
 @keyframes gtIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
-.gt-pic{position:relative;height:clamp(120px,25vh,196px);border-radius:27px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.28);transform:translateZ(0)}
+.gt-pic{position:relative;height:clamp(140px,31vh,250px);border-radius:27px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.28);transform:translateZ(0)}
 .gt-pic i{position:absolute;inset:0;background:50% 18%/cover no-repeat;animation:gtZoom 5s cubic-bezier(.2,.7,.3,1) both}
 .gt-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 34%),linear-gradient(0deg,rgba(0,0,0,.34),transparent 55%)}
 @keyframes gtZoom{from{transform:scale(1.12)}to{transform:none}}
-.gt-av{position:relative;width:88px;height:88px;margin:-46px auto 12px;border-radius:50%;border:3px solid rgba(255,255,255,.92);background-color:#2a2623;background-repeat:no-repeat;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.gtc .gt-hi{display:block;font-size:14px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.74)}
+.gtc .gt-hi{display:block;margin-top:18px;font-size:14px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.74)}
 .gtc.fx-card h2{margin:2px 12px 0;font-size:30px;line-height:1.2;font-weight:800;color:#fff;overflow-wrap:anywhere}
 .gtc.fx-card p{margin:5px 0 0;font-size:15px;opacity:1;color:rgba(255,255,255,.74)}
 .gtc .svsave.fx-go{width:calc(100% - 24px);height:56px;margin:20px auto 0;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:20px;font-size:17px}
@@ -6551,10 +6552,9 @@ html[data-theme=light] .no-ap>i{color:rgb(var(--kt));background:linear-gradient(
 html[data-theme=light] .fx-wel{background:rgba(240,239,237,.5)}
 html[data-theme=light] :is(.fx-gate,.fx-wel) .fx-card.gtc{color:#171615;background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,255,255,.5) 45%,rgba(255,255,255,.72));border-color:#fff;box-shadow:inset 0 1.5px 0 #fff,0 26px 60px rgba(30,28,26,.18)}
 html[data-theme=light] .gt-pic{border-color:#fff;box-shadow:0 10px 24px rgba(30,28,26,.16)}
-html[data-theme=light] .gt-av{border-color:#fff;box-shadow:0 8px 20px rgba(30,28,26,.22)}
 html[data-theme=light] .gtc.fx-card h2{color:#171615}
 html[data-theme=light] .gtc.fx-card p,html[data-theme=light] .gtc .gt-hi{color:#5d5a57}
-@media (max-height:600px){.gt-av{width:70px;height:70px;margin:-37px auto 8px}.gtc.fx-card h2{font-size:25px}.gtc .svsave.fx-go{height:50px;margin-top:14px}}
+@media (max-height:600px){.gtc .gt-hi{margin-top:12px}.gtc.fx-card h2{font-size:25px}.gtc .svsave.fx-go{height:50px;margin-top:14px}}
 </style>
 <style id="noclip">
 /* פסים נגללים: מקום לצל, כדי שלא ייחתך בקו ישר וייראה כמו מלבן מאחורי הכפתורים */
