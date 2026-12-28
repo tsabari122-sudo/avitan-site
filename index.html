@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='632ce92092';
+  var APP_VER='ac6b633184';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:632ce92092 */
+/* APPVER_TAG:ac6b633184 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -3490,24 +3490,26 @@ function renderExtras(){renderRevs();renderProds();{const m=motz(),a=$('#hrSat')
 const notifOk=()=>'Notification' in window;
 const notifBanner=()=>notifOk()&&Notification.permission==='default'?`<button class="btn ghost" data-act="enableNotif" style="margin:0 0 16px"><span>הפעלת התראות על תורים חדשים ועל ביטולים</span><span class="go">→</span></button>`:'';
 const notifBox=()=>notifOk()?`<h2>התראות בדפדפן</h2><p class="muted" style="margin-bottom:12px">${Notification.permission==='granted'?'מופעלות. כשהאפליקציה פתוחה תופיע התראה על כל תור חדש או ביטול.':Notification.permission==='denied'?'חסומות בדפדפן. אפשר לאפשר אותן בהגדרות האתר בדפדפן.':'לא הופעלו עדיין.'}</p>${Notification.permission==='default'?'<button class="btn ghost" data-act="enableNotif"><span>הפעלת התראות</span><span class="go">→</span></button>':''}`:'';
-let polling=false;
+let polling=false,pollU=null;
+/* הודעה קטנה בתוך האפליקציה בלבד. ההתראה לטלפון יוצאת מהבוט, פעם אחת לכל תור (לא לשלוח גם מכאן) */
 function adminNote(t,a){
   toast(t+': '+a.name);
-  try{if(notifOk()&&Notification.permission==='granted')new Notification(t,{body:a.name+' · '+a.svc+' · '+fmtDate(a.date)+' '+a.time})}catch(e){}
 }
 async function pollAppts(){
-  if(polling||!admin||!user||!sb||document.hidden)return;
-  polling=true;
+  if(!admin||!user){pollU=null;return}
+  if(polling||!sb||document.hidden)return;
+  polling=true;const who=user;
   try{
     const cut=iso(new Date(Date.now()-864e5));
     const {data,error}=await sb.from('appointments').select('*').gte('date',cut).order('date').order('time');
-    if(error||!data)return;
+    if(error||!data||user!==who||!admin)return;
+    const base=pollU!==who;pollU=who; /* בדיקה ראשונה אחרי כניסה: רק לומדים מה קיים, בלי להכריז על תורים ישנים כחדשים */
     const fresh=dropGone(data.map(fromRow)),old=new Set(appts.map(a=>String(a.id))),cur=new Set(fresh.map(a=>String(a.id)));
     const added=fresh.filter(a=>!old.has(String(a.id))),gone=appts.filter(a=>a.date>=cut&&!cur.has(String(a.id))),
       asked=fresh.filter(a=>a.creq&&!(appts.find(x=>String(x.id)===String(a.id))||{}).creq);
     if(!added.length&&!gone.length&&!asked.length)return;
     appts=fresh;
-    added.forEach(a=>adminNote('תור חדש',a));asked.forEach(a=>adminNote('בקשת ביטול תור',a));gone.forEach(a=>adminNote('תור בוטל',a));
+    if(!base){const up=a=>new Date(a.date+'T'+String(a.time).slice(0,5))>new Date();added.filter(up).forEach(a=>adminNote('תור חדש',a));asked.filter(up).forEach(a=>adminNote('בקשת ביטול תור',a));gone.filter(up).forEach(a=>adminNote('תור בוטל',a))}
     const ae=document.activeElement;
     if(st.view==='admin'&&st.tab==='appts'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))renderAdmin();
   }catch(e){}finally{polling=false}
