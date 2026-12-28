@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='7cd51ae410';
+  var APP_VER='6f8c61a4f1';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:7cd51ae410 */
+/* APPVER_TAG:6f8c61a4f1 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -785,7 +785,7 @@ html[data-theme=light] .wlbox{background:linear-gradient(180deg,rgba(255,255,255
 .wlhead h3{font-size:19px;margin:0 0 2px}
 .wlhead b{display:block;font-size:20px}
 .wlhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.wlp{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 16px}
+.wlq{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 16px}
 .wlcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .wlc{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text);-webkit-tap-highlight-color:transparent}
 .wlt{font-weight:700;font-size:15px;line-height:1.3;text-align:center;min-height:40px}
@@ -1763,9 +1763,9 @@ s.wasp{opacity:.6;margin-inline-end:2px}
 <div class="wlm" id="wlModal" hidden><div class="wlbox" role="dialog" aria-modal="true" aria-labelledby="wlT">
 <button class="wlx" id="wlX" type="button" aria-label="סגירה">×</button>
 <div class="wlhead"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><div><h3 id="wlT">כניסה לרשימת המתנה</h3><b id="wlDate"></b><small id="wlSvc"></small></div></div>
-<p class="wlp">אשמח להיכנס לרשימת ההמתנה ולקבל הודעה במידה ויתפנה תור בשעות:</p>
+<p class="wlq">אשמח להיכנס לרשימת ההמתנה ולקבל הודעה במידה ויתפנה תור בשעות:</p>
 <div class="wlcols"><button type="button" class="wlc" role="checkbox" data-wp="am" aria-checked="false" aria-pressed="false"><span class="wlt"><b>בוקר</b><small>עד 12:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e6"/><stop offset="1" stop-color="#e4f1c8"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg1)"/><circle cx="62" cy="78" r="17" fill="#ffe94d"/><ellipse cx="28" cy="52" rx="20" ry="8" fill="#fff" opacity=".85"/><ellipse cx="78" cy="110" rx="18" ry="6" fill="#fff" opacity=".8"/><path d="M0 150 Q25 128 50 148 T100 140 V200 H0Z" fill="#8cc4a0"/><path d="M0 164 Q30 150 60 164 T100 160 V200 H0Z" fill="#6cb43a"/><path d="M0 182 Q40 170 100 180 V200 H0Z" fill="#4f9a22"/></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="noon" aria-checked="false" aria-pressed="false"><span class="wlt"><b>צהריים</b><small>12:00–16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26356b"/><stop offset="1" stop-color="#e9a7b4"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg2)"/><ellipse cx="26" cy="60" rx="22" ry="9" fill="#f4d4d0" opacity=".8"/><circle cx="52" cy="140" r="16" fill="#ffd54a"/><path d="M0 148 L18 130 L32 146 L50 128 L70 148 L86 132 L100 146 V200 H0Z" fill="#1f8fa6"/><path d="M0 164 Q40 152 100 164 V200 H0Z" fill="#2b6ea0"/><path d="M0 184 Q50 174 100 184 V200 H0Z" fill="#0f4f86"/><g fill="#fff" opacity=".8"><circle cx="20" cy="22" r="1"/><circle cx="76" cy="36" r="1"/><circle cx="60" cy="16" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="eve" aria-checked="false" aria-pressed="false"><span class="wlt"><b>ערב</b><small>מ־16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a3a"/><stop offset="1" stop-color="#0f3d8a"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg3)"/><path d="M30 40a16 16 0 1 0 14 24a13 13 0 1 1-14-24z" fill="#f5efe0"/><ellipse cx="74" cy="64" rx="18" ry="7" fill="#5b4a9a" opacity=".7"/><ellipse cx="38" cy="120" rx="22" ry="8" fill="#2c4f9a" opacity=".8"/><path d="M0 156 L20 140 L40 154 L62 136 L100 156 V200 H0Z" fill="#3a1a5a"/><path d="M0 176 Q50 164 100 176 V200 H0Z" fill="#1c1238"/><g fill="#fff" opacity=".8"><circle cx="18" cy="24" r="1"/><circle cx="80" cy="20" r="1"/><circle cx="64" cy="92" r="1"/><circle cx="12" cy="86" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
-<p class="wlnote">* ניתן לסמן יותר מבחירה אחת</p>
+<p class="wlnote" id="wlNote">* ניתן לסמן יותר מבחירה אחת</p>
 <button class="btn" id="wlOk" type="button" disabled><span>אישור</span><span class="go">←</span></button>
 </div></div>
 <div id="onb" hidden role="dialog" aria-modal="true" aria-label="הכרות עם האפליקציה">
@@ -2253,6 +2253,16 @@ function renderSvcStep(){
 }
 const QTY_MAX=6;
 const WPREFS=[['am','עד 12:00'],['noon','12:00–16:00'],['eve','החל מ־16:00']];
+/* רשימת המתנה רק לשעות שאין בהן תור פנוי: free = שעות פנויות באותו חלק של היום, past = החלק הזה כבר עבר */
+const WPR={am:[0,720],noon:[720,960],eve:[960,1440]};
+function wpState(ds,dur,q){
+  const fr=slotsFor(ds,dur).filter(x=>!x.taken).map(x=>x.hh),n=new Date(),now=ds===iso(n)?n.getHours()*60+n.getMinutes():-1,o={};
+  for(const k in WPR){const f=fr.filter(h=>hm2(h)>=WPR[k][0]&&hm2(h)<WPR[k][1]);let c=0,end=-1;f.forEach(h=>{if(hm2(h)>=end){c++;end=hm2(h)+(dur||1)}});o[k]={free:c>=(q||1)?f:[],past:now>=WPR[k][1]-10}}
+  return o;
+}
+/* יש כרגע תור פנוי בשעות שהלקוח ביקש? */
+function wlFree(w){const b=String(w.svc||'').split(' · '),nm=b[0].replace(/\s×\d+$/,''),q=+((b[0].match(/×(\d+)$/)||[])[1]||1),sv=SERVICES.find(x=>x.n===nm)||{},ks=WPREFS.filter(x=>(b[1]||'').includes(x[1])).map(x=>x[0]),o=wpState(w.date,sv.m||1,q);
+  return (ks.length?ks:Object.keys(WPR)).some(k=>o[k].free.length)}
 function renderBook(){
   if(!SERVICES.length)return;
   if(st.svc>=SERVICES.length||st.svc<0)st.svc=0;      /* הגנה: אם הספר מחק טיפול באמצע */
@@ -2290,8 +2300,9 @@ function renderBook(){
     {
       const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken),none=!sl.length;
       const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,bell=ic('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>');
-      if(mine){const pf=String(mine.svc||'').split(' · ')[1];wb.innerHTML=`<div class="wlp"><i>${ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</i><b>אתם ברשימת ההמתנה</b><small>${pf?esc(pf)+' · ':''}נעדכן אתכם ברגע שיתפנה מקום</small><button type="button" class="wlout" data-wlleave="${mine.id}">יציאה מהרשימה</button></div>`}
+      if(mine){const pf=String(mine.svc||'').split(' · ')[1],nowFree=wlFree(mine);wb.innerHTML=`<div class="wlp"><i>${ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</i><b>אתם ברשימת ההמתנה</b><small>${pf?esc(pf)+' · ':''}${nowFree?'יש עכשיו תור פנוי בשעות שביקשתם, בחרו שעה למעלה':'נעדכן אתכם ברגע שיתפנה מקום'}</small><button type="button" class="wlout" data-wlleave="${mine.id}">יציאה מהרשימה</button></div>`}
       else if(full||none)wb.innerHTML=`<div class="wlp"><i>${ic('<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M12 12.800v2.700l1.800 1"/>')}</i><b>${full?'כל התורים ביום הזה תפוסים':'עוד לא נפתחו שעות ליום הזה'}</b><small>היכנסו לרשימת ההמתנה, ונעדכן אתכם ברגע שיש מקום</small><button class="svsave wlgo" id="joinWait" type="button">${bell}כניסה לרשימת המתנה</button></div>`;
+      else if(!Object.values(wpState(st.date,dur,nq)).some(x=>!x.free.length&&!x.past))wb.innerHTML=''; /* יש תורים בכל שעות היום: אין למה לחכות */
       else wb.innerHTML=`<button class="wlalt" id="joinWait" type="button">${bell}<span>לא מצאתם שעה? <b>לרשימת המתנה</b></span></button>`;
     }
   }
@@ -2596,7 +2607,7 @@ function apptsTab(up,td,t){
     h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
   });
   if(wl.length){
-    h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=slotsFor(w.date).some(s=>!s.taken);
+    h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=wlFree(w);
       return `<div class="arow"><div class="tm sm">${dnum(w.date,{day:'numeric',month:'numeric'})}</div><div class="ai"><b>${esc(w.name)}</b><small>${free?'<span class="free">יש מקום פנוי</span> · ':''}${esc(w.svc||'')}</small></div><div class="aa">${contact(w.phone)}<button class="ib del" type="button" data-act="delWait" data-id="${w.id}" aria-label="הסרה">${IC.x}</button></div></div>`}).join('');
   }
   return h;
@@ -4540,6 +4551,11 @@ $('#admin').addEventListener('click',async e=>{
 });
 
 function wlRender(){
+  const ws=st.date?wpState(st.date,(SERVICES[st.svc]||{}).m||1,st.qty||1):{},open=k=>ws[k]&&!ws[k].free.length&&!ws[k].past;
+  st.waitPrefs=st.waitPrefs.filter(open);
+  document.querySelectorAll('#wlModal [data-wp]').forEach(b=>{const k=b.dataset.wp,sm=b.querySelector('small');if(!sm.dataset.t)sm.dataset.t=sm.textContent;
+    const off=!open(k);b.classList.toggle('na',off);b.setAttribute('aria-disabled',off);sm.textContent=!off?sm.dataset.t:ws[k]&&ws[k].free.length?'יש תורים פנויים':'השעות עברו'});
+  $('#wlNote').textContent=Object.values(ws).some(x=>x.free.length)?'בשעות שיש בהן תורים פנויים אפשר לקבוע עכשיו, בלי לחכות':'* ניתן לסמן יותר מבחירה אחת';
   document.querySelectorAll('#wlModal [data-wp]').forEach(b=>{const on=st.waitPrefs.includes(b.dataset.wp);b.setAttribute('aria-pressed',on);b.setAttribute('aria-checked',on)});
   $('#wlOk').disabled=!st.waitPrefs.length;
 }
@@ -4560,8 +4576,14 @@ $('#waitBox').addEventListener('click',async e=>{
 $('#wlModal').addEventListener('click',async e=>{
   if(e.target.id==='wlModal'||e.target.closest('#wlX'))return wlClose();
   const w=e.target.closest('[data-wp]');
+  if(w&&w.classList.contains('na')){
+    const f=wpState(st.date,(SERVICES[st.svc]||{}).m||1,st.qty||1)[w.dataset.wp].free;if(!f.length)return wlRender();
+    wlClose();renderBook();const el=document.querySelector(`.slots .slot[data-t="${f[0]}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+    return toast('יש תור פנוי ב־'+f[0]+', בחרו שעה');
+  }
   if(w){const k=w.dataset.wp;st.waitPrefs=st.waitPrefs.includes(k)?st.waitPrefs.filter(x=>x!==k):[...st.waitPrefs,k];return wlRender()}
   if(!e.target.closest('#wlOk')||!user||!st.date||!st.waitPrefs.length)return;
+  wlRender();if(!st.waitPrefs.length)return toast('בינתיים התפנה תור בשעות האלה, אפשר לקבוע עכשיו');
   const name=($('#name').value||user.name||'').trim(),phone=($('#phone').value||user.phone||'').trim();
   if(!user.phone)return toast('יש לעדכן טלפון מאומת בפרופיל');
   const labs=WPREFS.filter(x=>st.waitPrefs.includes(x[0])).map(x=>x[1]).join(', ');
@@ -4574,7 +4596,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wlModal').hidd
 function renderMyWait(){
   const el=$('#myWait');if(!el)return;
   const l=waitlist.filter(w=>user&&w.user_id===user.id&&w.date>=iso(today));
-  el.innerHTML=l.length?'<h2>רשימת המתנה</h2>'+l.map(w=>{const free=slotsFor(w.date).some(s=>!s.taken);return `<div class="appt"><div class="row"><div><b>${esc(w.svc||'')}</b><p class="muted">${fmtDate(w.date)}</p></div>${free?'<span class="pill">יש מקום פנוי</span>':''}</div><div class="acts">${free?`<button class="cancel" style="color:var(--orange)" data-wgo="${w.date}">לקביעת תור</button>`:''}<button class="cancel" data-wdel="${w.id}">הסרה</button></div></div>`}).join(''):'';
+  el.innerHTML=l.length?'<h2>רשימת המתנה</h2>'+l.map(w=>{const free=wlFree(w);return `<div class="appt"><div class="row"><div><b>${esc(w.svc||'')}</b><p class="muted">${fmtDate(w.date)}</p></div>${free?'<span class="pill">יש מקום פנוי</span>':''}</div><div class="acts">${free?`<button class="cancel" style="color:var(--orange)" data-wgo="${w.date}">לקביעת תור</button>`:''}<button class="cancel" data-wdel="${w.id}">הסרה</button></div></div>`}).join(''):'';
 }
 $('#myWait').addEventListener('click',async e=>{
   const g=e.target.closest('[data-wgo]'),d=e.target.closest('[data-wdel]');
@@ -5934,6 +5956,8 @@ html[data-theme=light] .wlbox{background:linear-gradient(150deg,rgba(255,255,255
 .wlt b{font-size:16px}.wlt small{font-size:12.5px;color:var(--muted);font-weight:600;unicode-bidi:plaintext}
 .wlimg{max-height:150px}
 #wlOk{margin-top:4px}
+@media(max-width:374px){.wlt{min-height:58px;align-content:start}}
+.wlc.na .wlimg{opacity:.28;filter:grayscale(1)}.wlc.na .wlck{visibility:hidden}.wlc.na .wlt b{opacity:.55}.wlt small{text-wrap:balance}
 </style>
 <style id="wnob">
 #wnOb{--ac:var(--a,245,154,46);--ac2:var(--a2,255,176,80);position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 16px) 22px calc(env(safe-area-inset-bottom,0px) + 20px);color:var(--text);transition:opacity .35s;background:radial-gradient(75% 42% at 100% 0%,rgba(245,154,46,.34),transparent 72%),radial-gradient(75% 42% at 0% 100%,rgba(245,154,46,.2),transparent 72%),radial-gradient(120% 80% at 80% 0%,var(--bd1,#3a2a14),#0f0f0f 60%)}
