@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='6df54df350';
+  var APP_VER='ae8bea7e56';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:6df54df350 */
+/* APPVER_TAG:ae8bea7e56 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -4305,12 +4305,14 @@ $('#admin').addEventListener('click',async e=>{
 let pillShown=false,hotBtn=null,drag=null;
 const navEl=$('#nav'),pill=document.createElement('span');pill.id='pill';navEl.prepend(pill);
 const navBtns=()=>[...navEl.querySelectorAll('button')].filter(b=>b.offsetWidth>0);
-const setHot=b=>{navBtns().forEach(x=>x.classList.toggle('hot',x===b));hotBtn=b};
+/* תמיד רק כפתור אחד מסומן: גם hot וגם aria-current עוברים יחד */
+const setHot=b=>{if(hotBtn===b&&b.classList.contains('hot')&&navEl.querySelectorAll('.hot,[aria-current]').length===1)return;navEl.querySelectorAll('button').forEach(x=>{x.classList.toggle('hot',x===b);if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});hotBtn=b};
+const pillHome=()=>{navCur();placePill()}; /* חזרה לכפתור של המסך הנוכחי */
 /* עדשת זכוכית נוזלית: קפיץ פיזיקלי + מתיחה במהירות + הגדלה כשנוגעים */
 const PS={x:0,v:0,t:0,s:1,sv:0,ts:1,raf:0,last:0,init:false};
 const reduceMo=matchMedia('(prefers-reduced-motion:reduce)');
 function pillPaint(){
-  const st=Math.min(.42,Math.abs(PS.v)/1900);
+  const st=Math.min(.08,Math.abs(PS.v)/9000);
   pill.style.transform='translate3d('+PS.x.toFixed(2)+'px,0,0) scale('+(PS.s*(1+st)).toFixed(3)+','+(PS.s*(1-st*.5)).toFixed(3)+')';
   const ln=Math.min(1,Math.abs(PS.v)/1400).toFixed(1);if(ln!==PS.ln){PS.ln=ln;pill.style.setProperty('--lens',ln)}
 }
@@ -4328,7 +4330,8 @@ function pillKick(){if(!PS.raf){PS.last=performance.now();PS.raf=requestAnimatio
 function pillTo(x,instant){
   PS.t=x;
   if(instant||!PS.init||reduceMo.matches){pillStop();PS.x=x;PS.v=0;PS.init=true;pillPaint();return}
-  if(drag&&drag.moved||!pill.animate){pillStop();pillKick();return}
+  if(drag&&drag.moved){pillStop();if(PS.raf){cancelAnimationFrame(PS.raf);PS.raf=0}PS.x=x;PS.v=0;PS.s=PS.ts=1;PS.sv=0;pillPaint();return}
+  if(!pill.animate){pillKick();return}
   pillFly(x);
 }
 /* לחיצה: העדשה עפה ליעד ב-0.17 שנ׳. האנימציה רצה מחוץ לקוד של העמוד, ולכן לא נתקעת בזמן שהמסך החדש מצויר */
@@ -4340,11 +4343,11 @@ function pillFly(x){
   if(PS.raf){cancelAnimationFrame(PS.raf);PS.raf=0}
   const from=PS.x,d=Math.abs(x-from);PS.x=x;PS.v=0;PS.s=PS.ts=1;PS.sv=0;pillPaint();
   if(d<1)return;
-  const k=Math.min(.22,d/900),T=(p,a,b)=>'translate3d('+p.toFixed(1)+'px,0,0) scale('+a.toFixed(3)+','+b.toFixed(3)+')';
+  const k=Math.min(.06,d/3000),T=(p,a,b)=>'translate3d('+p.toFixed(1)+'px,0,0) scale('+a.toFixed(3)+','+b.toFixed(3)+')';
   pillX=x;const an=pillAn=pill.animate([{transform:T(from,1,1)},{transform:T(from+(x-from)*.72,1+k,1-k*.45),offset:.4},{transform:T(x,1,1)}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)'});
   an.onfinish=()=>{if(pillAn===an){pillAn=null;pillX=null}};
 }
-function pillPress(on){if(pillAn)return;PS.ts=on?1.1:1;if(reduceMo.matches){PS.s=PS.ts;pillPaint();return}pillKick()}
+function pillPress(on){if(pillAn)return;PS.ts=on?1.04:1;if(reduceMo.matches){PS.s=PS.ts;pillPaint();return}pillKick()}
 function placePill(instant){
   const b=navEl.querySelector('button[aria-current=page]');if(!b||!b.offsetWidth)return;
   pillTo(b.offsetLeft,instant);
@@ -4376,8 +4379,8 @@ const endDrag=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag;drag=null;navEl.classList.remove('drag');
   pillPress(false);
-  if(!d.moved){if(e.type==='pointercancel')placePill();else setTimeout(()=>{if(!drag)placePill()},180);return}
-  if(e.type==='pointercancel'||!hotBtn||(hotBtn.dataset.go===st.view&&(!hotBtn.dataset.tab||hotBtn.dataset.tab===st.tab))){placePill();return}
+  if(!d.moved){if(e.type==='pointercancel')pillHome();else setTimeout(()=>{if(!drag)pillHome()},250);return}
+  if(e.type==='pointercancel'||!hotBtn||(hotBtn.dataset.go===st.view&&(!hotBtn.dataset.tab||hotBtn.dataset.tab===st.tab))){pillHome();return}
   if(hotBtn.dataset.tab){st.tab=hotBtn.dataset.tab;st.sub=null;st.am=null}
   go(hotBtn.dataset.go);
 };
@@ -5325,11 +5328,9 @@ const an=cl.animate(kf,opt);an.onfinish=()=>{if(hs)hs.style.visibility='';cl.rem
 @media (prefers-reduced-motion:no-preference){
 .next.fx-soon{animation:fxSoon 2.2s ease-in-out infinite}
 .arow.fx-new{animation:fxNew 2.2s ease-out}
-#nav button.hot svg{animation:fxNav .2s cubic-bezier(.3,1.4,.5,1)}
 }
 @keyframes fxSoon{50%{box-shadow:var(--gl-hi),0 0 0 4px rgba(var(--a,245,154,46),.18),0 0 28px rgba(var(--a,245,154,46),.45)}}
 @keyframes fxNew{0%{opacity:0;translate:24px 0;scale:.97}20%{opacity:1;translate:0 0;scale:1;box-shadow:0 0 0 6px rgba(var(--a,245,154,46),.35),0 0 30px rgba(var(--a,245,154,46),.5)}100%{box-shadow:0 0 0 0 transparent}}
-@keyframes fxNav{0%{translate:0 0;scale:1}40%{translate:0 -5px;scale:1.18}100%{translate:0 0;scale:1}}
 </style>
 <script>
 (()=>{try{
@@ -5687,8 +5688,8 @@ nav{
     0 18px 40px rgba(0,0,0,.50),0 2px 6px rgba(0,0,0,.25);
 }
 nav button{color:rgba(255,255,255,.72);border-radius:34px;transition:color .1s}
-nav button svg{transition:transform .16s ease-out}
-nav button.hot svg,nav button[aria-current="page"] svg{transform:scale(1.1)}
+
+
 nav button.hot,nav button[aria-current="page"]{color:#fff!important}
 nav button:active{transform:none}
 
@@ -6669,30 +6670,30 @@ html body:not(#_):not(#_):not(#_):not(#_) #nav{-webkit-backdrop-filter:blur(16px
 #nav #pill{transition:none!important;will-change:transform}
 /* מעבר מסך: מיידי */
 @media (prefers-reduced-motion:no-preference){.screen.on:not(#auth){animation:scIn .13s ease-out}}
-@keyframes scIn{from{opacity:.25}to{opacity:1}}
+@keyframes scIn{from{opacity:.6}to{opacity:1}}
 /* לחיצה: מגיבה באותו רגע */
 button,a,label,summary,[role=button],[role=radio],[role=switch],[role=checkbox]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.pr{scale:.95!important;opacity:.78!important;transition:none!important}
-.pr.prl{scale:.98!important;opacity:.86!important}
-.pu{animation:prUp .2s cubic-bezier(.3,1.5,.5,1)}
-@keyframes prUp{from{scale:.96;opacity:.84}to{scale:1}}
+.pr{opacity:.7!important;scale:.97!important}
+.pr.prl{opacity:.8!important;scale:none!important}
 </style>
 <script>
 /* תחושת לחיצה: הכפתור נלחץ ברגע הנגיעה, ומשתחרר בקפיץ קטן. רטט עדין באנדרואיד ובאייפון שתומך בזה */
 (()=>{
-  const SEL='button,a[href],[role=button],[role=radio],[role=switch],[role=checkbox],.svcard,.slide,.pcard,.arow [data-id],[data-go],[data-act]';
-  let cur=null,t0=0,x0=0,y0=0;
-  const off=pop=>{const c=cur;if(!c)return;cur=null;const left=Math.max(0,70-(performance.now()-t0));
-    setTimeout(()=>{c.classList.remove('pr','prl');if(pop&&c.isConnected){c.classList.add('pu');setTimeout(()=>c.classList.remove('pu'),210)}},pop?left:0)};
+  const SEL='button,a[href],[role=button],[role=radio],[role=switch],[role=checkbox],.svcard';
+  /* במגע מחכים 60 אלפיות: אם האצבע התחילה לגלול, שום כפתור לא נלחץ ולא מהבהב */
+  let cur=null,on=false,tm=0,x0=0,y0=0;
+  const show=c=>{c.classList.add('pr');if(c.offsetWidth>210)c.classList.add('prl')},hide=c=>c.classList.remove('pr','prl');
+  const drop=()=>{clearTimeout(tm);if(cur&&on)hide(cur);cur=null;on=false};
   addEventListener('pointerdown',e=>{
-    if(e.button>0||!e.target.closest)return;off(false);
+    drop();if(e.button>0||!e.isPrimary||!e.target.closest)return;
     const b=e.target.closest(SEL);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||b.closest('#nav,#storyV,#storyC,#galV,#opn'))return;
-    cur=b;t0=performance.now();x0=e.clientX;y0=e.clientY;
-    b.classList.remove('pu');b.classList.add('pr');if((e.width||0)>=0&&b.offsetWidth>210)b.classList.add('prl');
+    cur=b;x0=e.clientX;y0=e.clientY;
+    if(e.pointerType==='mouse'){on=true;show(b)}else tm=setTimeout(()=>{if(cur===b){on=true;show(b)}},60);
   },{passive:true,capture:true});
-  addEventListener('pointermove',e=>{if(cur&&(Math.abs(e.clientX-x0)>9||Math.abs(e.clientY-y0)>9))off(false)},{passive:true,capture:true});
-  addEventListener('pointerup',()=>off(true),{passive:true,capture:true});
-  addEventListener('pointercancel',()=>off(false),{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(cur&&(Math.abs(e.clientX-x0)>6||Math.abs(e.clientY-y0)>6))drop()},{passive:true,capture:true});
+  addEventListener('scroll',drop,{passive:true,capture:true});
+  addEventListener('pointerup',()=>{const c=cur;if(!c)return;clearTimeout(tm);const was=on;cur=null;on=false;if(!was)show(c);setTimeout(()=>hide(c),was?40:90)},{passive:true,capture:true});
+  addEventListener('pointercancel',drop,{passive:true,capture:true});
   /* אייפון: מתג מוסתר נותן רטט עדין. הלחיצה עליו נעצרת כאן ולא מגיעה לשאר האפליקציה */
   let lab=null,inp=null;
   if(!navigator.vibrate&&/iP(hone|od)/.test(navigator.userAgent)){try{lab=document.createElement('label');inp=document.createElement('input');inp.type='checkbox';inp.setAttribute('switch','');lab.setAttribute('aria-hidden','true');lab.style.display='none';lab.appendChild(inp);document.head.appendChild(lab)}catch(_){lab=null}}
