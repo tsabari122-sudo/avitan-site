@@ -14,7 +14,9 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
 #movedOv small{display:block;margin-top:10px;opacity:.6;direction:ltr}</style>
 
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <meta charset="utf-8">
 <script>
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
@@ -22,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ac6b633184';
+  var APP_VER='ae0b26165e';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -59,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:ac6b633184 */
+/* APPVER_TAG:ae0b26165e */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1482,8 +1484,8 @@ background:linear-gradient(150deg,rgba(60,48,38,.92),rgba(26,22,19,.94));border:
 .svt-plus{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
 .svt-plus svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
 .svsh{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}
-.svsh-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:svf .25s ease}
-.svsh-p{position:relative;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;animation:svu .35s cubic-bezier(.2,.9,.3,1);
+.svsh-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:svf .15s ease}
+.svsh-p{position:relative;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;animation:svu .24s cubic-bezier(.2,.9,.3,1);
  background:linear-gradient(170deg,rgba(44,44,50,.86),rgba(18,18,22,.94));-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),0 -20px 50px rgba(0,0,0,.5)}
 @keyframes svu{from{transform:translateY(100%)}to{transform:none}}@keyframes svf{from{opacity:0}}
 .svsh-g{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:0 auto 14px}
@@ -2119,6 +2121,8 @@ const dropGone=l=>l.filter(a=>!goneIds.has(String(a.id)));
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}syncSet(k,v)};
 const save=()=>put('appts',appts);
 let blocks=[];
+/* ניסוח תאריך בעברית הוא הפעולה הכי איטית בציור היומן: שומרים את המנסח ולא יוצרים אותו מחדש */
+{const C=new Map(),o=Date.prototype.toLocaleDateString;Date.prototype.toLocaleDateString=function(l,x){if(typeof l!=='string'||isNaN(this))return o.call(this,l,x);const k=l+JSON.stringify(x||0);let f=C.get(k);if(!f){f=new Intl.DateTimeFormat(l,x);C.set(k,f)}return f.format(this)}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fmtDate=s=>new Date(s+'T00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
 let today=new Date();today.setHours(0,0,0,0);
@@ -2138,9 +2142,10 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-27b',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M10 13l4 4M14 13l-4 4"/></svg>','אתה קובע עד מתי מבטלים','בהגדרות, בשורה "ביטול תורים", בוחרים כמה זמן לפני התור הלקוח עוד יכול לבטל לבד. אחרי זה הוא שולח לך בקשה','admin'],
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M10 13l4 4M14 13l-4 4"/></svg>','ביטול תור','ליד כל תור קרוב כתוב עד מתי אפשר לבטל. אחרי הזמן הזה שולחים לספר בקשת ביטול, והוא מאשר','customer']
+const WN={id:'2026-12-28a',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/></svg>','אפליקציה מהירה יותר','המסכים נפתחים מיד, וכל לחיצה מגיבה באותו רגע','all'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M9 15l2 2 4-4"/></svg>','לוח תורים ברור יותר','רואים מיד אילו ימים עברו, באיזה יום יש תורים, ואיפה אפשר להיכנס לרשימת המתנה','customer'],
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg>','ההודעה על תורים יוצאת מהר','כשפותחים שעות חדשות, הלקוחות מקבלים את ההודעה תוך כמה שניות','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2170,14 +2175,15 @@ function go(v){
   if(v==='admin'&&!admin)v='pin';
   if(v!==st.view){st.month=new Date(today.getFullYear(),today.getMonth(),1);st.am=null;if(v==='book'){st.bookStep=st.nextStep||(st.svcPicked?2:1);st.nextStep=0;}}
   st.view=v;
-  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===v));
+  /* הסדר חשוב למהירות: קודם התפריט, אחר כך תוכן המסך, והגלילה למעלה בסוף (כדי לא לחשב את העמוד פעמיים) */
   $('#nav').hidden=v==='auth'||v==='pin';
   navCur();
-  window.scrollTo(0,0);
   placePill(!pillShown);pillShown=!$('#nav').hidden;
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===v));
   if(v==='home'&&window._slideReset)_slideReset();
   try{presBeat()}catch(e){}
   if(v==='home')renderHome();if(v==='book')renderBook();if(v==='mine')renderMine();if(v==='admin')renderAdmin();if(v==='settingsScreen')renderSettings();
+  window.scrollTo(0,0);
   if(!_wantRev)wnMaybe();
   if(_wantRev&&v==='home'&&user&&!admin){_wantRev=false;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>{const o=document.getElementById('revOpen');if(o&&st.view==='home')o.click()},700)}
   if(user&&sb&&['home','book','mine','admin','settingsScreen'].includes(v)){
@@ -2939,11 +2945,11 @@ const syncVal=k=>k==='svcs'?SERVICES.map(({n,m,p,d})=>({n,m,p,d})):k==='gal2'?ga
 const syncSeq={};
 function syncSet(k,v){
   if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief'].includes(k))return;
-  pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
+  const bn=!!syncBanner();pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   sb.from('settings').upsert({key:k,value:v}).then(r=>{
     if(r.error){console.error(r.error);syncErr=String(r.error.message||r.error.code||'שגיאה')}
     else{if(syncSeq[k]===n)pend.delete(k);if(!pend.size)syncErr=''}
-    paintSync();
+    if(bn||syncBanner())paintSync(); /* מציירים שוב רק אם יש או הייתה הודעת שגיאה */
   }).catch(()=>{syncErr='אין חיבור לשרת';paintSync()});
 }
 let galDrag=false;
@@ -4306,7 +4312,7 @@ const reduceMo=matchMedia('(prefers-reduced-motion:reduce)');
 function pillPaint(){
   const st=Math.min(.42,Math.abs(PS.v)/1900);
   pill.style.transform='translate3d('+PS.x.toFixed(2)+'px,0,0) scale('+(PS.s*(1+st)).toFixed(3)+','+(PS.s*(1-st*.5)).toFixed(3)+')';
-  pill.style.setProperty('--lens',Math.min(1,Math.abs(PS.v)/1400).toFixed(3));
+  const ln=Math.min(1,Math.abs(PS.v)/1400).toFixed(1);if(ln!==PS.ln){PS.ln=ln;pill.style.setProperty('--lens',ln)}
 }
 function pillStep(now){
   const dt=Math.min(.032,(now-PS.last)/1000||.016);PS.last=now;
@@ -4591,7 +4597,7 @@ function railLayout(el){
   el.innerHTML='<div class="sset">'+one+'</div><div class="sset" aria-hidden="true">'+one+'</div>';
   requestAnimationFrame(()=>{
     const first=el.firstElementChild;if(!first)return;
-    const cw=el.clientWidth,setW=first.getBoundingClientRect().width;
+    const cw=el._cw=el.clientWidth,setW=first.getBoundingClientRect().width;
     /* מעט פריטים שנכנסים במסך: עותק אחד בלבד, בלי תנועה ובלי כפילות */
     if(setW<=cw-8){if(el.lastElementChild&&el.lastElementChild!==first)el.lastElementChild.remove();el._half=0;el._pos=0;el.scrollLeft=0;el._set=0;return}
     const gap=parseFloat(getComputedStyle(el).columnGap||getComputedStyle(el).gap)||0;
@@ -4623,18 +4629,20 @@ function smoothRail(el,items,dir,speed,pw){
   railLayout(el);
 }
 /* לולאה אחת שמזיזה את כל הפסים הנעים בחלקות */
-(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)');let last=0;
-  const tick=t=>{const dt=Math.min(64,t-last||16);last=t;
-    if(!rm.matches&&!document.hidden&&st.view==='home')rails.forEach(el=>{
-      if(el.hidden||!el._half||el._half<=el.clientWidth+4||Date.now()<el._hold)return;
-      if(el.id==='revRail'&&el.querySelector('.rev.open'))return;
-      const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||!b.width)return;
+(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)');let last=0,raf=0;
+  const vis=new Set(),seen=new Set(),io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));kick()}):null;
+  const tick=t=>{raf=0;const dt=Math.min(64,t-last||16);last=t;
+    if(rm.matches||document.hidden||st.view!=='home')return;
+    let any=false;rails.forEach(el=>{
+      if(el.hidden||!el._half||el._half<=(el._cw||0)+4||!vis.has(el))return;any=true;
+      if(Date.now()<el._hold||(el.id==='revRail'&&el.querySelector('.rev.open')))return;
       el._pos+=dt*el._speed/1000;
       if(el._pos>=el._half)el._pos-=el._half;else if(el._pos<0)el._pos+=el._half;
-      el.scrollLeft=el._pos;el._set=el.scrollLeft;
+      el.scrollLeft=el._set=el._pos;
     });
-    requestAnimationFrame(tick)};
-  requestAnimationFrame(tick)})();
+    if(any)raf=requestAnimationFrame(tick)};
+  const kick=()=>{rails.forEach(el=>{if(!seen.has(el)){seen.add(el);if(io)io.observe(el);else vis.add(el)}});if(!raf)raf=requestAnimationFrame(tick)};
+  setInterval(()=>{if(!document.hidden&&st.view==='home')kick()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()})})();
 function renderRevs(){
   const r=$('#revRail');if(!r)return;
   const list=revAll();paintRevBtns(myRev());
@@ -4952,21 +4960,24 @@ function marquee(el,speed){
   const m={el,speed,pos:0,hold:0,cyc:0,set:0,loop:false};
   const rtl=()=>getComputedStyle(el).direction==='rtl';
   m.measure=()=>{const n=el.children.length/2;if(!m.loop||n<1){m.cyc=0;return}m.cyc=Math.abs(el.children[n].offsetLeft-el.children[0].offsetLeft)};
-  m.apply=()=>{el.scrollLeft=rtl()?-m.pos:m.pos;m.set=el.scrollLeft};
+  let dirR=null;m.apply=()=>{if(dirR===null)dirR=rtl();m.set=dirR?-m.pos:m.pos;el.scrollLeft=m.set};
   m.restore=()=>requestAnimationFrame(()=>{m.measure();if(m.cyc&&m.pos>=m.cyc)m.pos=0;m.apply()});
   el.addEventListener('scroll',()=>{if(Math.abs(el.scrollLeft-m.set)>2.5){m.pos=Math.abs(el.scrollLeft);m.hold=Date.now()+450}},{passive:true});
   addEventListener('resize',()=>m.measure());
   marq.push(m);return m;
 }
 const mqG=marquee($('#gallery'),20);
-(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)');let last=0;
-  const tick=t=>{const dt=Math.min(64,t-last||16);last=t;
-    if(!rm.matches&&!document.hidden&&st.view==='home')marq.forEach(m=>{
-      if(!m.loop||m.cyc<=0||m.el.hidden||Date.now()<m.hold)return;
-      const b=m.el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;
+(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)');let last=0,raf=0;
+  const vis=new Set(),io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));kick()}):null;
+  marq.forEach(m=>io?io.observe(m.el):vis.add(m.el));
+  const live=m=>m.loop&&m.cyc>0&&!m.el.hidden&&vis.has(m.el);
+  const tick=t=>{raf=0;const dt=Math.min(64,t-last||16);last=t;
+    if(rm.matches||document.hidden||st.view!=='home')return;
+    let any=false;marq.forEach(m=>{if(!live(m))return;any=true;if(Date.now()<m.hold)return;
       m.pos+=dt*m.speed/1000;if(m.pos>=m.cyc)m.pos-=m.cyc;m.apply()});
-    requestAnimationFrame(tick)};
-  requestAnimationFrame(tick)})();
+    if(any)raf=requestAnimationFrame(tick)};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+  setInterval(()=>{if(!document.hidden&&st.view==='home')kick()},1000);document.addEventListener('visibilitychange',kick);kick()})();
 /* כפתור זימון תור: מחליקים ימינה (או מקישים) */
 (()=>{
   const s=$('#slideBook'),k=s.querySelector('.knob'),f=s.querySelector('.fill'),lbl=s.querySelector('.lbl');
@@ -4974,12 +4985,12 @@ const mqG=marquee($('#gallery'),20);
   const kw=()=>k.offsetWidth||62;
   const maxX=()=>Math.max(1,s.clientWidth-2-kw()-2*PAD);
   const paint=()=>{raf=0;const x=want;k.style.transform=`translate3d(${x}px,0,0)`;f.style.transform=`scaleX(${x>0?Math.min(1,(x+kw()+PAD)/s.clientWidth):0})`;lbl.style.opacity=String(Math.max(0,1-x/(maxX()*.55)))};
-  const setPos=(x,anim)=>{pos=want=x;const t=anim?'.38s cubic-bezier(.2,.85,.25,1)':'none';
-    k.style.transition='transform '+t;f.style.transition=anim?'transform .38s cubic-bezier(.2,.85,.25,1)':'none';lbl.style.transition=anim?'opacity .3s':'none';
+  const setPos=(x,anim)=>{pos=want=x;const t=anim?'.2s cubic-bezier(.2,.85,.25,1)':'none';
+    k.style.transition='transform '+t;f.style.transition=anim?'transform .2s cubic-bezier(.2,.85,.25,1)':'none';lbl.style.transition=anim?'opacity .3s':'none';
     if(anim){if(raf){cancelAnimationFrame(raf);raf=0}paint()}else if(!raf)raf=requestAnimationFrame(paint)};
   const reset=()=>{drag=null;s.classList.remove('drag');setPos(0,true)};
   const finish=()=>{if(busy)return;busy=true;drag=null;s.classList.remove('drag');setPos(maxX(),true);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-    setTimeout(()=>{st.nextStep=1;go('book');setTimeout(()=>{busy=false;setPos(0,false)},350)},230)};
+    setTimeout(()=>{st.nextStep=1;go('book');setTimeout(()=>{busy=false;setPos(0,false)},200)},90)};
   k.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;drag={x0:e.clientX,y0:e.clientY,p0:pos,id:e.pointerId};moved=false;});
   k.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0;
     if(!moved){const dy=Math.abs(e.clientY-drag.y0);if(dy>8&&dy>Math.abs(dx)){drag=null;return}if(Math.abs(dx)<6)return;moved=true;s.classList.add('drag');try{k.setPointerCapture(e.pointerId)}catch(_){}}
@@ -5067,7 +5078,7 @@ $('#admin').addEventListener('click',e=>{
     if(e.type==='pointerup'&&c.x>=c.max*.7){
       c.g.style.transform=`translateX(${c.max}px)`;c.b.style.setProperty('--sw',full(c)+'px');
       try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-      setTimeout(()=>{reset();if(!c.b.disabled){prog=true;try{c.b.click()}finally{prog=false}}},200);
+      setTimeout(()=>{reset();if(!c.b.disabled){prog=true;try{c.b.click()}finally{prog=false}}},80);
     }else reset();
   };
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
@@ -5113,16 +5124,17 @@ function showOnb(id){
   el.dataset.dir='fwd';el.hidden=false;paint();
   try{refreshData();loadStories();warmImgs()}catch(e){}
 }
-const T0=Date.now(),MIN_SPLASH=1500;
+const T0=Date.now(),MIN_SPLASH=900;
 /* מסך הפתיחה נשאר עד שכל האתר והתמונות נטענו (עם תקרת זמן כדי שלא ייתקע לעולם) */
 const _sl=ms=>new Promise(r=>setTimeout(r,ms));
 async function siteReady(){
-  if(document.readyState!=='complete')await Promise.race([new Promise(r=>addEventListener('load',r,{once:true})),_sl(4000)]);
-  try{if(sb)await Promise.race([refreshData(),_sl(4000)])}catch(e){}
+  let warm=false;try{warm=!!(user&&localStorage.getItem('dc_'+user.id))}catch(e){} /* כבר נכנסו מהמכשיר הזה: יש נתונים ותמונות שמורים, לא מחכים הרבה */
+  if(document.readyState!=='complete')await Promise.race([new Promise(r=>addEventListener('load',r,{once:true})),_sl(warm?1200:4000)]);
+  try{if(sb)await Promise.race([refreshData(),_sl(warm?900:4000)])}catch(e){}
   const raw=[biz&&biz.hero,biz&&biz.avatar,...(gal||[]).slice(0,8).map(x=>x&&x.img),...(prods||[]).slice(0,6).map(x=>x&&x.img),...(ads||[]).slice(0,3).map(x=>x&&x.img)];
   const urls=[...new Set(raw.filter(u=>typeof u==='string'&&/^(https:|data:image)/.test(u)))];
   const one=u=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=u});
-  await Promise.race([Promise.all(urls.map(one)),_sl(5000)]);
+  await Promise.race([Promise.all(urls.map(one)),_sl(warm?900:5000)]);
   try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,_sl(800)])}catch(e){}
 }
 const hideSplash=async()=>{const e=$('#splash');if(!e||e.dataset.off)return;e.dataset.off=1;
@@ -5174,14 +5186,6 @@ html[data-theme=light] .fx-str i{background:rgba(120,80,40,.18)}
 .fx-orbs i{animation:fxFloat 7s ease-in-out infinite}
 #auth.fx-in>:not(.fx-orbs){animation:fxRise .6s cubic-bezier(.2,.9,.3,1) both}
 #auth.fx-win{animation:fxWin .85s cubic-bezier(.3,1.2,.5,1);transform-origin:50% 40%}
-.screen.fx-enter>*{animation:fxEnterUp .5s cubic-bezier(.2,.9,.3,1) both}
-.screen.fx-enter>*:nth-child(2){animation-delay:.05s}
-.screen.fx-enter>*:nth-child(3){animation-delay:.1s}
-.screen.fx-enter>*:nth-child(4){animation-delay:.15s}
-.screen.fx-enter>*:nth-child(5){animation-delay:.2s}
-.screen.fx-enter>*:nth-child(6){animation-delay:.25s}
-.screen.fx-enter>*:nth-child(n+7){animation-delay:.3s}
-.fx-tap{animation:fxTap .28s ease}
 }
 @keyframes fxFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(6deg)}}
 @keyframes fxRise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
@@ -5237,17 +5241,14 @@ const h=new Date().getHours();c.querySelector('.gt-hi').textContent=h>=5&&h<12?'
 c.setName=()=>{let n='',ad=false;try{n=(user.name||'').trim().split(/\s+/)[0];ad=admin===true}catch(e){}const t=n||'ברוכים הבאים',e=c.querySelector('h2');if(e.textContent!==t)e.textContent=t;c.querySelector('p').textContent=ad?'היומן שלך מוכן':'טוב לראות אותך שוב'};c.setName();return c};
 function welcome(){if(rm.matches||window.__noWel)return;
 const w=document.createElement('div');w.className='fx-wel';w.setAttribute('role','status');w.appendChild(gtCard(false));document.body.appendChild(w);
-setTimeout(()=>w.classList.add('out'),1900);setTimeout(()=>w.remove(),2300)}
+setTimeout(()=>w.classList.add('out'),1200);setTimeout(()=>w.remove(),1500)}
 let was=false;obs(auth,()=>{const on=auth.classList.contains('on');
 if(on&&!was){auth.classList.add('fx-in');setTimeout(()=>auth.classList.remove('fx-in'),1200);paintStr()}
 if(!on&&was)setTimeout(()=>{try{if(user&&(st.view==='home'||st.view==='admin'))welcome()}catch(e){}},60);was=on});
 /* הטיה תלת-ממדית כשהקוד מאומת */
 obs($('#authGo'),()=>{if($('#authGo').classList.contains('ok')&&!rm.matches){auth.classList.add('fx-win');setTimeout(()=>auth.classList.remove('fx-win'),900)}});
 /* כניסה רכה לכל מסך */
-document.querySelectorAll('.screen').forEach(s=>{if(s===auth)return;let w=s.classList.contains('on');obs(s,()=>{const on=s.classList.contains('on');if(on&&!w){s.classList.add('fx-enter');setTimeout(()=>s.classList.remove('fx-enter'),900)}w=on})});
 /* "לחיצה" קטנה על כפתורים */
-document.addEventListener('pointerdown',e=>{if(rm.matches)return;const t=e.target.closest&&e.target.closest('.btn,.slot,.day,.svc,.svcard,.tabs button,.arrow,.mrow,#nav button,.pcard');if(!t||t.disabled)return;t.classList.remove('fx-tap');void t.offsetWidth;t.classList.add('fx-tap')},{passive:true});
-document.addEventListener('animationend',e=>{if(e.animationName==='fxTap')e.target.classList.remove('fx-tap')},true);
 /* אנימציה כשנקבע תור */
 const ot=window.toast;if(typeof ot==='function')window.toast=function(t){try{if(/נקבעו? בהצלחה/.test(t))badge()}catch(e){}return ot.apply(this,arguments)};
 }catch(e){console.warn('fx',e)}})();
@@ -5294,7 +5295,7 @@ const cl=svg.cloneNode(true);cl.innerHTML=cl.innerHTML.replace(/id="(sp\w+)"/g,'
 cl.style.cssText='position:fixed;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;z-index:101;pointer-events:none;margin:0;transform-origin:0 0;animation:none;color:'+getComputedStyle(svg).color;
 document.body.appendChild(cl);svg.style.visibility='hidden';
 try{document.querySelectorAll('.stripes').forEach(g=>g.getAnimations().forEach(x=>{x.startTime=0}))}catch(e){} /* כל העמודים באותו קצב: בלי קפיצה במעבר */
-let kf,opt={duration:750,delay:150,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'};
+let kf,opt={duration:480,delay:0,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'};
 if(hs){hero.style.animation='none';hero.style.opacity='1';hs.style.visibility='hidden';const b=hs.getBoundingClientRect();kf=[{transform:'none'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+')'}]}
 else{cl.style.transformOrigin='50% 50%';kf=[{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:0}];opt={duration:500,delay:100,easing:'ease-in',fill:'forwards'}}
 const an=cl.animate(kf,opt);an.onfinish=()=>{if(hs)hs.style.visibility='';cl.remove()}
@@ -5303,7 +5304,7 @@ const an=cl.animate(kf,opt);an.onfinish=()=>{if(hs)hs.style.visibility='';cl.rem
 </script>
 <style>
 .fx-cd{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--orange);font-variant-numeric:tabular-nums}
-#slotsBox[data-fx] .slot{animation:fxSlot .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*35ms)}
+#slotsBox[data-fx] .slot{animation:fxSlot .16s ease-out both}
 @keyframes fxSlot{from{opacity:0;translate:0 12px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
 @media (prefers-reduced-motion:no-preference){
 .next.fx-soon{animation:fxSoon 2.2s ease-in-out infinite}
@@ -5321,7 +5322,7 @@ const rm=matchMedia('(prefers-reduced-motion:reduce)'),wrap=(n,fn)=>{const o=win
 const seen=new Map();
 function countUp(){document.querySelectorAll('.kpis b,.stats b').forEach(b=>{const m=/^(\D*?)([\d,]+(?:\.\d+)?)(\D*)$/.exec(b.textContent.trim());if(!m)return;
 const to=parseFloat(m[2].replace(/,/g,'')),sp=b.parentElement.querySelector('span'),key=(sp?sp.textContent:'')||b.parentElement.className,from=seen.has(key)?seen.get(key):0;seen.set(key,to);if(from===to||rm.matches)return;
-const comma=m[2].includes(','),dec=(m[2].split('.')[1]||'').length,t0=performance.now(),dur=Math.min(1100,500+Math.abs(to-from)*3),
+const comma=m[2].includes(','),dec=(m[2].split('.')[1]||'').length,t0=performance.now(),dur=320,
 fmt=v=>{const s=v.toFixed(dec);return m[1]+(comma?Number(s).toLocaleString('en-US',{minimumFractionDigits:dec}):s)+m[3]};
 b.textContent=fmt(from);(function f(t){const k=Math.min(1,(t-t0)/dur);b.textContent=fmt(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
 wrap('renderMine',{post:countUp});
@@ -5346,21 +5347,14 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bo
 .appt.fx-new{animation:fxDrop .9s cubic-bezier(.2,1.3,.4,1),fxGlow 2.6s ease-out}
 @keyframes fxDrop{from{opacity:0;translate:0 -40px;scale:.95}to{opacity:1;translate:0 0;scale:1}}
 @keyframes fxGlow{0%,35%{box-shadow:0 0 0 5px rgba(var(--a,245,154,46),.3),0 0 32px rgba(var(--a,245,154,46),.5)}100%{box-shadow:var(--gl-hi),0 10px 28px rgba(0,0,0,.35)}}
-#slotsBox:not([data-fx]) .slot[aria-pressed=true]{animation:fxPick .4s cubic-bezier(.3,1.6,.5,1)}
+#slotsBox:not([data-fx]) .slot[aria-pressed=true]{animation:fxPick .2s cubic-bezier(.3,1.6,.5,1)}
 @keyframes fxPick{40%{scale:1.1}}
 @media (prefers-reduced-motion:no-preference){
-.fx-rv{opacity:0!important;translate:0 24px!important;transition:opacity .55s ease,translate .6s cubic-bezier(.2,.9,.3,1)!important}
-.fx-rv.in{opacity:1!important;translate:0 0!important}
 }
 </style>
 <script>
 (()=>{try{
 const rm=matchMedia('(prefers-reduced-motion:reduce)'),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-/* 2. כרטיסים נחשפים בעדינות כשגוללים אליהם */
-if(!rm.matches&&'IntersectionObserver' in window){const SEL='#home .svc,#home .rev,#home .pcard,#home .info,#home .gi,#book .svc,#mine .appt,.cardgrid .appt';
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const t=e.target;t.classList.add('in');setTimeout(()=>t.classList.remove('fx-rv','in'),800)}),{rootMargin:'0px 0px -6% 0px'});
-let q=0;const scan=()=>{q=0;document.querySelectorAll(SEL).forEach(el=>{if(el.dataset.fxr)return;const r=el.getBoundingClientRect();if(!r.width)return;el.dataset.fxr=1;if(r.top>innerHeight*.98){el.classList.add('fx-rv');io.observe(el)}})};
-new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.getElementById('app'),{childList:true,subtree:true});scan()}
 /* 3. התור שנקבע נוחת בכרטיס משלו ב"התורים שלי" */
 let newIds=[];
 const ot=window.toast;if(typeof ot==='function')window.toast=function(t){try{if(/נקבעו? בהצלחה/.test(t)){const m=/^(\d+)/.exec(t),n=m?+m[1]:1;newIds=appts.slice(-n).map(a=>String(a.id));vib([18,50,28])}else if(t==='התור בוטל')vib(40)}catch(e){}return ot.apply(this,arguments)};
@@ -5480,7 +5474,7 @@ window.openTicketNew=()=>{const a=window.__newAppt;window.__newAppt=null;if(a)se
 .roll{display:inline-block;overflow:hidden;vertical-align:bottom;height:1.25em;line-height:1.25em;direction:ltr}
 .roll-c{display:flex;flex-direction:column;text-align:end}
 .roll-c>span{display:block;height:1.25em;line-height:1.25em}
-.roll-c.up{animation:rollUp .42s cubic-bezier(.25,.9,.3,1) both}.roll-c.dn{animation:rollDn .42s cubic-bezier(.25,.9,.3,1) both}
+.roll-c.up{animation:rollUp .2s cubic-bezier(.25,.9,.3,1) both}.roll-c.dn{animation:rollDn .2s cubic-bezier(.25,.9,.3,1) both}
 @keyframes rollUp{from{transform:translateY(0)}to{transform:translateY(-1.25em)}}
 @keyframes rollDn{from{transform:translateY(-1.25em)}to{transform:translateY(0)}}
 .fx-cf{pointer-events:none}
@@ -5488,7 +5482,7 @@ window.openTicketNew=()=>{const a=window.__newAppt;window.__newAppt=null;if(a)se
 #auth.fx-gated>:not(.fx-orbs){pointer-events:none}
 @keyframes fxFlipOut{to{opacity:0;transform:perspective(900px) rotateY(90deg) scale(.96)}}
 .fx-gate{position:fixed;inset:0;z-index:9996;display:grid;place-items:center;padding:20px}
-.fx-gate.out{animation:fxFade .35s reverse both}
+.fx-gate.out{animation:fxFade .18s reverse both}
 .fx-cf{position:absolute;left:50%;top:44%;width:7px;height:11px;border-radius:2px;opacity:0;animation:fxCf var(--t) cubic-bezier(.25,.6,.35,1) var(--d) both}
 @keyframes fxCf{0%{opacity:1;transform:translate(0,0) rotate(0)}30%{opacity:1;transform:translate(var(--x),var(--u)) rotate(calc(var(--r)*.3))}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.15),var(--y)) rotate(var(--r))}}
 </style>
@@ -5524,10 +5518,10 @@ function showGate(){const g=window.__gate;if(!g||g.shown)return;g.shown=true;
  try{refreshData();loadStories();warmImgs()}catch(e){}
  const w=document.createElement('div');w.className='fx-gate';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','gtT');
  const c=gtCard(true);w.appendChild(c);
- setTimeout(()=>{if(g.done)return;document.body.appendChild(w);c.focus({preventScroll:true})},400);
+ setTimeout(()=>{if(g.done)return;document.body.appendChild(w);c.focus({preventScroll:true})},180);
  let n=0;const iv=setInterval(()=>{n++;c.setName();if(n>12||g.done)clearInterval(iv)},300);
  w.querySelector('.fx-go').addEventListener('click',()=>{if(g.done)return;g.done=true;window.__noWel=true;w.classList.add('out');
-  setTimeout(()=>{w.remove();const t=g.target||'home';window.__gate=null;og(t);auth.classList.remove('fx-gated');setTimeout(()=>{window.__noWel=false},900)},350)});
+  setTimeout(()=>{w.remove();const t=g.target||'home';window.__gate=null;og(t);auth.classList.remove('fx-gated');setTimeout(()=>{window.__noWel=false},900)},180)});
 }
 }catch(e){console.warn('gate',e)}})();
 </script>
@@ -6648,5 +6642,49 @@ html[data-theme=light] body:not(#_):not(#_):not(#_) .opncard{background:radial-g
 html[data-theme=light] body:not(#_):not(#_):not(#_) .opncard .y{background-image:linear-gradient(180deg,#2e2c2b,#6d6a68)!important;opacity:.92}
 html[data-theme=light] body:not(#_):not(#_):not(#_) .opncard .rib{background:linear-gradient(180deg,#6b6866,#1d1b1b 40%,#050505 82%,#3a3736)!important}
 </style>
+<style id="fastCss">
+/* מהירות: טשטוש רק איפה שרואים אותו (תפריט, חלונות). הכרטיסים יושבים על רקע חלק ונראים אותו דבר בלעדיו */
+html body:not(#_):not(#_):not(#_):not(#_) .screen:not(#auth) :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_):not(#_) #toast:not(.show),html body:not(#_):not(#_) #offbar:not(.on),html body:not(#_):not(#_) #a2hsSheet:not(.on),html body:not(#_):not(#_) #a2hsSheet:not(.on) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#a2hsSheet:not(.on){visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+#toast:not(.show){visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#offbar:not(.on){visibility:hidden}
+html body:not(#_):not(#_):not(#_):not(#_) #nav{-webkit-backdrop-filter:blur(16px) saturate(1.6)!important;backdrop-filter:blur(16px) saturate(1.6)!important}
+/* מעבר מסך: מיידי */
+@media (prefers-reduced-motion:no-preference){.screen.on:not(#auth){animation:scIn .13s ease-out}}
+@keyframes scIn{from{opacity:.25}to{opacity:1}}
+/* לחיצה: מגיבה באותו רגע */
+button,a,label,summary,[role=button],[role=radio],[role=switch],[role=checkbox]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pr{scale:.95!important;opacity:.78!important;transition:none!important}
+.pr.prl{scale:.98!important;opacity:.86!important}
+.pu{animation:prUp .2s cubic-bezier(.3,1.5,.5,1)}
+@keyframes prUp{from{scale:.96;opacity:.84}to{scale:1}}
+</style>
+<script>
+/* תחושת לחיצה: הכפתור נלחץ ברגע הנגיעה, ומשתחרר בקפיץ קטן. רטט עדין באנדרואיד ובאייפון שתומך בזה */
+(()=>{
+  const SEL='button,a[href],[role=button],[role=radio],[role=switch],[role=checkbox],.svcard,.slide,.pcard,.arow [data-id],[data-go],[data-act]';
+  let cur=null,t0=0,x0=0,y0=0;
+  const off=pop=>{const c=cur;if(!c)return;cur=null;const left=Math.max(0,70-(performance.now()-t0));
+    setTimeout(()=>{c.classList.remove('pr','prl');if(pop&&c.isConnected){c.classList.add('pu');setTimeout(()=>c.classList.remove('pu'),210)}},pop?left:0)};
+  addEventListener('pointerdown',e=>{
+    if(e.button>0||!e.target.closest)return;off(false);
+    const b=e.target.closest(SEL);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||b.closest('#nav,#storyV,#storyC,#galV,#opn'))return;
+    cur=b;t0=performance.now();x0=e.clientX;y0=e.clientY;
+    b.classList.remove('pu');b.classList.add('pr');if((e.width||0)>=0&&b.offsetWidth>210)b.classList.add('prl');
+  },{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(cur&&(Math.abs(e.clientX-x0)>9||Math.abs(e.clientY-y0)>9))off(false)},{passive:true,capture:true});
+  addEventListener('pointerup',()=>off(true),{passive:true,capture:true});
+  addEventListener('pointercancel',()=>off(false),{passive:true,capture:true});
+  /* אייפון: מתג מוסתר נותן רטט עדין. הלחיצה עליו נעצרת כאן ולא מגיעה לשאר האפליקציה */
+  let lab=null,inp=null;
+  if(!navigator.vibrate&&/iP(hone|od)/.test(navigator.userAgent)){try{lab=document.createElement('label');inp=document.createElement('input');inp.type='checkbox';inp.setAttribute('switch','');lab.setAttribute('aria-hidden','true');lab.style.display='none';lab.appendChild(inp);document.head.appendChild(lab)}catch(_){lab=null}}
+  addEventListener('click',e=>{
+    if(lab&&(e.target===lab||e.target===inp)){e.stopImmediatePropagation();return}
+    if(!e.isTrusted||!e.target.closest)return;const b=e.target.closest(SEL);if(!b||b.disabled)return;
+    try{if(navigator.vibrate)navigator.vibrate(8);else if(lab)lab.click()}catch(_){}
+  },true);
+})();
+</script>
 </body>
 </html>
