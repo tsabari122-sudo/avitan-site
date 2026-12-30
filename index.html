@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='f061128eca';
+  var APP_VER='8171e99457';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:f061128eca */
+/* APPVER_TAG:8171e99457 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1998,6 +1998,22 @@ const sb=(()=>{
   };
   return{
     from:t=>new Q(t),
+    /* הזזת תור (מנהל): התור, השעה הישנה והשעה החדשה מתעדכנים יחד, או שכלום לא משתנה */
+    async moveAppt(a,date,time){
+      try{
+        const ap=db.collection('appointments').doc(String(a.id)),S=(d,t)=>db.collection('slots').doc(d+'_'+t),bad=(m,c)=>{const e=new Error(m);e.code=c;throw e};
+        await db.runTransaction(async tx=>{
+          const s=await tx.get(ap);if(!s.exists)bad('gone','gone');
+          const c=s.data();if(c.date!==a.date||String(c.time).slice(0,5)!==String(a.time).slice(0,5))bad('changed','changed');
+          const nr=S(date,time),or=S(c.date,c.time),n=await tx.get(nr),o=await tx.get(or);
+          if(n.exists&&n.data().appt!==ap.id)bad('slot taken','23505');
+          tx.update(ap,{date,time});
+          if(o.exists&&(!o.data().appt||o.data().appt===ap.id))tx.delete(or);
+          tx.set(nr,{date,time,user_id:c.user_id||uid(),appt:ap.id});
+        });
+        tick('appointments');return{error:null};
+      }catch(e){return{error:err(e)}}
+    },
     auth:{
       async signInWithPassword({email,password}){
         try{const c=await auth.signInWithEmailAndPassword(email,password);const user=await mkUser(c.user);return{data:{user,session:{user}},error:null}}
@@ -2142,8 +2158,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-29a',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>','אתה קובע את שעות העדכונים','בהגדרות, תחת הודעות ללקוחות, בוחרים משעה ועד שעה. אליך ההתראה מגיעה מיד','admin']
+const WN={id:'2026-12-30a',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>','הזזת תור בלחיצה','בכל תור יש עכשיו כפתור "הזזת התור". בוחרים יום ושעה, והלקוח מקבל הודעה עם השעה החדשה','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2228,7 +2244,7 @@ const hm2=t=>(+String(t).slice(0,2))*60+(+String(t).slice(3,5));
 const timeBusy=(ds,hh,dNew)=>{
   const m=hm2(hh),d=dNew>0?dNew:1;
   return appts.some(a=>a.date===ds&&a.time&&m<hm2(a.time)+apptDur(a)&&hm2(a.time)<m+d)
-    ||takenSlots.some(a=>a.date===ds&&a.time===hh)
+    ||takenSlots.some(a=>a.date===ds&&a.time&&(a.time===hh||(+a.min>0&&m<hm2(a.time)+ +a.min&&hm2(a.time)<m+d))) /* min = משך התור, הבוט ממלא */
     ||blocks.some(b=>b.date===ds&&(!b.time||b.time===hh||(m<hm2(b.time)+30&&hm2(b.time)<m+d)));
 };
 function slotsFor(ds,dNew){
@@ -2586,6 +2602,67 @@ async function liveFetch(){
   livePaint();
 }
 function liveStart(){livePaint();if(!liveTimer){liveFetch();liveTimer=setInterval(liveFetch,10000)}}
+/* ===== הזזת תור על ידי הספר ===== */
+const MV_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>';
+/* השעה תפוסה? בודקים מול כל התורים והחסימות, חוץ מהתור שמזיזים */
+const mvBusy=(a,ds,hh)=>{const m=hm2(hh),d=apptDur(a),ov=(t,l)=>m<hm2(t)+l&&hm2(t)<m+d;
+  return appts.some(x=>String(x.id)!==String(a.id)&&x.date===ds&&x.time&&ov(x.time,apptDur(x)))
+    ||takenSlots.some(x=>x.date===ds&&x.time&&!(x.appt?String(x.appt)===String(a.id):x.date===a.date&&x.time===a.time)&&ov(x.time,+x.min||1))
+    ||blocks.some(b=>b.date===ds&&(!b.time||ov(b.time,30)))};
+function mvOpen(a){
+  if(document.getElementById('mvS'))return;
+  if(isPastSlot(a.date,a.time))return toast('התור כבר התחיל, אי אפשר להזיז אותו');
+  const back=document.activeElement,o=document.createElement('div'),old=String(a.time).slice(0,5);let ds=a.date,hh='',sending=false;
+  o.id='mvS';o.className='svsh';
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="mvT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="mvT">הזזת תור</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+  <div class="have-ap"><span class="st-ic">${MV_IC}</span><span class="st-t"><b>${esc(a.name)} · ${esc(String(a.svc||'').split(' + ')[0])}</b><small>עכשיו: ${esc(fmtDate(a.date))} בשעה ${esc(old)}</small></span></div>
+  <div class="mv-b"><span class="lbl">לאיזה יום</span><div class="mv-days"></div><div class="mv-h"></div></div>
+  <div class="mv-f"><p class="mv-n"></p><button type="button" class="svsave" disabled></button></div></div>`;
+  const $q=q=>o.querySelector(q),plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},days=Array.from({length:21},(_,i)=>plus(i));
+  if(!days.includes(ds))days.push(ds);
+  const same=()=>ds===a.date&&hh===old;
+  const paintDays=()=>{$q('.mv-days').innerHTML=days.map(d=>`<button type="button" data-md="${d}" aria-pressed="${d===ds}"><small>${d===plus(0)?'היום':d===plus(1)?'מחר':dnum(d,{weekday:'short'})}</small><b>${dnum(d,{day:'numeric',month:'numeric'})}</b></button>`).join('')};
+  const paint=()=>{
+    const op=(avail[ds]||[]).map(x=>String(x).slice(0,5)),free=l=>[...new Set(l)].sort().filter(x=>!isPastSlot(ds,x)&&!mvBusy(a,ds,x)&&!(ds===a.date&&x===old));
+    const A=free(op),B=free(ALLT.filter(x=>!op.includes(x))),mk=x=>`<button class="slot" type="button" data-mh="${x}" aria-pressed="${x===hh}">${x}</button>`;
+    const cus=hh&&!A.includes(hh)&&!B.includes(hh);
+    $q('.mv-h').innerHTML=(A.length?`<span class="lbl">שעות פתוחות ללקוחות</span><div class="slots">${A.map(mk).join('')}</div>`:'')
+      +(B.length?`<span class="lbl">${A.length?'שעות נוספות':'שעות פנויות'}</span><div class="slots">${B.map(mk).join('')}</div>`:'')
+      +(!A.length&&!B.length?'<p class="mv-no">אין שעות פנויות ביום הזה</p>':'')
+      +`<label class="lbl" for="mvC">שעה אחרת</label><input class="ctl" id="mvC" type="time" step="300" value="${cus?hh:''}">`;
+    foot();
+  };
+  const foot=()=>{const b=$q('.svsave');b.disabled=!hh||sending;
+    b.textContent=sending?'מזיז את התור…':hh?`הזזה ל${ds===plus(0)?'היום':ds===plus(1)?'מחר':dnum(ds,{weekday:'long'})+' '+dnum(ds,{day:'numeric',month:'numeric'})}, ${hh}`:'בחרו שעה';
+    $q('.mv-n').textContent=a.phone?'הלקוח יקבל הודעה עם השעה החדשה':'לתור הזה אין מספר טלפון, אז לא תישלח הודעה ללקוח'};
+  const key=e=>{if(e.key==='Escape')done()},done=()=>{if(sending)return;removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
+  o.addEventListener('click',async e=>{
+    if(e.target.closest('.svsh-bg,.svsh-x'))return done();
+    if(sending)return;
+    const d=e.target.closest('[data-md]'),h=e.target.closest('[data-mh]');
+    if(d){ds=d.dataset.md;hh='';o.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed',x===d));return paint()}
+    if(h){hh=h.dataset.mh;$q('#mvC').value='';o.querySelectorAll('[data-mh]').forEach(x=>x.setAttribute('aria-pressed',x===h));return foot()}
+    if(!e.target.closest('.svsave')||!hh)return;
+    if(same())return toast('זו השעה הנוכחית של התור');
+    if(isPastSlot(ds,hh))return toast('השעה הזו כבר עברה, בחרו שעה אחרת');
+    if(mvBusy(a,ds,hh)){hh='';paint();return toast('השעה הזו תפוסה, בחרו שעה אחרת')}
+    sending=true;foot();
+    const {error}=await sb.moveAppt(a,ds,hh);sending=false;
+    if(error){
+      const c=error.code;console.warn('move',error);
+      if(c==='23505'){takenSlots.push({date:ds,time:hh,appt:'?'});hh='';paint();return toast('השעה הזו נתפסה עכשיו, בחרו שעה אחרת')}
+      if(c==='gone'||c==='changed'){done();toast(c==='gone'?'התור כבר בוטל':'התור כבר הוזז');return refreshData().then(renderAdmin).catch(()=>{})}
+      foot();return toast(navigator.onLine?'ההזזה לא הצליחה, נסו שוב':'אין אינטרנט, התור לא הוזז');
+    }
+    takenSlots=takenSlots.filter(x=>!(x.appt?String(x.appt)===String(a.id):x.date===a.date&&x.time===a.time));takenSlots.push({date:ds,time:hh,appt:String(a.id),min:apptDur(a)});
+    const cur=appts.find(x=>String(x.id)===String(a.id))||a;cur.date=ds;cur.time=hh;
+    done();renderAdmin();toast('התור הוזז ל־'+hh);
+  });
+  o.addEventListener('input',e=>{if(e.target.id!=='mvC')return;hh=/^\d\d:\d\d/.test(e.target.value)?e.target.value.slice(0,5):'';o.querySelectorAll('[data-mh]').forEach(x=>x.setAttribute('aria-pressed','false'));foot()});
+  paintDays();paint();addEventListener('keydown',key);document.body.appendChild(o);
+  const on=$q('[data-md][aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+  $q('.svsh-p').focus({preventScroll:true});
+}
 function apptsTab(up,td,t){
   if(st.hist)return histView(t);
   const wl=waitlist.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2602,7 +2679,7 @@ function apptsTab(up,td,t){
     if(a.date!==last){last=a.date;const dd=Math.round((new Date(a.date+'T00:00')-new Date(t+'T00:00'))/864e5);
       h+=`<div class="dh${dd===0?' td':''}"><b>${dd===0?'היום':dd===1?'מחר':dnum(a.date,{weekday:'long'})}</b><span>${dnum(a.date,{day:'numeric',month:'long'})}</span></div>`}
     const ip=a.date===t&&stM(a)<=nowM()&&enM(a)>nowM(),dn=false,nx=a===nxA;
-    h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
+    h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}${isPastSlot(a.date,a.time)?'':`<button type="button" class="mvb" data-act="mv" data-id="${a.id}">${MV_IC}<span>הזזת התור</span></button>`}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${a.id}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${a.id}">אישור ביטול</button></div>`:''}</div>`;
   });
   if(wl.length){
     h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=wlFree(w);
@@ -2866,6 +2943,7 @@ $('#admin').addEventListener('click',async e=>{
     if(ap)notify('cancelled',ap);
     toast('התור בוטל');
   }
+  if(a==='mv'){const ap=appts.find(x=>String(x.id)===b.dataset.id);if(ap)mvOpen(ap);return}
   if(a==='mprod'){
     const id=String(b.dataset.id),on=st.mProds.map(String).includes(id);
     st.mProds=on?st.mProds.filter(x=>String(x)!==id):[...st.mProds,id];
@@ -6575,6 +6653,22 @@ html[data-theme=light] .no-ap>i{color:rgb(var(--kt));background:linear-gradient(
 /* ביטול תורים */
 .sg .cxseg button{min-height:44px;font-size:13.5px;white-space:nowrap}
 .cx-n{margin:-3px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--muted)}
+/* הזזת תור */
+.mvb{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--text);background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
+.mvb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mvb:active{transform:scale(.97)}
+.mvb{white-space:nowrap}.mvb svg{flex:none}@media(max-width:350px){.mvb{padding:0 8px;gap:4px;font-size:12px}}
+:is(.mvb,.mv-days button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-theme=light] .mvb{background:linear-gradient(155deg,#fff,rgba(255,255,255,.6));border-color:rgba(20,19,19,.14);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(30,28,26,.07)}
+#mvS .svsh-p{outline:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}#mvS .svsh-p>*{flex:none}#mvS .have-ap{margin:8px 0 4px}
+#mvS .svsh-p>.mv-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px 14px}
+#mvS .lbl{margin:14px 2px 8px}#mvS .slots{gap:9px}#mvS .slot{padding:12px 0}
+.mv-days{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none;margin:0 -20px;padding:2px 20px}.mv-days::-webkit-scrollbar{display:none}
+.mv-days button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-width:58px;padding:9px 8px;border-radius:16px;display:grid;gap:2px;justify-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);-webkit-tap-highlight-color:transparent}
+.mv-days small{font-size:12px;color:var(--muted)}.mv-days b{font-size:15.5px}
+.mv-days button[aria-pressed=true]{border-color:rgb(var(--ac));background:rgba(var(--ac),.2);box-shadow:0 0 0 1px rgb(var(--ac))}
+html[data-theme=light] .mv-days button{background:rgba(255,255,255,.8);border-color:rgba(20,19,19,.12)}
+html[data-theme=light] .mv-days button[aria-pressed=true]{background:rgba(var(--kt),.08);border-color:rgb(var(--kt));box-shadow:0 0 0 1px rgb(var(--kt))}
+.mv-f{margin:0 -20px;padding:10px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(128,128,128,.2)}.mv-n{margin:0 0 9px;text-align:center;font-size:13.5px;color:var(--muted)}.mv-no{margin:18px 0 4px;text-align:center;color:var(--muted)}
 #cxS .svsh-p{outline:0}#cxS .have-ap{margin:12px 0 0}.cx-p{margin:16px 4px 18px;font-size:15px;line-height:1.6}
 </style>
 <style id="gateCss">
