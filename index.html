@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='6464146bab';
+  var APP_VER='38c952c0cc';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:6464146bab */
+/* APPVER_TAG:38c952c0cc */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2343,6 +2343,7 @@ function haveHtml(){const l=haveAp();if(!l.length)return'';const a=l[0];
 const termsAsk=()=>!(biz&&biz.termsAsk===false);
 $('#confirm').onclick=()=>{if(termsAsk()||haveAp().length)termsOpen('',()=>{if(!st.date||!st.time||$('#confirm').disabled){renderBook();return toast('השעה השתנתה, בחרו שעה שוב')}bookNow()});else bookNow()};
 async function bookNow(){
+  if(isBlk())return;
   const s=SERVICES[st.svc],btn=$('#confirm');btn.disabled=true;
   const it=cartItems(),q=st.qty||1;
   const ts=(st.times&&st.times.length?st.times:[st.time]).slice(0,q);
@@ -2725,7 +2726,7 @@ const US_IC={users:usi('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.
  warn:usi('<path d="M12 4.500 3.500 19.500h17z"/><path d="M12 10v4.200M12 16.900v.1"/>'),ok:usi('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
  trash:usi('<path d="M4.500 7h15M9.500 7V4.800h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.200 10.800v5M13.800 10.800v5"/>'),lock:usi('<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>'),msg:usi('<path d="M4.500 5.500h15v11h-9l-4 3.500v-3.500h-2z"/>')};
 const US_P={
- blocked:['חסום','המשתמש לא יכול להיכנס לאפליקציה. אפשר לבטל את החסימה כאן למטה.'],
+ blocked:['חסום','במקום האפליקציה הוא רואה "המשתמש נחסם על ידי מנהל". אפשר לבטל את החסימה כאן למטה.'],
  no_login:['אין אפשרות כניסה','נשארו פרטים, אבל אין חשבון פעיל. כדאי למחוק, ואם זה לקוח אמיתי הוא יכול להירשם מחדש.'],
  no_profile:['חסרים פרטים','החשבון קיים בלי שם וטלפון. כדאי למחוק, והלקוח יירשם מחדש.'],
  bad_phone:['טלפון לא תקין','בלי מספר תקין הוא לא יכול לקבל הודעות או לקבוע תור.'],
@@ -2788,7 +2789,7 @@ function usOpen(u){
     if(a==='back')return main();
     if(a==='check'){const c=o.querySelector('#usCk');busy=true;c.textContent='בודק…';try{const r=await usPost('check',{phone:u.phone});c.textContent=r.exists?'יש וואטסאפ פעיל במספר הזה':'אין וואטסאפ במספר הזה, ולכן הוא לא מקבל קודים והודעות'}catch(x){c.textContent=usErr(x)}busy=false;return}
     if(a==='block'){if(blk())return run(b,'רגע…',async()=>{await usPost('block',{id:u.id,on:false});u.problems=u.problems.filter(x=>x!=='blocked');main();usDraw();toast('החסימה בוטלה')});
-      return ask('לחסום את '+first+'?','<p>הוא לא יוכל להיכנס לאפליקציה ולקבוע תורים. התורים הקיימים שלו נשארים, ואפשר לבטל את החסימה בכל רגע.</p>','כן, לחסום','blockOk')}
+      return ask('לחסום את '+first+'?','<p>הוא יראה את ההודעה "המשתמש נחסם על ידי מנהל" עם כפתור התנתקות, ולא יוכל להשתמש באפליקציה או לקבל הודעות כלליות.</p><p>התורים הקיימים שלו נשארים, ואפשר לבטל את החסימה בכל רגע.</p>','כן, לחסום','blockOk')}
     if(a==='blockOk')return run(b,'חוסם…',async()=>{await usPost('block',{id:u.id,on:true});u.problems=['blocked',...u.problems.filter(x=>x!=='blocked')];main();usDraw();toast('המשתמש נחסם')});
     if(a==='del')return ask('למחוק את '+first+'?',`<p>אי אפשר לשחזר את החשבון אחרי המחיקה.</p><ul><li>נמחקים: פרטי החשבון, הסיסמה, ההתראות ורשימת ההמתנה</li>${u.future?`<li><b>${u.future===1?'התור העתידי שלו יבוטל':u.future+' התורים העתידיים שלו יבוטלו'}</b>, והוא יקבל על זה הודעה</li>`:''}<li>נשארים: תורים שכבר היו, כדי שההכנסות לא ישתנו, והביקורת שכתב</li></ul>`,'כן, למחוק לצמיתות','delOk',true);
     if(a==='delOk')return run(b,'מוחק…',async()=>{await usPost('delete',{id:u.id});if(usD)usD.users=usD.users.filter(x=>x.id!==u.id);custList=null;busy=false;done();usDraw();toast('המשתמש נמחק');if(u.future)refreshData(true).then(()=>{if(st.view==='admin'&&st.tab==='appts')renderAdmin()}).catch(()=>{})});
@@ -2802,7 +2803,31 @@ $('#admin').addEventListener('click',async e=>{const b=e.target.closest('[data-u
   if(a==='open'){const u=usD&&usD.users.find(x=>x.id===b.dataset.id);if(u)usOpen(u);return}
   if(a==='forget'){const p=b.dataset.p;b.disabled=true;try{await usPost('forget',{phone:p});usD.stuck=usD.stuck.filter(x=>x.phone!==p);usDraw()}catch(x){b.disabled=false;toast(usErr(x))}}
 });
-/* חשבון שנמחק או נחסם: יוצאים ממנו גם בטלפון של הלקוח */
+/* לקוח חסום נשאר מחובר, ובמקום האפליקציה רואה הודעה וכפתור התנתקות. ביטול החסימה מחזיר אותו מיד */
+let _blkOff=null,_blkId='';
+const isBlk=()=>!!document.getElementById('blkS');
+function blkShow(on){
+  let o=document.getElementById('blkS');const app=document.getElementById('app');
+  if(!on){if(o)o.remove();app.inert=false;document.documentElement.classList.remove('blk');return}
+  if(o)return;
+  document.querySelectorAll('body>.svsh').forEach(e=>e.remove());
+  o=document.createElement('div');o.id='blkS';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','blkT');o.setAttribute('aria-describedby','blkP');
+  o.innerHTML=`<div class="blk-c" tabindex="-1"><span class="blk-i">${US_IC.lock}</span><h2 id="blkT">המשתמש נחסם על ידי מנהל</h2><p id="blkP">אי אפשר להשתמש באפליקציה כרגע. לשאלות אפשר לפנות למספרה.</p><button type="button" class="svsave">התנתקות</button></div>`;
+  o.querySelector('button').onclick=()=>logout();
+  document.body.appendChild(o);app.inert=true;document.documentElement.classList.add('blk');o.querySelector('.blk-c').focus({preventScroll:true});
+}
+function blkStop(){if(_blkOff)_blkOff();_blkOff=null;_blkId='';blkShow(false)}
+function blkWatch(id){
+  if(_blkId===id)return;blkStop();_blkId=id;
+  let was=false;try{was=localStorage.getItem('blk')===id}catch(e){}if(was)blkShow(true);
+  try{_blkOff=firebase.firestore().collection('profiles').doc(id).onSnapshot(d=>{
+    if(!user||user.id!==id||(d.metadata&&d.metadata.fromCache&&!d.exists))return;
+    const x=d.exists?d.data():{},b=x.blocked===true&&x.role!=='admin';
+    try{b?localStorage.setItem('blk',id):localStorage.removeItem('blk')}catch(e){}
+    if(b!==isBlk()){blkShow(b);if(!b)toast('החסימה בוטלה, אפשר להמשיך')}
+  },e=>console.warn('blk',e.code))}catch(e){console.warn('blk',e)}
+}
+/* חשבון שנמחק: יוצאים ממנו גם בטלפון של הלקוח */
 let _alAt=0;
 async function accLive(){
   if(!user||document.hidden||Date.now()-_alAt<5*60e3)return;_alAt=Date.now();
@@ -3196,7 +3221,7 @@ function setAuthMode(m){
   $('#authErr').textContent='';
 }
 function askOut(){if(confirm('בטוחים שרוצים להתנתק?'))logout()}
-async function logout(){try{pushLogout();setTimeout(paintPushCard,300)}catch(e){}pwClear();
+async function logout(){try{localStorage.removeItem('blk');blkStop()}catch(e){}try{pushLogout();setTimeout(paintPushCard,300)}catch(e){}pwClear();
   try{localStorage.removeItem('prof');localStorage.removeItem('hadLogin')}catch(e){}
   try{if(sb)await sb.auth.signOut()}catch(e){}
   try{if(user)localStorage.removeItem('dc_'+user.id)}catch(e){}_rdAt=0;
@@ -3209,6 +3234,7 @@ async function enter(u){try{localStorage.setItem('hadLogin','1')}catch(e){}try{p
   // Never trust a cached admin flag. Fetch the role from Supabase on every login.
   user={id:u.id,name:(u.user_metadata&&u.user_metadata.name)||'',phone:(u.user_metadata&&u.user_metadata.phone)||''};
   try{const cc=JSON.parse(localStorage.getItem('dc_'+u.id)||'null');if(cc){appts=dropGone(cc.a||[]);blocks=cc.b||[];takenSlots=cc.t||[];waitlist=cc.w||[];reviews=cc.rv||[]}}catch(e){}
+  blkWatch(u.id);
   maybeOnb(u.id);
   setRole(false);$('#aPass').value='';go('home');
   if(c)user={id:u.id,name:c.name,phone:c.phone};
@@ -6768,6 +6794,16 @@ html[data-theme=light] .us-w:not(.i):not(.g){border-color:rgba(179,52,31,.25);ba
 html[data-theme] body:not(#_):not(#_):not(#_) #usS .svsh-p .svsave.us-red{color:#fff!important;background:linear-gradient(170deg,#d1452c,#a32c18)!important;border-color:rgba(255,255,255,.25)!important}
 .us-back{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:46px;margin-top:6px;text-align:center;font-weight:600;color:var(--muted)}
 :is(.us-r,.us-f button,.us-a>*,.us-d>*,.us-back):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* מסך משתמש חסום */
+#mvS,#usS,#blkS{--ac:var(--a,245,154,46)}.blk-c{outline:0}
+#blkS{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;padding:24px;overscroll-behavior:contain;background:radial-gradient(80% 45% at 80% 0,rgba(var(--ac),.28),transparent 70%),#0f0f0f;color:var(--text)}
+html[data-theme=light] #blkS{background:radial-gradient(75% 42% at 100% 0,rgba(190,192,200,.55),transparent 72%),radial-gradient(75% 42% at 0 100%,rgba(172,190,222,.4),transparent 72%),#f6f5f3}
+html.blk,html.blk body{overflow:hidden}
+.blk-c{width:min(100%,350px);box-sizing:border-box;padding:32px 24px 24px;border-radius:32px;text-align:center;background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 30px 60px -20px rgba(0,0,0,.5)}
+html[data-theme=light] .blk-c{background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(255,255,255,.6));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 26px 50px -18px rgba(30,28,26,.25)}
+.blk-i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24)}html[data-theme=light] .blk-i{background:linear-gradient(150deg,#fff,rgba(20,19,19,.06));border-color:rgba(20,19,19,.1)}
+.blk-i svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.blk-c h2{margin:0;font-size:22px;line-height:1.3;text-wrap:balance}.blk-c p{margin:10px 0 22px;font-size:15.5px;line-height:1.55;color:var(--muted)}
 /* הזזת תור */
 .mvb{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--text);background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
 .mvb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mvb:active{transform:scale(.97)}
