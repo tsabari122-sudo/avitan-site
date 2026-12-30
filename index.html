@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='0fab833869';
+  var APP_VER='6464146bab';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:0fab833869 */
+/* APPVER_TAG:6464146bab */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1957,6 +1957,7 @@ const sb=(()=>{
     const c=(e&&e.code)||'';
     const m=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Invalid login credentials'
       :/email-already-in-use/.test(c)?'User already registered'
+      :/user-disabled/.test(c)?'החשבון חסום. אפשר לפנות למספרה'
       :/too-many-requests/.test(c)?'rate limit'
       :/invalid-email/.test(c)?'invalid email'
       :/weak-password/.test(c)?'הסיסמה חלשה מדי'
@@ -2146,8 +2147,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-30a',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>','הזזת תור בלחיצה','בכל תור יש עכשיו כפתור "הזזת התור". בוחרים יום ושעה, והלקוח מקבל הודעה עם השעה החדשה','admin']
+const WN={id:'2026-12-30b',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.700 3-5.500 6.200-5.500s5.700 1.800 6.200 5.500"/><path d="M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.6 3.400 2.300 3.700 5.200"/></svg>','ניהול לקוחות','רואים מי רשום ולמי יש בעיה, ואפשר לחסום או למחוק משתמש. בניהול, תחת "לקוחות"','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2718,6 +2719,97 @@ function availTab(){
 }
 $('#admin').addEventListener('change',e=>{if(e.target.id!=='mzFrom')return;const nb={...biz,motz:{on:true,from:e.target.value}};if(!putChk('biz',nb))return toast(NOSPACE);biz=nb;e.target.blur();renderAdmin();toast('מוצאי שבת מתחיל ב־'+motz().from)});
 
+/* ===== לקוחות: רשימה, זיהוי בעיות, חסימה ומחיקה (הבוט מבצע, רק מנהל מורשה) ===== */
+const usi=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const US_IC={users:usi('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.700 3-5.500 6.200-5.500s5.700 1.800 6.200 5.500"/><path d="M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.6 3.400 2.300 3.700 5.200"/>'),
+ warn:usi('<path d="M12 4.500 3.500 19.500h17z"/><path d="M12 10v4.200M12 16.900v.1"/>'),ok:usi('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+ trash:usi('<path d="M4.500 7h15M9.500 7V4.800h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.200 10.800v5M13.800 10.800v5"/>'),lock:usi('<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>'),msg:usi('<path d="M4.500 5.500h15v11h-9l-4 3.500v-3.500h-2z"/>')};
+const US_P={
+ blocked:['חסום','המשתמש לא יכול להיכנס לאפליקציה. אפשר לבטל את החסימה כאן למטה.'],
+ no_login:['אין אפשרות כניסה','נשארו פרטים, אבל אין חשבון פעיל. כדאי למחוק, ואם זה לקוח אמיתי הוא יכול להירשם מחדש.'],
+ no_profile:['חסרים פרטים','החשבון קיים בלי שם וטלפון. כדאי למחוק, והלקוח יירשם מחדש.'],
+ bad_phone:['טלפון לא תקין','בלי מספר תקין הוא לא יכול לקבל הודעות או לקבוע תור.'],
+ phone_mismatch:['הטלפון לא תואם','המספר בפרטים שונה מהמספר שאיתו הוא נכנס.'],
+ duplicate:['חשבון כפול','יש עוד חשבון פעיל עם אותו מספר.'],
+ no_name:['אין שם','הלקוח רשום בלי שם.']};
+const US_W={not_whatsapp:'אין וואטסאפ במספר הזה, ולכן הקוד לא נשלח',bot_offline:'הבוט היה מנותק ולא נשלח קוד',send_failed:'שליחת הקוד נכשלה',bad_code:'הקוד שהוקלד היה שגוי',code_sent:'נשלח קוד, אבל התהליך לא הסתיים'};
+const US_E={offline:'הבוט לא זמין כרגע',bot_offline:'וואטסאפ מנותק כרגע, אי אפשר לבדוק',auth:'צריך להתחבר מחדש',forbidden:'אין הרשאת מנהל',is_admin:'אי אפשר לבצע את זה על חשבון של מנהל',self:'אי אפשר לבצע את זה על החשבון שלך',gone:'החשבון כבר לא קיים',bad_phone:'המספר לא תקין',not_found:'הבוט עוד מתעדכן, נסו בעוד 2 דקות'};
+const usErr=e=>US_E[e&&e.message]||(/fetch|network|load failed/i.test(String(e&&e.message))?US_E.offline:'משהו השתבש, נסו שוב');
+let usD=null,usBusy=false,usFail='',usAt=0;
+const usPost=async(p,b)=>pushPost('/users/'+p,{token:await idTok(),...b});
+async function usLoad(){
+  if(usBusy)return;usBusy=true;usFail='';usDraw();
+  try{const d=await usPost('list',{});d.users.sort((a,b)=>(b.problems.length>0)-(a.problems.length>0)||b.created-a.created);usD=d;usAt=Date.now()}catch(e){usFail=usErr(e)}
+  usBusy=false;usDraw();
+}
+const usAgo=t=>{if(!t)return 'לא ידוע';const d=Math.floor((Date.now()-t)/864e5);return d<1?'היום':d===1?'אתמול':d<30?'לפני '+d+' ימים':new Date(t).toLocaleDateString('he-IL')};
+const usAv=n=>esc(String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'?');
+function usersTab(){
+  setTimeout(()=>{if((!usD||Date.now()-usAt>60000)&&!usBusy&&!usFail)usLoad()},0);
+  return `<div id="usBox"><input class="ctl" id="usQ" type="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off" value="${esc(st.usQ||'')}" aria-label="חיפוש לקוח"><div id="usL">${usList()}</div></div>`;
+}
+function usDraw(){const b=document.getElementById('usL');if(b)b.innerHTML=usList()}
+function usList(){
+  if(!usD)return usFail?`<div class="empty us-m"><p>${esc(usFail)}</p><button type="button" class="svsave" data-us="load">לנסות שוב</button></div>`:'<div class="empty us-m"><p class="muted">טוען את הלקוחות…</p></div>';
+  const q=(st.usQ||'').trim(),qd=q.replace(/\D/g,''),f=st.usF||'all',cu=usD.users.filter(u=>u.role!=='admin'||!u.login),ad=usD.users.filter(u=>u.role==='admin'&&u.login);
+  const bad=cu.filter(u=>u.problems.length),np=cu.filter(u=>u.login&&!u.push),hit=u=>!q||String(u.name).includes(q)||(qd.length>=3&&u.phone.includes(qd));
+  const L=(f==='bad'?bad:f==='np'?np:cu).filter(hit),S=usD.stuck.filter(x=>!q||(qd.length>=3&&x.phone.includes(qd)));
+  const chip=(k,n,c)=>`<button type="button" data-us="f" data-v="${k}" aria-pressed="${f===k}">${n}<b>${c}</b></button>`;
+  const row=u=>`<button type="button" class="us-r" data-us="open" data-id="${esc(u.id)}"><span class="us-av">${usAv(u.name)}</span><span class="us-t"><b>${esc(u.name||'בלי שם')}</b><small>${esc(u.phone||'בלי טלפון')}</small></span>${u.problems.length?`<span class="us-b bad">${esc((US_P[u.problems[0]]||['בעיה'])[0])}</span>`:u.role!=='admin'&&!u.push?'<span class="us-b">בלי התראות</span>':''}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button>`;
+  let h=`<div class="us-f" role="group" aria-label="סינון">${chip('all','הכל',cu.length)}${chip('bad','עם בעיה',bad.length+usD.stuck.length)}${chip('np','בלי התראות',np.length)}</div>`;
+  if(usFail)h+=`<p class="us-n">${esc(usFail)}. מוצגת הרשימה האחרונה.</p>`;
+  if(!usD.wa)h+=`<div class="us-w">${US_IC.warn}<span><b>וואטסאפ מנותק כרגע</b><small>לקוחות חדשים לא יכולים לקבל קוד ולהירשם עד שהבוט יתחבר</small></span></div>`;
+  if(f!=='np'&&S.length)h+=`<h3 class="us-h">נתקעו בכניסה</h3><div class="us-c">${S.map(x=>`<div class="us-r"><span class="us-av w">${US_IC.warn}</span><span class="us-t"><b dir="ltr">${esc(x.phone)}</b><small>${x.kind==='reset'?'איפוס סיסמה: ':'הרשמה: '}${esc(US_W[x.why]||'לא הסתיימה')} · ${usAgo(x.at)}</small></span><a class="ib" href="https://wa.me/${wa(x.phone)}" target="_blank" rel="noopener" aria-label="וואטסאפ">${IC.wa}</a><button type="button" class="ib" data-us="forget" data-p="${esc(x.phone)}" aria-label="טופל, להסיר מהרשימה">${US_IC.ok}</button></div>`).join('')}</div>`;
+  h+=L.length?`<h3 class="us-h">${f==='bad'?'חשבונות עם בעיה':'לקוחות'}</h3><div class="us-c">${L.map(row).join('')}</div>`:(f!=='np'&&S.length)?'':`<div class="empty us-m"><p>${q?'לא נמצא לקוח כזה':f==='bad'?'אין לקוחות עם בעיה':f==='np'?'כל הלקוחות אישרו התראות':'עדיין אין לקוחות רשומים'}</p></div>`;
+  if(f==='all'&&ad.filter(hit).length)h+=`<h3 class="us-h">מנהלים</h3><div class="us-c">${ad.filter(hit).map(row).join('')}</div>`;
+  return h;
+}
+function usOpen(u){
+  if(document.getElementById('usS'))return;
+  const back=document.activeElement,o=document.createElement('div'),adm=u.role==='admin'&&u.login,first=esc(String(u.name||'הלקוח').trim().split(/\s+/)[0]);let busy=false;
+  o.id='usS';o.className='svsh';
+  const dt=x=>x?esc(dnum(x.date,{day:'numeric',month:'numeric'}))+' '+esc(String(x.time).slice(0,5)):'—',blk=()=>u.problems.includes('blocked');
+  const P=()=>u.problems.map(k=>US_P[k]?`<div class="us-w">${US_IC.warn}<span><b>${US_P[k][0]}</b><small>${US_P[k][1]}</small></span></div>`:'').join('')
+    +(!u.push&&!adm&&u.login?`<div class="us-w i">${IC.bell}<span><b>לא אישר התראות</b><small>הודעות אישיות יגיעו אליו בוואטסאפ. הודעות לכל הלקוחות (כמו "התפנה תור") לא יגיעו.</small></span></div>`:'')
+    +(u.noshow?`<div class="us-w i">${US_IC.warn}<span><b>לא הגיע ${u.noshow===1?'פעם אחת':u.noshow+' פעמים'}</b><small>לפי מה שסימנת בבוט</small></span></div>`:'')
+    +(!u.problems.length&&(u.push||adm)&&!u.noshow?`<div class="us-w g">${US_IC.ok}<span><b>הכל תקין</b><small>החשבון פעיל${u.push?' וההתראות עובדות':''}</small></span></div>`:'');
+  const main=()=>{o.querySelector('.us-x').innerHTML=`<div class="us-s"><div><b>${u.visits}</b><span>ביקורים</span></div><div><b>${dt(u.next[0])}</b><span>התור הבא</span></div><div><b>${usAgo(u.seen)}</b><span>נכנס לאחרונה</span></div></div>
+    <div class="us-p">${P()}</div><p class="us-n">${u.created?'הצטרף '+usAgo(u.created):''}${u.last?' · ביקור אחרון '+dt(u.last):''}${u.wait?' · ברשימת המתנה':''}</p>
+    ${u.phone?`<div class="us-a"><a href="tel:${tel(u.phone)}">${IC.call}<span>התקשרות</span></a><a href="https://wa.me/${wa(u.phone)}" target="_blank" rel="noopener">${IC.wa}<span>וואטסאפ</span></a><button type="button" data-u="check">${US_IC.ok}<span>בדיקת וואטסאפ</span></button></div><p class="us-n" id="usCk" role="status"></p>`:''}
+    ${adm?'<p class="us-n">זה חשבון של מנהל, לכן אי אפשר לחסום או למחוק אותו מכאן.</p>':`<div class="us-d">${u.login?`<button type="button" data-u="block">${US_IC.lock}<span>${blk()?'ביטול החסימה':'חסימת המשתמש'}</span></button>`:''}<button type="button" class="r" data-u="del">${US_IC.trash}<span>מחיקת המשתמש</span></button></div>`}`};
+  const ask=(t,p,b,k,red)=>{o.querySelector('.us-x').innerHTML=`<div class="us-q"><b>${t}</b>${p}</div><button type="button" class="svsave${red?' us-red':''}" data-u="${k}">${b}</button><button type="button" class="us-back" data-u="back">חזרה</button>`};
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="usT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><span class="us-hd"><span class="us-av">${usAv(u.name)}</span><span class="us-t"><b id="usT">${esc(u.name||'בלי שם')}</b><small>${esc(u.phone||'בלי טלפון')}</small></span></span><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="us-x"></div></div>`;
+  main();
+  const key=e=>{if(e.key==='Escape')done()},done=()=>{if(busy)return;removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
+  const run=async(b,txt,fn)=>{if(busy)return;busy=true;const t=b.textContent;b.disabled=true;b.textContent=txt;try{await fn()}catch(e){if(e.message==='gone'){busy=false;done();usLoad()}else{b.disabled=false;b.textContent=t}toast(usErr(e))}busy=false};
+  o.addEventListener('click',async e=>{
+    if(e.target.closest('.svsh-bg,.svsh-x'))return done();
+    const b=e.target.closest('[data-u]');if(!b||busy)return;const a=b.dataset.u;
+    if(a==='back')return main();
+    if(a==='check'){const c=o.querySelector('#usCk');busy=true;c.textContent='בודק…';try{const r=await usPost('check',{phone:u.phone});c.textContent=r.exists?'יש וואטסאפ פעיל במספר הזה':'אין וואטסאפ במספר הזה, ולכן הוא לא מקבל קודים והודעות'}catch(x){c.textContent=usErr(x)}busy=false;return}
+    if(a==='block'){if(blk())return run(b,'רגע…',async()=>{await usPost('block',{id:u.id,on:false});u.problems=u.problems.filter(x=>x!=='blocked');main();usDraw();toast('החסימה בוטלה')});
+      return ask('לחסום את '+first+'?','<p>הוא לא יוכל להיכנס לאפליקציה ולקבוע תורים. התורים הקיימים שלו נשארים, ואפשר לבטל את החסימה בכל רגע.</p>','כן, לחסום','blockOk')}
+    if(a==='blockOk')return run(b,'חוסם…',async()=>{await usPost('block',{id:u.id,on:true});u.problems=['blocked',...u.problems.filter(x=>x!=='blocked')];main();usDraw();toast('המשתמש נחסם')});
+    if(a==='del')return ask('למחוק את '+first+'?',`<p>אי אפשר לשחזר את החשבון אחרי המחיקה.</p><ul><li>נמחקים: פרטי החשבון, הסיסמה, ההתראות ורשימת ההמתנה</li>${u.future?`<li><b>${u.future===1?'התור העתידי שלו יבוטל':u.future+' התורים העתידיים שלו יבוטלו'}</b>, והוא יקבל על זה הודעה</li>`:''}<li>נשארים: תורים שכבר היו, כדי שההכנסות לא ישתנו, והביקורת שכתב</li></ul>`,'כן, למחוק לצמיתות','delOk',true);
+    if(a==='delOk')return run(b,'מוחק…',async()=>{await usPost('delete',{id:u.id});if(usD)usD.users=usD.users.filter(x=>x.id!==u.id);custList=null;busy=false;done();usDraw();toast('המשתמש נמחק');if(u.future)refreshData(true).then(()=>{if(st.view==='admin'&&st.tab==='appts')renderAdmin()}).catch(()=>{})});
+  });
+  addEventListener('keydown',key);document.body.appendChild(o);o.querySelector('.svsh-p').focus({preventScroll:true});
+}
+$('#admin').addEventListener('input',e=>{if(e.target.id==='usQ'){st.usQ=e.target.value;usDraw()}});
+$('#admin').addEventListener('click',async e=>{const b=e.target.closest('[data-us]');if(!b)return;const a=b.dataset.us;
+  if(a==='load')return usLoad();
+  if(a==='f'){st.usF=b.dataset.v;return usDraw()}
+  if(a==='open'){const u=usD&&usD.users.find(x=>x.id===b.dataset.id);if(u)usOpen(u);return}
+  if(a==='forget'){const p=b.dataset.p;b.disabled=true;try{await usPost('forget',{phone:p});usD.stuck=usD.stuck.filter(x=>x.phone!==p);usDraw()}catch(x){b.disabled=false;toast(usErr(x))}}
+});
+/* חשבון שנמחק או נחסם: יוצאים ממנו גם בטלפון של הלקוח */
+let _alAt=0;
+async function accLive(){
+  if(!user||document.hidden||Date.now()-_alAt<5*60e3)return;_alAt=Date.now();
+  try{const c=firebase.auth().currentUser;if(c)await c.reload()}catch(e){
+    if(/user-not-found|user-disabled|user-token-expired/.test((e&&e.code)||'')){const off=/disabled/.test(e.code);await logout();toast(off?'החשבון חסום. אפשר לפנות למספרה':'החשבון לא פעיל. אפשר להתחבר או להירשם מחדש')}}
+}
+document.addEventListener('visibilitychange',()=>setTimeout(accLive,1500));setInterval(accLive,60e3);
 function moreTab(){
   const subs={
     svc:['טיפולים ומחירים',IC.svc,'טיפולים',SERVICES.length],
@@ -2725,6 +2817,7 @@ function moreTab(){
     prods:['קטלוג מוצרים',IC.bag,'מוצרים',prods.length],
     gal:['גלריה',IC.img,'תמונות',gal.length],
     osp:['שליחת הודעות',IC.bell,'וואטסאפ או התראה, לכולם או ללקוח מסוים'],
+    users:['לקוחות',US_IC.users,'מי רשום, למי יש בעיה, חסימה ומחיקה'],
     look:['מראה האפליקציה',IC.pal,'תצוגה כהה או בהירה'],
     set:['הגדרות',MI.set,'פרטי המספרה, פרופיל והתראות']
   };
@@ -2733,8 +2826,8 @@ function moreTab(){
     const t0=iso(new Date()),hm0=x=>String(x||'').padStart(5,'0'),nowHM0=new Date().toTimeString().slice(0,5);
     const up0=appts.filter(a=>a.date>=t0).sort(byTime),td0=up0.filter(a=>a.date===t0),nx0=td0.find(a=>stM(a)>=nowM()),done0=td0.filter(a=>enM(a)<=nowM()).length,rq0=up0.filter(a=>a.creq).length;
     const hero=`<div class="dash mhero"><div class="dtop"><div class="dmoney"><span>תורים היום</span><b>${td0.length}</b></div><div class="dnext">${nx0?`<small>התור הבא</small><strong>${esc(nx0.time)}</strong><em>${esc(nx0.name)}</em>`:`<small>${td0.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td0.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div><div class="dfoot"><div><b>${done0}</b><span>כבר עברו</span></div><div><b>${up0.length}</b><span>תורים קרובים</span></div><div${rq0?' class="warn"':''}><b>${rq0}</b><span>בקשות ביטול</span></div></div></div>`;
-    const order=['svc','prods','gal','ads','look','set','osp'];
-    const tiles=order.map(k=>{const [n,i,s,c]=subs[k],w=k==='osp';
+    const order=['svc','prods','gal','ads','look','set','users','osp'];
+    const tiles=order.map(k=>{const [n,i,s,c]=subs[k],w=k==='osp'||k==='users';
       return `<button class="mtile${w?' wide':''}" type="button" data-sub="${k}" data-c="${k}"><span class="mtop"><span class="mi">${i}</span>${w?'':(c!==undefined?`<span class="mn">${c}</span>`:'')}</span><span class="mt"><b>${n}</b><small>${s}</small></span>${w?'<span class="ch">‹</span>':''}</button>`}).join('');
     return hero+'<div class="mgrid">'+tiles+(typeof opnLive!=='function'||!opnLive()?'':`<button class="mtile wide" type="button" data-opn data-c="svc"><span class="mtop"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M8.300 7.700 20 18M8.300 16.300 20 6"/></svg></span></span><span class="mt"><b>פתיחה 2027</b><small>כל לקוח חדש גוזר את הסרט עד ה־1 בינואר. לחצו לצפייה</small></span><span class="ch">‹</span></button>`)+'</div>';
   }
@@ -2776,6 +2869,7 @@ function moreTab(){
     h+=prods.length?'<div class="pgrid">'+prods.map(p=>`<div class="appt prow"><div class="ptop"><label class="pph" style="${p.img?`background-image:url(&quot;${p.img}&quot;)`:''}"><input type="file" accept="image/*" data-prep="${p.id}" hidden>${p.img?'':IC.img}<span class="pedit">${p.img?'החלפת תמונה':'הוספת תמונה'}</span></label><div class="pf"><span class="lbl">שם המוצר</span><input class="ctl" data-pk="n" data-pid="${p.id}" value="${esc(p.n||'')}" placeholder="שם המוצר" maxlength="60">${+p.was>0?`<span class="lbl">מחיר רגיל (₪)</span><input class="ctl" data-pk="w" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${p.was}" placeholder="0"><span class="lbl">🏷️ מחיר במבצע (₪)</span><input class="ctl pdsale" data-pk="p" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${+p.p>0&&+p.p<+p.was?p.p:''}" placeholder="למשל ${Math.round(p.was*.8)}">`:`<span class="lbl">מחיר (₪)</span><input class="ctl" data-pk="p" data-pid="${p.id}" type="number" inputmode="decimal" min="0" step="1" value="${+p.p>0?p.p:''}" placeholder="0">`}</div></div>${+p.was>0?`<div class="pdbadge">🏷️ במבצע${+p.p<+p.was?`: ₪${p.p} במקום ₪${p.was} (‎-${Math.round((1-p.p/p.was)*100)}%)`:' — הכניסו מחיר מבצע נמוך מהמחיר הרגיל'}</div>`:''}${(!String(p.n||'').trim()||!(+p.p>0))?'<p class="muted" style="margin-top:10px">לא מוצג ללקוחות עד שמגדירים שם ומחיר</p>':''}<div class="acts"><button class="cancel neutral pdbtn${+p.was>0?' on':''}" type="button" data-act="pDisc" data-id="${p.id}">${+p.was>0?'ביטול הנחה':'🏷️ הנחה'}</button>${p.img?`<button class="cancel neutral" type="button" data-act="delProdImg" data-id="${p.id}">מחיקת תמונה</button>`:''}<button class="cancel" type="button" data-act="delProd" data-id="${p.id}">מחיקת מוצר</button></div></div>`).join('')+'</div>':'<div class="empty" style="margin-top:18px"><p class="muted">אין מוצרים בקטלוג.</p></div>';
   }
   if(st.sub==='osp')h+=pushForm();
+  if(st.sub==='users')h+=usersTab();
   if(st.sub==='look')h+='<div class="appt" style="padding-bottom:18px">'+themeBox()+'</div>';
   if(st.sub==='set'){
     h+=setTab();
@@ -3136,7 +3230,7 @@ async function enter(u){try{localStorage.setItem('hadLogin','1')}catch(e){}try{p
 $('#authTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setAuthMode(b.dataset.m)});
 /* ===== התחברות / הרשמה עם קוד אימות בוואטסאפ (request_otp / verify_otp ב-Supabase) ===== */
 let otpCtx=null,otpTimer=0;
-const authErrMsg=m=>/rate limit/i.test(m)?'יותר מדי ניסיונות התחברות. נסו שוב בעוד כמה דקות':/registered|exists/i.test(m)?'כבר קיים חשבון עם הפרטים האלה, עברו להתחברות':/invalid login/i.test(m)?'הפרטים או הסיסמה שגויים':/invalid/i.test(m)?'כתובת המייל לא תקינה':'שגיאה: '+m;
+const authErrMsg=m=>/חסום/.test(m)?m:/rate limit/i.test(m)?'יותר מדי ניסיונות התחברות. נסו שוב בעוד כמה דקות':/registered|exists/i.test(m)?'כבר קיים חשבון עם הפרטים האלה, עברו להתחברות':/invalid login/i.test(m)?'הפרטים או הסיסמה שגויים':/invalid/i.test(m)?'כתובת המייל לא תקינה':'שגיאה: '+m;
 const otpErrMsg=m=>/too_many/i.test(m)?'ביקשתם יותר מדי קודים. נסו שוב בעוד כמה דקות':/invalid_phone/i.test(m)?'מספר הטלפון לא תקין. צריך מספר נייד שמתחיל ב-05':/not_whatsapp/i.test(m)?'המספר הזה לא רשום בוואטסאפ, לא נוכל לשלוח אליו קוד':/exists/i.test(m)?'כבר קיים חשבון עם המספר הזה, עברו להתחברות':/bot_offline/i.test(m)?'שירות האימות מתעורר, נסו שוב בעוד רגע':'לא הצלחנו לשלוח קוד, נסו שוב';
 async function botPost(path,body){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);
@@ -6650,6 +6744,30 @@ html[data-theme=light] .no-ap>i{color:rgb(var(--kt));background:linear-gradient(
 /* ביטול תורים */
 .sg .cxseg button{min-height:44px;font-size:13.5px;white-space:nowrap}
 .cx-n{margin:-3px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--muted)}
+/* לקוחות */
+#usBox .ctl{margin-bottom:12px}.us-f{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px 4px}.us-f::-webkit-scrollbar{display:none}
+.us-f button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:14px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);-webkit-tap-highlight-color:transparent}
+.us-f b{font-size:13px;opacity:.7}.us-f button[aria-pressed=true]{border-color:rgb(var(--ac));background:rgba(var(--ac),.2);box-shadow:0 0 0 1px rgb(var(--ac))}
+html[data-theme=light] .us-f button{background:rgba(255,255,255,.8);border-color:rgba(20,19,19,.12)}html[data-theme=light] .us-f button[aria-pressed=true]{background:rgba(var(--kt),.08);border-color:rgb(var(--kt));box-shadow:0 0 0 1px rgb(var(--kt))}
+.us-h{margin:20px 2px 9px;font-size:14px;font-weight:700;color:var(--muted)}
+.us-c{border-radius:22px;padding:3px 14px;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html[data-theme=light] .us-c{background:linear-gradient(155deg,#fff,rgba(255,255,255,.62));border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(30,28,26,.09)}
+.us-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:8px 0;-webkit-tap-highlight-color:transparent}button.us-r{cursor:pointer}.us-r+.us-r{border-top:1px solid rgba(128,128,128,.18)}
+.us-av{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:15px;font-weight:800;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2)}html[data-theme=light] .us-av{background:linear-gradient(150deg,#fff,rgba(20,19,19,.05));border-color:rgba(20,19,19,.1)}
+.us-t{flex:1;min-width:0;display:grid;gap:1px;text-align:start}.us-t b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.us-t small{font-size:13px;line-height:1.4;color:var(--muted)}.us-t b[dir=ltr]{text-align:right}
+.us-b{flex:none;padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid rgba(128,128,128,.3)}.us-b.bad{color:#ffb4a6;border-color:rgba(255,138,122,.5);background:rgba(255,138,122,.13)}html[data-theme=light] .us-b.bad{color:#a32c18;border-color:rgba(179,52,31,.3);background:rgba(179,52,31,.07)}
+:is(.us-r,.us-w,.us-a,.us-d,.us-av) svg:not(.st-ch){width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.us-a a[href*="wa.me"] svg,.us-r a[href*="wa.me"] svg{fill:currentColor!important;stroke:none!important}.us-r .st-ch{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.5}
+.us-m{margin-top:14px}.us-m .svsave{margin-top:14px}.us-n{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--muted)}.us-n:empty{display:none}
+.us-w{display:flex;gap:11px;align-items:flex-start;margin-top:9px;padding:12px 14px;border-radius:18px;border:1px solid rgba(255,138,122,.45);background:rgba(255,138,122,.12)}.us-w>svg{margin-top:1px}.us-w span{display:grid;gap:2px}.us-w b{font-size:14.5px}.us-w small{font-size:13px;line-height:1.45;color:var(--muted)}.us-w.i,.us-w.g{border-color:rgba(128,128,128,.28);background:rgba(128,128,128,.09)}.us-w.g svg{color:#35b873}
+html[data-theme=light] .us-w:not(.i):not(.g){border-color:rgba(179,52,31,.25);background:rgba(179,52,31,.06)}
+#usS .svsh-p{outline:0}.us-hd{display:flex;align-items:center;gap:11px;min-width:0;flex:1}.us-hd .us-t b{font-size:18px}
+.us-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.us-s div{display:grid;gap:2px;justify-items:center;padding:12px 4px;border-radius:16px;background:rgba(128,128,128,.1);text-align:center}.us-s b{font-size:15px}.us-s span{font-size:12px;color:var(--muted)}
+.us-a,.us-d{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.us-d{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));padding-top:14px;border-top:1px solid rgba(128,128,128,.2)}
+:is(.us-a,.us-d)>*{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 4px;border-radius:16px;font-size:12.5px;font-weight:600;text-align:center;border:1px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);-webkit-tap-highlight-color:transparent}.us-d>*{flex-direction:row;gap:8px;min-height:48px;font-size:14px}.us-d .r{color:#ff9a8a;border-color:rgba(255,138,122,.45)}html[data-theme=light] .us-d .r{color:#a32c18;border-color:rgba(179,52,31,.3)}
+.us-q{padding:8px 2px 4px}.us-q>b{font-size:18px}.us-q p{margin:8px 0;line-height:1.55}.us-q ul{margin:0 0 16px;padding-inline-start:18px;font-size:14.5px;line-height:1.6}.us-q p:last-child{margin-bottom:16px}
+html[data-theme] body:not(#_):not(#_):not(#_) #usS .svsh-p .svsave.us-red{color:#fff!important;background:linear-gradient(170deg,#d1452c,#a32c18)!important;border-color:rgba(255,255,255,.25)!important}
+.us-back{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:46px;margin-top:6px;text-align:center;font-weight:600;color:var(--muted)}
+:is(.us-r,.us-f button,.us-a>*,.us-d>*,.us-back):focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* הזזת תור */
 .mvb{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--text);background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
 .mvb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mvb:active{transform:scale(.97)}
