@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='38c952c0cc';
+  var APP_VER='9819582430';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:38c952c0cc */
+/* APPVER_TAG:9819582430 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1753,6 +1753,7 @@ s.wasp{opacity:.6;margin-inline-end:2px}
 <div class="wlhead"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><div><h3 id="wlT">כניסה לרשימת המתנה</h3><b id="wlDate"></b><small id="wlSvc"></small></div></div>
 <p class="wlq">אשמח להיכנס לרשימת ההמתנה ולקבל הודעה במידה ויתפנה תור בשעות:</p>
 <div class="wlcols"><button type="button" class="wlc" role="checkbox" data-wp="am" aria-checked="false" aria-pressed="false"><span class="wlt"><b>בוקר</b><small>עד 12:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3e6"/><stop offset="1" stop-color="#e4f1c8"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg1)"/><circle cx="62" cy="78" r="17" fill="#ffe94d"/><ellipse cx="28" cy="52" rx="20" ry="8" fill="#fff" opacity=".85"/><ellipse cx="78" cy="110" rx="18" ry="6" fill="#fff" opacity=".8"/><path d="M0 150 Q25 128 50 148 T100 140 V200 H0Z" fill="#8cc4a0"/><path d="M0 164 Q30 150 60 164 T100 160 V200 H0Z" fill="#6cb43a"/><path d="M0 182 Q40 170 100 180 V200 H0Z" fill="#4f9a22"/></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="noon" aria-checked="false" aria-pressed="false"><span class="wlt"><b>צהריים</b><small>12:00–16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26356b"/><stop offset="1" stop-color="#e9a7b4"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg2)"/><ellipse cx="26" cy="60" rx="22" ry="9" fill="#f4d4d0" opacity=".8"/><circle cx="52" cy="140" r="16" fill="#ffd54a"/><path d="M0 148 L18 130 L32 146 L50 128 L70 148 L86 132 L100 146 V200 H0Z" fill="#1f8fa6"/><path d="M0 164 Q40 152 100 164 V200 H0Z" fill="#2b6ea0"/><path d="M0 184 Q50 174 100 184 V200 H0Z" fill="#0f4f86"/><g fill="#fff" opacity=".8"><circle cx="20" cy="22" r="1"/><circle cx="76" cy="36" r="1"/><circle cx="60" cy="16" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button><button type="button" class="wlc" role="checkbox" data-wp="eve" aria-checked="false" aria-pressed="false"><span class="wlt"><b>ערב</b><small>מ־16:00</small></span><span class="wlimg"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a3a"/><stop offset="1" stop-color="#0f3d8a"/></linearGradient></defs><rect width="100" height="200" fill="url(#wg3)"/><path d="M30 40a16 16 0 1 0 14 24a13 13 0 1 1-14-24z" fill="#f5efe0"/><ellipse cx="74" cy="64" rx="18" ry="7" fill="#5b4a9a" opacity=".7"/><ellipse cx="38" cy="120" rx="22" ry="8" fill="#2c4f9a" opacity=".8"/><path d="M0 156 L20 140 L40 154 L62 136 L100 156 V200 H0Z" fill="#3a1a5a"/><path d="M0 176 Q50 164 100 176 V200 H0Z" fill="#1c1238"/><g fill="#fff" opacity=".8"><circle cx="18" cy="24" r="1"/><circle cx="80" cy="20" r="1"/><circle cx="64" cy="92" r="1"/><circle cx="12" cy="86" r="1"/></g></svg></span><i class="wlck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
+<div class="wlh"><b>או שעה מסוימת</b><div class="wlhs" id="wlHs" role="group" aria-label="שעות מסוימות"></div></div>
 <p class="wlnote" id="wlNote">* ניתן לסמן יותר מבחירה אחת</p>
 <button class="btn" id="wlOk" type="button" disabled><span>אישור</span><span class="go">←</span></button>
 </div></div>
@@ -2147,8 +2148,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-30b',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.700 3-5.500 6.200-5.500s5.700 1.800 6.200 5.500"/><path d="M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.6 3.400 2.300 3.700 5.200"/></svg>','ניהול לקוחות','רואים מי רשום ולמי יש בעיה, ואפשר לחסום או למחוק משתמש. בניהול, תחת "לקוחות"','admin']
+const WN={id:'2026-12-30c',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4M12 8.500V11.500l1.800 1.200"/></svg>','לחכות לשעה מסוימת','השעה שרציתם תפוסה? לוחצים עליה, ונעדכן אתכם אם היא מתפנה','all']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2263,9 +2264,16 @@ function wpState(ds,dur,q){
   for(const k in WPR){const f=fr.filter(h=>hm2(h)>=WPR[k][0]&&hm2(h)<WPR[k][1]);let c=0,end=-1;f.forEach(h=>{if(hm2(h)>=end){c++;end=hm2(h)+(dur||1)}});o[k]={free:c>=(q||1)?f:[],past:now>=WPR[k][1]-10}}
   return o;
 }
+/* שעות מסוימות שאפשר לחכות להן: תפוסות או שעוד לא נפתחו. שעה פנויה לא מופיעה, אותה פשוט קובעים */
+function wlHours(ds,dur){
+  const sl=slotsFor(ds,dur),free=new Set(sl.filter(x=>!x.taken).map(x=>x.hh)),n=new Date(),now=ds===iso(n)?n.getHours()*60+n.getMinutes()+30:-1;
+  return [...new Set([...ALLT,...(avail[ds]||[]).map(x=>String(x).slice(0,5))])].sort().filter(h=>!free.has(h)&&hm2(h)>now);
+}
+const wlPickH=t=>[...String(t||'').matchAll(/בשעה (\d\d:\d\d)/g)].map(m=>m[1]);
 /* יש כרגע תור פנוי בשעות שהלקוח ביקש? */
 function wlFree(w){const b=String(w.svc||'').split(' · '),nm=b[0].replace(/\s×\d+$/,''),q=+((b[0].match(/×(\d+)$/)||[])[1]||1),sv=SERVICES.find(x=>x.n===nm)||{},ks=WPREFS.filter(x=>(b[1]||'').includes(x[1])).map(x=>x[0]),o=wpState(w.date,sv.m||1,q);
-  return (ks.length?ks:Object.keys(WPR)).some(k=>o[k].free.length)}
+  const hs=wlPickH(b[1]);if(hs.length&&slotsFor(w.date,sv.m||1).some(x=>!x.taken&&hs.includes(x.hh)))return true;
+  return (ks.length||hs.length?ks:Object.keys(WPR)).some(k=>o[k].free.length)}
 function renderBook(){
   if(!SERVICES.length)return;
   if(st.svc>=SERVICES.length||st.svc<0)st.svc=0;      /* הגנה: אם הספר מחק טיפול באמצע */
@@ -2299,14 +2307,14 @@ function renderBook(){
     /* בהזמנת כמה תורים לאותו טיפול – לחסום שעות שחופפות שעה שכבר נבחרה */
     if((st.times||[]).length)sl=sl.map(x=>x.taken||st.times.includes(x.hh)?x:{hh:x.hh,taken:st.times.some(pt=>hm2(x.hh)<hm2(pt)+dur&&hm2(pt)<hm2(x.hh)+dur)});
     const nq=st.qty||1;
-    box.innerHTML=sl.length?(nq>1?`<p class="muted" style="margin-bottom:10px">בחרו ${nq} שעות, אחת לכל תור (נבחרו ${st.times.length} מתוך ${nq})</p>`:'')+`<div class="slots">${sl.map(s=>`<button class="slot" data-t="${s.hh}" aria-pressed="${st.times.includes(s.hh)}" ${s.taken?'disabled':''}>${s.hh}</button>`).join('')}</div>`:'';
+    box.innerHTML=sl.length?(nq>1?`<p class="muted" style="margin-bottom:10px">בחרו ${nq} שעות, אחת לכל תור (נבחרו ${st.times.length} מתוך ${nq})</p>`:'')+`<div class="slots">${sl.map(s=>`<button class="slot${s.taken?' tk':''}" data-t="${s.hh}" aria-pressed="${st.times.includes(s.hh)}"${s.taken?` aria-label="${s.hh}, תפוס. כניסה לרשימת המתנה לשעה הזו"`:''}>${s.hh}</button>`).join('')}</div>`:'';
     {
       const mine=user&&waitlist.find(w=>w.user_id===user.id&&w.date===st.date),full=sl.length&&sl.every(s=>s.taken),none=!sl.length;
       const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,bell=ic('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>');
       if(mine){const pf=String(mine.svc||'').split(' · ')[1],nowFree=wlFree(mine);wb.innerHTML=`<div class="wlp"><i>${ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</i><b>אתם ברשימת ההמתנה</b><small>${pf?esc(pf)+' · ':''}${nowFree?'יש עכשיו תור פנוי בשעות שביקשתם, בחרו שעה למעלה':'נעדכן אתכם ברגע שיתפנה מקום'}</small><button type="button" class="wlout" data-wlleave="${mine.id}">יציאה מהרשימה</button></div>`}
       else if(full||none)wb.innerHTML=`<div class="wlp"><i>${ic('<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M8 3.500v4M16 3.500v4M4 10h16M12 12.800v2.700l1.800 1"/>')}</i><b>${full?'כל התורים ביום הזה תפוסים':'עוד לא נפתחו שעות ליום הזה'}</b><small>היכנסו לרשימת ההמתנה, ונעדכן אתכם ברגע שיש מקום</small><button class="svsave wlgo" id="joinWait" type="button">${bell}כניסה לרשימת המתנה</button></div>`;
-      else if(!Object.values(wpState(st.date,dur,nq)).some(x=>!x.free.length&&!x.past))wb.innerHTML=''; /* יש תורים בכל שעות היום: אין למה לחכות */
-      else wb.innerHTML=`<button class="wlalt" id="joinWait" type="button">${bell}<span>לא מצאתם שעה? <b>לרשימת המתנה</b></span></button>`;
+      else if(!wlHours(st.date,dur).length)wb.innerHTML=''; /* לא נשארו היום שעות לחכות להן */
+      else wb.innerHTML=`<button class="wlalt" id="joinWait" type="button">${bell}<span>רוצים שעה אחרת? <b>לרשימת המתנה</b></span></button>`;
     }
   }
   renderCart();upd();
@@ -2329,7 +2337,12 @@ $('#svList').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')retu
 $('#svNext').onclick=()=>{if(!st.svcPicked)return;st.bookStep=2;renderBook();window.scrollTo(0,0)};
 $('#bk1Back').onclick=()=>go('home');
 $('#bk2Back').onclick=()=>{st.bookStep=1;renderBook();window.scrollTo(0,0)};
-$('#slotsBox').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const q=st.qty||1,t=b.dataset.t;let L=st.times||[];
+$('#slotsBox').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;
+  if(b.classList.contains('tk')){ /* שעה תפוסה: אפשר לחכות דווקא לה */
+    if(user&&waitlist.some(w=>w.user_id===user.id&&w.date===st.date))return toast('אתם כבר ברשימת ההמתנה ליום הזה. כדי לשנות שעה צאו מהרשימה והיכנסו שוב');
+    return wlHours(st.date,(SERVICES[st.svc]||{}).m||1).includes(b.dataset.t)?wlOpen(b.dataset.t):toast('השעה הזו תפוסה, בחרו שעה אחרת');
+  }
+const q=st.qty||1,t=b.dataset.t;let L=st.times||[];
   if(q<=1)L=[t];else if(L.includes(t))L=L.filter(x=>x!==t);else if(L.length<q)L=[...L,t].sort();else return toast('בחרתם כבר '+q+' שעות, אפשר לבטל אחת ולבחור אחרת');
   st.times=L;st.time=L[0]||null;renderBook()});
 $('#prevM').onclick=()=>{st.month=new Date(st.month.getFullYear(),st.month.getMonth()-1,1);renderBook()};
@@ -4740,19 +4753,25 @@ $('#admin').addEventListener('click',async e=>{
 
 function wlRender(){
   const ws=st.date?wpState(st.date,(SERVICES[st.svc]||{}).m||1,st.qty||1):{},open=k=>ws[k]&&!ws[k].free.length&&!ws[k].past;
-  st.waitPrefs=st.waitPrefs.filter(open);
+  const hs=st.date?wlHours(st.date,(SERVICES[st.svc]||{}).m||1):[],box=$('#wlHs'),sig=st.date+hs.join();
+  st.waitPrefs=st.waitPrefs.filter(k=>k[0]==='h'?hs.includes(k.slice(1)):open(k));
+  if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=hs.map(h=>`<button type="button" class="slot" data-wh="${h}">${h}</button>`).join('');box.parentNode.hidden=!hs.length}
+  box.querySelectorAll('[data-wh]').forEach(b=>b.setAttribute('aria-pressed',st.waitPrefs.includes('h'+b.dataset.wh)));
   document.querySelectorAll('#wlModal [data-wp]').forEach(b=>{const k=b.dataset.wp,sm=b.querySelector('small');if(!sm.dataset.t)sm.dataset.t=sm.textContent;
     const off=!open(k);b.classList.toggle('na',off);b.setAttribute('aria-disabled',off);sm.textContent=!off?sm.dataset.t:ws[k]&&ws[k].free.length?'יש תורים פנויים':'השעות עברו'});
-  $('#wlNote').textContent=Object.values(ws).some(x=>x.free.length)?'בשעות שיש בהן תורים פנויים אפשר לקבוע עכשיו, בלי לחכות':'* ניתן לסמן יותר מבחירה אחת';
+  const allNa=Object.keys(ws).length&&!Object.keys(ws).some(open);document.querySelector('#wlModal .wlcols').hidden=!!allNa;document.querySelector('#wlModal .wlh>b').textContent=allNa?'בחרו שעה (אפשר כמה)':'או שעה מסוימת';
+  $('#wlNote').textContent=Object.values(ws).some(x=>x.free.length)?'שעות פנויות לא מופיעות כאן, אותן אפשר לקבוע עכשיו':'* ניתן לסמן יותר מבחירה אחת';
   document.querySelectorAll('#wlModal [data-wp]').forEach(b=>{const on=st.waitPrefs.includes(b.dataset.wp);b.setAttribute('aria-pressed',on);b.setAttribute('aria-checked',on)});
   $('#wlOk').disabled=!st.waitPrefs.length;
 }
-function wlOpen(){
+function wlOpen(hour){
   if(!user||!st.date)return;
   if(!st.svcPicked)return toast('בחרו טיפול לפני הכניסה לרשימת ההמתנה');
-  st.waitPrefs=[];$('#wlDate').textContent=st.date.split('-').reverse().join('.');
+  st.waitPrefs=typeof hour==='string'?['h'+hour]:[];$('#wlDate').textContent=st.date.split('-').reverse().join('.');
   const q=st.qty||1;$('#wlSvc').textContent=SERVICES[st.svc].n+(q>1?' ×'+q:'');
   wlRender();$('#wlModal').hidden=false;
+  const hb=$('#wlHs'),to=hb.querySelector('[aria-pressed=true]')||hb.querySelector(`[data-wh="${(slotsFor(st.date,SERVICES[st.svc].m||1).find(x=>!x.taken)||{}).hh||''}"]`)||[...hb.children].find(x=>x.dataset.wh>=((avail[st.date]||[]).slice().sort()[0]||'10:00'));
+  if(to){const a=hb.getBoundingClientRect(),c=to.getBoundingClientRect();hb.scrollLeft+=c.left+c.width/2-a.left-a.width/2}
 }
 function wlClose(){$('#wlModal').hidden=true}
 $('#waitBox').addEventListener('click',async e=>{
@@ -4769,12 +4788,14 @@ $('#wlModal').addEventListener('click',async e=>{
     wlClose();renderBook();const el=document.querySelector(`.slots .slot[data-t="${f[0]}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
     return toast('יש תור פנוי ב־'+f[0]+', בחרו שעה');
   }
+  const wh=e.target.closest('[data-wh]');
+  if(wh){const k='h'+wh.dataset.wh;if(st.waitPrefs.includes(k))st.waitPrefs=st.waitPrefs.filter(x=>x!==k);else{if(st.waitPrefs.filter(x=>x[0]==='h').length>=5)return toast('אפשר לבחור עד 5 שעות');st.waitPrefs=[...st.waitPrefs,k]}return wlRender()}
   if(w){const k=w.dataset.wp;st.waitPrefs=st.waitPrefs.includes(k)?st.waitPrefs.filter(x=>x!==k):[...st.waitPrefs,k];return wlRender()}
   if(!e.target.closest('#wlOk')||!user||!st.date||!st.waitPrefs.length)return;
   wlRender();if(!st.waitPrefs.length)return toast('בינתיים התפנה תור בשעות האלה, אפשר לקבוע עכשיו');
   const name=($('#name').value||user.name||'').trim(),phone=($('#phone').value||user.phone||'').trim();
   if(!user.phone)return toast('יש לעדכן טלפון מאומת בפרופיל');
-  const labs=WPREFS.filter(x=>st.waitPrefs.includes(x[0])).map(x=>x[1]).join(', ');
+  const labs=WPREFS.filter(x=>st.waitPrefs.includes(x[0])).map(x=>x[1]).concat(st.waitPrefs.filter(k=>k[0]==='h').sort().map(k=>'בשעה '+k.slice(1))).join(', ');
   const q=st.qty||1,btn=$('#wlOk');btn.disabled=true;
   const {data,error}=await sb.from('waitlist').insert({user_id:user.id,name,phone,date:st.date,svc:SERVICES[st.svc].n+(q>1?' ×'+q:'')+' · '+labs}).select().single();
   if(error){btn.disabled=false;wlClose();return error.code==='23505'?toast('כבר נמצאים ברשימה ליום הזה'):errT(error)}
@@ -6794,6 +6815,11 @@ html[data-theme=light] .us-w:not(.i):not(.g){border-color:rgba(179,52,31,.25);ba
 html[data-theme] body:not(#_):not(#_):not(#_) #usS .svsh-p .svsave.us-red{color:#fff!important;background:linear-gradient(170deg,#d1452c,#a32c18)!important;border-color:rgba(255,255,255,.25)!important}
 .us-back{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:46px;margin-top:6px;text-align:center;font-weight:600;color:var(--muted)}
 :is(.us-r,.us-f button,.us-a>*,.us-d>*,.us-back):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* המתנה לשעה מסוימת */
+.wlcols[hidden]{display:none}@media(max-height:700px){#wlModal .wlimg{aspect-ratio:auto;height:74px;min-height:0}}
+.slot.tk{color:#6f6a66;text-decoration:line-through;cursor:pointer}html[data-theme=light] body:not(#_):not(#_) .slot.tk{color:#a59b91!important}
+.wlh{margin-top:18px}.wlh[hidden]{display:none}.wlh>b{display:block;margin:0 2px 10px;font-size:15px}
+.wlhs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:72px;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;margin:0 -20px;padding:3px 20px}.wlhs::-webkit-scrollbar{display:none}.wlhs .slot{padding:11px 0;font-size:14.5px}
 /* מסך משתמש חסום */
 #mvS,#usS,#blkS{--ac:var(--a,245,154,46)}.blk-c{outline:0}
 #blkS{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;padding:24px;overscroll-behavior:contain;background:radial-gradient(80% 45% at 80% 0,rgba(var(--ac),.28),transparent 70%),#0f0f0f;color:var(--text)}
