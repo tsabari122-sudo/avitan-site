@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='961c436069';
+  var APP_VER='0fab833869';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:961c436069 */
+/* APPVER_TAG:0fab833869 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2981,6 +2981,7 @@ $('#admin').addEventListener('click',async e=>{
 /* ===== מודעות, גלריה ופרטי עסק ===== */
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const putChk=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));syncSet(k,v);return true}catch(e){return false}};
+let termsLive=false;
 let settingsReady=false;try{settingsReady=['ads','gal2','prods','biz'].some(k=>localStorage.getItem(k)!==null)}catch(e){}
 const had=k=>{try{return localStorage.getItem(k)!==null}catch(e){return false}};
 const DEFAULT_ADS=[{id:1,title:'מגיעים עם חבר?',text:'שניכם מקבלים 10% הנחה על התספורת',img:''}];
@@ -3038,7 +3039,7 @@ async function loadSettings(){
   if(rem.channels&&!pend.has('channels'))chan=chanFix(rem.channels);
   if(rem.brief&&!pend.has('brief'))brief=briefFix(rem.brief);
   if(rem.updpush&&!pend.has('updpush')){updPush=rem.updpush.on!==false;updHrs=hrsFix(rem.updpush)}
-  if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
+  if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(!error&&data){termsLive=true;paintTerms()}if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
   [['biz',rem.biz],['ads',rem.ads],['gal2',rem.gal2],['avail',rem.avail],['svcs',rem.svcs],['prods',rem.prods]].forEach(([k,v])=>{if(v&&!pend.has(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}});
   if(!('ads' in rem)&&!pend.has('ads')&&!had('ads'))ads=DEFAULT_ADS;
   if(!('gal2' in rem)&&!pend.has('gal2')&&!had('gal2'))gal=DEFAULT_GAL;
@@ -5197,15 +5198,26 @@ $('#admin').addEventListener('click',e=>{
 /* ===== מסך הכרות: מוצג פעם אחת למי שיצר חשבון, האפליקציה נטענת ברקע ===== */
 /* ===== תקנון המספרה: הטקסט של בעל העסק, ואפשר לערוך אותו בהגדרות המנהל ===== */
 const TERMS0='התקנון הרשמי של העסק: המספרה הוא מקום שמכבד את עצמו ואת הערך של הלקוחות אז בשביל להימנע מאי נעימות יש להודיע על ביטול תור שעתיים מראש.\nובנוגע לאיחור, איחור עד 5 דקות (כמובן שעם להודיע מראש) אחרי 5 דקות איחור אני אחליט אם אפשרי להכניס אותך (בשביל לתת מענה ללקוח הבא ולתת שירות מקסימלי) ובמקרה שלא, תחוייב על תשלום מלא!\nאנא המנעו מאי נעימות.\nקביעת תור מאשרת את התקנון!';
-/* מי ששמר בעבר את נוסח ברירת המחדל הישן (4 שעות) מקבל את הנוסח המעודכן. נוסח שהמנהל ערך בעצמו לא משתנה */
-const _tn=x=>String(x).replace(/\s+/g,' ').trim(),TERMS_OLD=_tn(TERMS0.replace('שעתיים מראש','4 שעות מראש'));
-const termsText=()=>{const t=biz&&typeof biz.terms==='string'&&biz.terms.trim();return t&&_tn(t)!==TERMS_OLD?t:TERMS0};
+const termsText=()=>biz&&typeof biz.terms==='string'&&biz.terms.trim()||TERMS0;
+/* התקנון תמיד לפי מה שהספר שמר בהגדרות. הגיע נוסח חדש מהשרת בזמן שהוא פתוח? הטקסט מתחלף וצריך לאשר מחדש */
+const termsHtml=t=>t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
+function paintTerms(force){
+  const t=termsText(),off=c=>{if(c&&c.checked){c.checked=false;c.onchange&&c.onchange()}};
+  const ob=document.getElementById('obTermsTx'),ok=document.getElementById('obOk');
+  if(ob&&!document.getElementById('onb').hidden){
+    const wait=!termsLive&&!force,x=wait?'טוען את התקנון…':t;ok.disabled=wait;
+    if(ob.textContent!==x){ob.textContent=x;off(ok)}
+  }
+  const b=document.querySelector('#termsS .tm-b[data-live]');
+  if(b&&b.dataset.live!==t){b.dataset.live=t;b.innerHTML=termsHtml(t);off(document.querySelector('#termsS .tm-ok input'))}
+}
 function termsOpen(txt,onOk){
   const ask=!onOk||termsAsk(),note=onOk?haveHtml():'';
   if(document.getElementById('termsS'))return;
   const back=document.activeElement,o=document.createElement('div');o.id='termsS';o.className='svsh';
-  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="tmT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="tmT">${onOk?(ask?'רגע לפני שקובעים':'לקבוע עוד תור?'):'תקנון המספרה'}</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>${note}<div class="tm-b"${ask?'':' hidden'}>${(txt||termsText()).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</div>${onOk&&!ask?'<button type="button" class="svsave">כן, לקבוע עוד תור</button>':onOk?'<label class="tm-ok"><input type="checkbox"><span>קראתי ואני מאשר/ת את התקנון</span></label><button type="button" class="svsave" disabled>אישור וקביעת התור</button>':'<button type="button" class="svsave">הבנתי</button>'}</div>`;
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="tmT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="tmT">${onOk?(ask?'רגע לפני שקובעים':'לקבוע עוד תור?'):'תקנון המספרה'}</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>${note}<div class="tm-b"${ask?'':' hidden'}>${termsHtml(txt||termsText())}</div>${onOk&&!ask?'<button type="button" class="svsave">כן, לקבוע עוד תור</button>':onOk?'<label class="tm-ok"><input type="checkbox"><span>קראתי ואני מאשר/ת את התקנון</span></label><button type="button" class="svsave" disabled>אישור וקביעת התור</button>':'<button type="button" class="svsave">הבנתי</button>'}</div>`;
   const key=e=>{if(e.key==='Escape')done()},done=()=>{removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
+  if(!txt){o.querySelector('.tm-b').dataset.live=termsText();if(!admin)loadSettings().catch(()=>{})}
   const go1=o.querySelector('.svsave');o.querySelector('.svsh-bg').onclick=o.querySelector('.svsh-x').onclick=go1.onclick=done;
   if(onOk&&!ask)go1.onclick=()=>{done();onOk()};
   else if(onOk){const c=o.querySelector('.tm-ok input');c.onchange=()=>{go1.disabled=!c.checked};go1.onclick=()=>{if(!c.checked)return;done();onOk()}}
@@ -5221,7 +5233,6 @@ function showOnb(id){
   document.getElementById('obT0').textContent='ברוכים הבאים'+(biz&&biz.name?' ל'+String(biz.name).replace(/^המספרה/,'מספרה'):'!');
   const paint=()=>{pages.forEach((x,i)=>x.classList.toggle('on',i===p));dots.forEach((x,i)=>{x.classList.toggle('on',i===p);x.classList.toggle('done',i<p)});bk.hidden=p===0;const last=p===pages.length-1;nx.textContent=last?'בואו נתחיל':'המשך';nx.disabled=last&&!ok.checked;el.querySelector('.ob-pages').scrollTop=0};
   ok.checked=false;ok.onchange=paint;
-  document.getElementById('obTermsTx').textContent=termsText();
   document.getElementById('obCx').textContent=cxMin()?cxLess()+' לפני התור שולחים לספר בקשת ביטול':'';
   document.getElementById('obSign').textContent=biz&&biz.name?biz.name:'';
   nx.onclick=()=>{
@@ -5234,6 +5245,8 @@ function showOnb(id){
   };
   bk.onclick=()=>{if(p>0){p--;el.dataset.dir='back';paint()}};
   el.dataset.dir='fwd';el.hidden=false;paint();
+  /* קודם מביאים את התקנון המעודכן מהשרת. אם אין תשובה תוך 8 שניות מציגים את האחרון שנשמר במכשיר */
+  paintTerms();loadSettings().then(()=>paintTerms(),()=>{});setTimeout(()=>paintTerms(true),8000);
   try{refreshData();loadStories();warmImgs()}catch(e){}
 }
 const T0=Date.now(),MIN_SPLASH=900;
