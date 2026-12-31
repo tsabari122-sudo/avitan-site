@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='14ee8260f7';
+  var APP_VER='c32f5924e3';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:14ee8260f7 */
+/* APPVER_TAG:c32f5924e3 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -5154,18 +5154,19 @@ async function pushPost(path,body){const r=await fetch(PUSH_URL+path,{method:'PO
 /* ask=true רק מלחיצה של המשתמש (באייפון חובה) */
 async function pushSync(ask){
   if(!PUSH_OK||!user)return false;
+  if(pushOutP)await pushOutP;
   if(Notification.permission==='denied'){paintPushCard();return false}
   if(Notification.permission!=='granted'){if(!ask)return false;const p=await Notification.requestPermission();if(p!=='granted'){paintPushCard();return false}}
   const reg=await swGet();await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();
   if(!sub){const k=await(await fetch(PUSH_URL+'/push/key')).json();try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(k.key)})}catch(e){if(!ask)return false;throw e}}
   await pushPost('/push/sub',{token:await idTok(),sub:sub.toJSON(),ua:isIOS?'ios':/Android/.test(navigator.userAgent)?'android':'other'});
-  try{localStorage.setItem('push_on','1')}catch(e){}pushLastSync=Date.now();
+  try{localStorage.setItem('push_on','1');localStorage.removeItem('push_out')}catch(e){}pushLastSync=Date.now();
   paintPushCard();return true;
 }
 async function pushEnable(){
   if(pushBusy)return;pushBusy=true;paintPushCard();
-  try{if(await pushSync(true)){toast('ההתראות הופעלו ✓');pushPost('/push/test',{token:await idTok()}).catch(()=>{})}else if(Notification.permission==='denied')toast('ההתראות נחסמו. אפשר לאשר אותן בהגדרות הטלפון')}
+  try{if(await pushSync(true)){toast('ההתראות הופעלו ✓');pushPost('/push/test',{token:await idTok(),endpoint:await pushEndpoint()}).catch(()=>{})}else if(Notification.permission==='denied')toast('ההתראות נחסמו. אפשר לאשר אותן בהגדרות הטלפון')}
   catch(e){toast('לא הצלחנו להפעיל התראות, נסו שוב בעוד רגע')}
   pushBusy=false;paintPushCard();
 }
@@ -5185,7 +5186,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="paOk"
 /* כל פתיחה של האפליקציה (גם חזרה מהרקע אחרי דקה) — שוב מבקשים, עד שמאשרים */
 let paHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){paHid=Date.now()}else if(paHid&&Date.now()-paHid>60e3){setTimeout(pushAsk,800)}});
 function pushLogin(){setTimeout(pushAsk,1200);let n=0;const t=()=>{if(!user&&++n<20)return setTimeout(t,1000);pushSync(false).then(ok=>{if(!ok&&PUSH_OK&&Notification.permission==='granted'){try{localStorage.setItem('push_on','0')}catch(e){}}paintPushCard()}).catch(()=>{try{localStorage.setItem('push_on','0')}catch(e){}paintPushCard()})};setTimeout(t,1500)}
-function pushLogout(){/* המכשיר נשאר מחובר לחשבון גם אחרי יציאה, כך שהתראות על תורים ממשיכות להגיע. כיבוי: בהגדרות */}
+/* התנתקות: המכשיר הזה מפסיק לקבל התראות של החשבון. אם אין אינטרנט באותו רגע, מנסים שוב בפתיחה הבאה */
+async function pushEndpoint(){if(!PUSH_OK||Notification.permission!=='granted')return '';const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();return sub?sub.endpoint:''}
+let pushOutP=null; /* ניתוק שעוד בדרך: כניסה לחשבון אחר מחכה לו, כדי שלא ימחק את הרישום החדש */
+function pushLogout(){return pushOutP=pushDetach().finally(()=>{pushOutP=null})}
+async function pushDetach(){
+  try{localStorage.setItem('push_out','1');localStorage.removeItem('push_on')}catch(e){}
+  try{const ep=await pushEndpoint();if(ep)await pushPost('/push/unsub',{endpoint:ep});if(!user)localStorage.removeItem('push_out')}catch(e){}
+}
+/* נפתח בלי חשבון מחובר: מוודאים שהמכשיר לא רשום לאף חשבון */
+setTimeout(()=>{let p=1;try{p=localStorage.getItem('prof')}catch(e){}if(!user&&!p&&st.view==='auth')pushLogout()},9000);
+addEventListener('online',()=>{let o;try{o=localStorage.getItem('push_out')}catch(e){}if(o&&!user)pushLogout()});
 /* כל פעם שחוזרים לאפליקציה (פעם בשעה לכל היותר) מוודאים שהשרת מכיר את המכשיר */
 let pushLastSync=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&PUSH_OK&&Notification.permission==='granted'&&Date.now()-pushLastSync>3600e3){pushLastSync=Date.now();pushSync(false).catch(()=>{})}});
 const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
@@ -5224,7 +5235,10 @@ document.addEventListener('click',async e=>{
   if(a==='pushOn')return pushEnable();
   if(a==='pushOff'){try{const r=await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub)await pushPost('/push/unsub',{endpoint:sub.endpoint,token:await idTok()});try{localStorage.setItem('push_x',String(Date.now()));localStorage.removeItem('push_on')}catch(e){}toast('ההתראות כובו במכשיר הזה');}catch(ex){toast('לא הצלחנו לכבות, נסו שוב')}return paintPushCard()}
   if(a==='pushX'){try{localStorage.setItem('push_x',String(Date.now()))}catch(e){}return paintPushCard()}
-  if(a==='pushTest'){try{const d=await pushPost('/push/test',{token:await idTok()});toast(d.devices?'נשלחה התראת בדיקה ✓':'המכשיר לא רשום, נסו להפעיל שוב');if(!d.devices){try{localStorage.removeItem('push_on')}catch(e){}paintPushCard()}}catch(ex){toast('השרת לא זמין כרגע, נסו שוב בעוד דקה')}}
+  if(a==='pushTest'){ /* רק למכשיר הזה. קודם מוודאים שהוא רשום בשרת */
+    if(b.disabled)return;b.disabled=true;
+    try{await pushSync(false);const ep=await pushEndpoint(),d=ep?await pushPost('/push/test',{token:await idTok(),endpoint:ep}):{devices:0};toast(d.devices?'נשלחה התראת בדיקה למכשיר הזה ✓':'המכשיר לא רשום, הפעילו את ההתראות שוב');if(!d.devices){try{localStorage.removeItem('push_on')}catch(e){}paintPushCard()}}
+    catch(ex){toast('השרת לא זמין כרגע, נסו שוב בעוד דקה')}finally{b.disabled=false}return}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintPushCard()});
 let pushUsers=null;
