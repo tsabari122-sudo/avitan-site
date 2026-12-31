@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='69b3fea213';
+  var APP_VER='91af88c6c6';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:69b3fea213 */
+/* APPVER_TAG:91af88c6c6 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2170,8 +2170,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-30c',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4M12 8.500V11.500l1.800 1.200"/></svg>','לחכות לשעה מסוימת','השעה שרציתם תפוסה? לוחצים עליה, ונעדכן אתכם אם היא מתפנה','all']
+const WN={id:'2026-12-31a',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="10" cy="8.500" r="3.500"/><path d="M3.800 19.500c.5-3.700 3-5.500 6.200-5.500 1.500 0 2.900.4 4 1.200"/><path d="M15 18.500l2 2 4-4.500"/></svg>','הרשמה בלי קוד','בהגדרות אפשר לכבות את קוד האימות, ולקוחות חדשים נרשמים מיד','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -3174,8 +3174,9 @@ function ident(raw){
 }
 const fromRow=r=>({id:r.id,uid:r.user_id,svc:r.svc,min:+r.minutes||0,price:+r.price||0,date:r.date,time:r.time,name:r.name,phone:r.phone,creq:!!r.cancel_req});
 const pend=new Set();let syncErr='';
+let signOtp=true; /* הרשמה עם קוד אימות בוואטסאפ. המנהל יכול לכבות, והבוט הוא זה שקובע בפועל */
 const svcRow=({n,m,p,d,was})=>(+was>+p?{n,m,p,d,was}:{n,m,p,d});
-const syncVal=k=>k==='svcs'?SERVICES.map(svcRow):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?updVal():k==='channels'?chan:k==='brief'?brief:avail;
+const syncVal=k=>k==='svcs'?SERVICES.map(svcRow):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?updVal():k==='channels'?chan:k==='brief'?brief:k==='signup'?{otp:signOtp}:avail;
 /* איחוד שלושה צדדים: base = מה שהיה בשרת כשהתחלנו לערוך, rem = מה שיש בשרת עכשיו, v = מה שהמנהל שומר */
 function merge3(k,base,rem,v){
   const J=x=>JSON.stringify(x===undefined?null:x),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -3197,7 +3198,7 @@ const srvVal={}; /* מה שהשרת החזיר בפעם האחרונה, לכל �
 const syncApply=(k,v)=>{if(k==='svcs')SERVICES=mkSvcs(v);else if(k==='gal2')gal=v;else if(k==='prods')prods=v;else if(k==='biz')biz=v;else if(k==='ads')ads=v;else if(k==='avail')avail=v;else return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const syncSeq={};
 function syncSet(k,v){
-  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief'].includes(k))return;
+  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief','signup'].includes(k))return;
   const bn=!!syncBanner();pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   const sent=JSON.stringify(v);
   (sb.saveSetting?sb.saveSetting(k,srvVal[k],JSON.parse(sent)):sb.from('settings').upsert({key:k,value:v})).then(r=>{
@@ -3221,6 +3222,7 @@ async function loadSettings(){
   if(rem.openpush&&!pend.has('openpush'))openPush=rem.openpush.on!==false;
   if(rem.channels&&!pend.has('channels'))chan=chanFix(rem.channels);
   if(rem.brief&&!pend.has('brief'))brief=briefFix(rem.brief);
+  if(!pend.has('signup'))signOtp=!(rem.signup&&rem.signup.otp===false);
   if(rem.updpush&&!pend.has('updpush')){updPush=rem.updpush.on!==false;updHrs=hrsFix(rem.updpush)}
   if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(!error&&data){termsLive=true;paintTerms()}if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
   [['biz',rem.biz],['ads',rem.ads],['gal2',rem.gal2],['avail',rem.avail],['svcs',rem.svcs],['prods',rem.prods]].forEach(([k,v])=>{if(v&&!pend.has(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}});
@@ -3352,7 +3354,7 @@ async function botPost(path,body){
   }catch(e){return{ok:false,status:0,error:'offline'}}
   finally{clearTimeout(to)}
 }
-async function sendOtp(phone){const r=await botPost('/otp/request',{phone});return r.ok?'':(r.status===0?'אין חיבור לשירות האימות, נסו שוב בעוד רגע':otpErrMsg(r.error))}
+async function sendOtp(phone){const r=await botPost('/otp/request',{phone});if(r.ok&&r.data&&r.data.skip)return 'skip';return r.ok?'':(r.status===0?'אין חיבור לשירות האימות, נסו שוב בעוד רגע':otpErrMsg(r.error))}
 function otpCooldown(){
   const b=$('#otpResend');let n=30;clearInterval(otpTimer);
   const paint=()=>{b.textContent=n>0?'שליחת קוד חדש ('+n+')':'שליחת קוד חדש';b.disabled=n>0};
@@ -3372,6 +3374,7 @@ function otpView(on){
 $('#otpResend').addEventListener('click',async()=>{
   if(!otpCtx||!sb)return;const b=$('#otpResend');b.disabled=true;$('#authErr').textContent='';
   const e=await sendOtp(otpCtx.id.phone);
+  if(e==='skip'){otpCtx=null;otpView(false);$('#authErr').textContent='כבר לא צריך קוד. לחצו על יצירת חשבון';return}
   if(e){$('#authErr').textContent=e;b.disabled=false;return}
   toast('נשלח קוד חדש בוואטסאפ');otpCooldown();
 });
@@ -3483,6 +3486,17 @@ $('#aCode').addEventListener('input',e=>{
   const v=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=v;
   if(v.length===6&&otpCtx&&!$('#authGo').disabled){try{$('#authForm').requestSubmit()}catch(_){$('#authGo').click()}}
 });
+/* החשבון נוצר בבוט: נכנסים אליו */
+async function signedUp(c,err){
+  wnMark();
+  const res=await sb.auth.signInWithPassword({email:c.id.email,password:c.pw});
+  if(res.error)return err(authErrMsg(res.error.message||''));
+  if(!res.data.session)return err('ההתחברות נכשלה, נסו שוב');
+  pwSave(res.data.user.id,c.pw);
+  if(c.mode==='signup')try{localStorage.setItem('onbNew_'+res.data.user.id,'1')}catch(e){}
+  await enter(res.data.user);
+  if(c.mode==='signup')toast('החשבון נוצר, ברוכים הבאים');
+}
 $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=t=>{$('#authErr').textContent=t};
@@ -3505,14 +3519,7 @@ $('#authForm').addEventListener('submit',async e=>{
       }
       await otpSuccess();
       const c=otpCtx;otpCtx=null;otpView(false);
-      wnMark();
-      const res=await sb.auth.signInWithPassword({email:c.id.email,password:c.pw});
-      if(res.error)return err(authErrMsg(res.error.message||''));
-      if(!res.data.session)return err('ההתחברות נכשלה, נסו שוב');
-      pwSave(res.data.user.id,c.pw);
-      if(c.mode==='signup')try{localStorage.setItem('onbNew_'+res.data.user.id,'1')}catch(e){}
-      await enter(res.data.user);
-      if(c.mode==='signup')toast('החשבון נוצר, ברוכים הבאים');
+      await signedUp(c,err);
     }catch(ex){err('אין חיבור לשרת, נסו שוב')}
     finally{btn.disabled=false;btn.classList.remove('loading','done')}
     return;
@@ -3554,9 +3561,14 @@ $('#authForm').addEventListener('submit',async e=>{
       if(r.error)return err(authErrMsg(r.error.message||''));
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
     }
-    err('שולחים קוד בוואטסאפ, זה יכול לקחת כמה שניות...');
+    err('רגע, בודקים את המספר...');
     const e1=await sendOtp(id.phone);
     err('');
+    if(e1==='skip'){ /* המנהל כיבה את קוד האימות: יוצרים את החשבון מיד */
+      const v=await botPost('/otp/signup',{phone:id.phone,password:pw,name,accent:''});
+      if(!v.ok)return err(v.status===0?'אין חיבור לשרת, נסו שוב':v.error==='bad_code'?'ההרשמה בלי קוד נסגרה הרגע, לחצו שוב כדי לקבל קוד':v.error==='weak_password'?'הסיסמה צריכה להכיל לפחות 6 תווים':otpErrMsg(v.error));
+      return await signedUp({mode:authMode,id,name,pw},err);
+    }
     if(e1)return err(e1);
     otpCtx={mode:authMode,id,name,pw};
     $('#otpInfo').textContent='שלחנו קוד אימות בוואטסאפ למספר '+id.phone+'. אם הקוד לא הגיע, ודאו שהמספר רשום בוואטסאפ.';
@@ -4814,6 +4826,7 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='brT'||a==='brW'){const w=b.dataset.v;if(a==='brW'&&brief.where===w)return;brSave(a==='brT'?{on:!brief.on}:{where:w});toast(a==='brT'?(brief.on?'סיכום בוקר: פועל':'סיכום בוקר: כבוי'):'סיכום בוקר: '+CH_LBL[w]);return}
   if(a==='brNow'){if(st.brBusy)return;st.brBusy=true;renderAdmin();(async()=>{let m;try{const d=await pushPost('/brief/now',{token:await idTok()}),x=[];if(d.app)x.push('באפליקציה');if(d.wa)x.push('בוואטסאפ');m=x.length?'הסיכום נשלח '+x.join(' וגם '):'הסיכום לא הגיע לאף מכשיר';if(d.waFail)m+=' (בוואטסאפ נכשל)'}catch(ex){m='השליחה נכשלה. נסו שוב בעוד דקה'}st.brBusy=false;renderAdmin();toast(m)})();return}
   if(a==='updPushT'){updPush=!updPush;updSave();toast(updPush?'עדכונים ללקוחות: פועל':'עדכונים ללקוחות: כבוי');return}
+  if(a==='signOtpT'){signOtp=!signOtp;put('signup',{otp:signOtp});renderAdmin();toast(signOtp?'הרשמה עם קוד אימות':'הרשמה בלי קוד אימות');return}
   if(a==='openPushT'){openPush=!openPush;try{localStorage.setItem('openpush',JSON.stringify({on:openPush}))}catch(e){}put('openpush',{on:openPush});renderAdmin();toast(openPush?'התראות על תורים חדשים: פועל':'התראות על תורים חדשים: כבוי');return}
   if(a==='saveDay'){clearTimeout(_avT);Object.keys(avail).forEach(k=>{if(k<t||!avail[k].length)delete avail[k]});put('avail',avail);st.ad=null;renderAdmin();toast('נשמר ✓');return}
   if(a==='cpWd'&&st.ad){const o=avail[st.ad]||[];for(let d=1;d<=dim;d++){const s=iso(new Date(y,mo,d));if(s>=t&&wdOf(s)===wdOf(st.ad)){const oo=futureOnly(s,o);if(oo.length)avail[s]=oo;else delete avail[s]}}saveAvail();toast('השעות הועתקו');renderAdmin()}
@@ -5050,6 +5063,7 @@ function setTab(){
   const cxf=`<b class="sf-t">עד כמה זמן לפני התור אפשר לבטל</b><div class="chseg cxseg" role="group" aria-label="עד כמה זמן לפני התור אפשר לבטל">${CX_OPTS.map(([m,l])=>`<button type="button" data-act="cxSet" data-v="${m}" aria-pressed="${cxMin()===m}"><span>${l}</span></button>`).join('')}</div><small class="sf-s">${cxMin()?`${cxLess()} לפני התור הלקוח שולח לך בקשת ביטול. התור נשאר קבוע עד שתאשר.`:'הלקוח מבטל לבד עד שעת התור, בלי לבקש אישור.'}</small>`;
   return `<div class="chbox stc sp-card"><div class="sp-hero" id="heroPrev"><label class="sp-btn"><input type="file" id="zHero" accept="image/*" hidden>${si('cam')}<span>תמונה ראשית</span></label></div><label class="sp-av" aria-label="החלפת תמונת פרופיל"><input type="file" id="zAv" accept="image/*" hidden><span id="avPrev"></span><i>${si('cam')}</i></label><div class="sp-n"><b>${esc(biz.name||'המספרה')}</b></div></div>
   <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}${sSwitch('termsT',termsAsk(),gic('ok'),'אישור תקנון בקביעת תור',termsAsk()?'פועל. בלי אישור התור לא נקבע':'כבוי. התור נקבע בלי אישור')}${sFold('cx',CX_IC,'ביטול תורים',cxMin()?`הלקוח מבטל לבד עד ${cxTxt()} לפני התור`:'הלקוח מבטל לבד בכל זמן',cxf)}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
+  <h2 class="st-h">הרשמת לקוחות</h2><div class="chbox stc sg">${sSwitch('signOtpT',signOtp,US_IC.lock,'קוד אימות בהרשמה',signOtp?'פועל. לקוח חדש מקבל קוד בוואטסאפ':'כבוי. נרשמים מיד, בלי לוודא שהמספר באמת שלהם')}</div>
   <h2 class="st-h">ההתראות שלי</h2><div class="chbox stc sg"><div class="sg-i pushCust">${pushCustHtml()}</div>${sFold('brief',si('sun'),'סיכום בוקר',brief.on?`פועל, כל יום ב־${brief.time}`:'כבוי',br)}</div>
   <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו, התפנו או נגמרים','הודעה כשנפתחים תורים, כשמישהו מבטל ומתפנה שעה, וכשנשארו תורים אחרונים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}${sFold('updHrs',UH_IC,'שעות לעדכוני אפליקציה',`הלקוחות מקבלים בין ${hrTxt(updHrs.from)} ל־${hrTxt(updHrs.to)}`,uh)}</div>
   <h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
