@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='037b674ec1';
+  var APP_VER='28c911909b';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:037b674ec1 */
+/* APPVER_TAG:28c911909b */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1722,6 +1722,7 @@ s.wasp{opacity:.6;margin-inline-end:2px}
   <div class="chbox stc st-look"><div class="themeSlot"></div></div>
   <h2 class="st-h">התראות</h2>
   <div class="chbox stc pushCust"></div>
+  <div id="devSlot"></div>
   <h2 class="st-h">חשבון</h2>
   <div class="chbox stc st-list">
     <button type="button" class="st-row" id="stPass" aria-expanded="false" aria-controls="stPassBox"><span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="10.500" width="15" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/></svg></span><span class="st-t"><b>סיסמה</b><small>הצגת הסיסמה או בחירת חדשה</small></span><svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1925,7 +1926,7 @@ const sb=(()=>{
           if(t==='appointments')rows=await this.insertAppts(list);
           else for(const r of list){
             const col=db.collection(CN(t)),ref=t==='story_likes'?col.doc(r.story_id+'_'+r.user_id):col.doc();
-            const data=toDoc(t,{created_at:nowIso(),...r});
+            const data=toDoc(t,{created_at:nowIso(),...r,...(t==='stories'?{by:uid()}:{})});
             await ref.set(data);rows.push(toRow(t,{id:ref.id,data:()=>data}));
           }
           tick(t);
@@ -2002,7 +2003,7 @@ const sb=(()=>{
           const rem=s.exists?toRow('settings',s).value:null;
           if(rem!=null&&base==null&&Array.isArray(rem)?rem.length:rem!=null&&base==null&&['biz','avail'].includes(k))throw new Error('ההגדרות עוד לא נטענו מהשרת. סגרו את האפליקציה, פתחו שוב ונסו');
           if(rem!=null&&base!=null&&JSON.stringify(rem)!==base)out=merge3(k,JSON.parse(base),rem,v);
-          tx.set(ref,toDoc('settings',{created_at:nowIso(),key:k,value:out}));
+          tx.set(ref,toDoc('settings',{created_at:nowIso(),key:k,value:out,by:uid()}));
         });
         tick('settings');return{data:out,error:null};
       }catch(e){return{data:null,error:err(e)}}
@@ -2176,8 +2177,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-31b',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500z"/><path d="M14 7l3 3"/></svg>','עריכת מחיר של תור','לוחצים על המחיר ליד התור ומשנים למה שרוצים, גם בתור שכבר עבר','admin']
+const WN={id:'2026-12-31c',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 1.500M4.500 4.500 7 3M19.500 4.500 17 3"/></svg>','תזכורת בזמן שבחרתם','בהגדרות קובעים כמה זמן לפני התור הלקוח מקבל תזכורת, עד 3 תזכורות','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2242,7 +2243,7 @@ function renderPassView(){
   n.textContent=v?'הסיסמה שמורה רק במכשיר הזה.':'צריך אותה כדי לבחור סיסמה חדשה.';
   $('#stForgot').hidden=!!v||!(user&&user.phone);
 }
-function renderSettings(){if(user){$('#settingsName').textContent=user.name||'—';$('#settingsAv').textContent=(user.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'·';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras();try{paintPushCard()}catch(e){}}
+function renderSettings(){{const d=$('#devSlot');if(d)d.innerHTML=user&&user.dev?dvEntry():''}if(user){$('#settingsName').textContent=user.name||'—';$('#settingsAv').textContent=(user.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'·';$('#settingsPhone').textContent=user.phone||'—'}renderPassView();renderExtras();try{paintPushCard()}catch(e){}}
 $('#logoutSettings').onclick=askOut;
 $('#stPass').onclick=()=>{const b=$('#stPass'),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('#stPassBox').classList.toggle('on',o)};
 
@@ -3216,9 +3217,14 @@ function ident(raw){
 }
 const fromRow=r=>({id:r.id,uid:r.user_id,svc:r.svc,min:+r.minutes||0,price:+r.price||0,date:r.date,time:r.time,name:r.name,phone:r.phone,creq:!!r.cancel_req});
 const pend=new Set();let syncErr='';
+/* תזכורת לפני התור: עד 3 זמנים, בדקות. הבוט שולח לפיהם */
+const REM_OPTS=[15,30,60,120,180,1440];
+const remFix=v=>({on:!(v&&v.on===false),mins:[...new Set((v&&Array.isArray(v.mins)?v.mins:[60]).map(Number).filter(m=>Number.isInteger(m)&&m>=5&&m<=10080))].sort((a,b)=>a-b).slice(0,3)});
+let remd=remFix(null);
+const remTxt=m=>{const H=(n,a,b,c)=>n===1?a:n===2?b:n+' '+c;if(m%1440===0)return H(m/1440,'יום','יומיים','ימים');if(m===30)return 'חצי שעה';if(m<60)return m+' דקות';const h=Math.floor(m/60),x=m%60;return H(h,'שעה','שעתיים','שעות')+(x===30?' וחצי':x?' ו־'+x+' דקות':'')};
 let signOtp=true; /* הרשמה עם קוד אימות בוואטסאפ. המנהל יכול לכבות, והבוט הוא זה שקובע בפועל */
 const svcRow=({n,m,p,d,was})=>(+was>+p?{n,m,p,d,was}:{n,m,p,d});
-const syncVal=k=>k==='svcs'?SERVICES.map(svcRow):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?updVal():k==='channels'?chan:k==='brief'?brief:k==='signup'?{otp:signOtp}:avail;
+const syncVal=k=>k==='svcs'?SERVICES.map(svcRow):k==='gal2'?gal:k==='prods'?prods:k==='biz'?biz:k==='ads'?ads:k==='openpush'?{on:openPush}:k==='updpush'?updVal():k==='channels'?chan:k==='brief'?brief:k==='signup'?{otp:signOtp}:k==='remind'?remd:avail;
 /* איחוד שלושה צדדים: base = מה שהיה בשרת כשהתחלנו לערוך, rem = מה שיש בשרת עכשיו, v = מה שהמנהל שומר */
 function merge3(k,base,rem,v){
   const J=x=>JSON.stringify(x===undefined?null:x),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -3240,7 +3246,7 @@ const srvVal={}; /* מה שהשרת החזיר בפעם האחרונה, לכל �
 const syncApply=(k,v)=>{if(k==='svcs')SERVICES=mkSvcs(v);else if(k==='gal2')gal=v;else if(k==='prods')prods=v;else if(k==='biz')biz=v;else if(k==='ads')ads=v;else if(k==='avail')avail=v;else return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const syncSeq={};
 function syncSet(k,v){
-  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief','signup'].includes(k))return;
+  if(!sb||!admin||!['svcs','biz','ads','gal2','avail','prods','openpush','updpush','channels','brief','signup','remind'].includes(k))return;
   const bn=!!syncBanner();pend.add(k);const n=syncSeq[k]=(syncSeq[k]||0)+1;
   const sent=JSON.stringify(v);
   (sb.saveSetting?sb.saveSetting(k,srvVal[k],JSON.parse(sent)):sb.from('settings').upsert({key:k,value:v})).then(r=>{
@@ -3264,6 +3270,7 @@ async function loadSettings(){
   if(rem.openpush&&!pend.has('openpush'))openPush=rem.openpush.on!==false;
   if(rem.channels&&!pend.has('channels'))chan=chanFix(rem.channels);
   if(rem.brief&&!pend.has('brief'))brief=briefFix(rem.brief);
+  if(!pend.has('remind'))remd=remFix(rem.remind);
   if(!pend.has('signup'))signOtp=!(rem.signup&&rem.signup.otp===false);
   if(rem.updpush&&!pend.has('updpush')){updPush=rem.updpush.on!==false;updHrs=hrsFix(rem.updpush)}
   if(rem.avail&&!pend.has('avail'))avail=rem.avail;if(rem.biz&&!pend.has('biz'))biz=rem.biz;if(!error&&data){termsLive=true;paintTerms()}if(rem.ads&&!pend.has('ads'))ads=rem.ads;if(rem.gal2&&!pend.has('gal2'))gal=rem.gal2;if(Array.isArray(rem.prods)&&!pend.has('prods'))prods=rem.prods;
@@ -3356,7 +3363,7 @@ async function logout(){try{localStorage.removeItem('blk');blkStop()}catch(e){}t
   rtStop();slStop();TK=null;for(const k in FR)delete FR[k];user=null;appts=[];blocks=[];waitlist=[];setRole(false);$('#aPass').value='';setAuthMode('login');go('auth');
 }
 async function enter(u){try{localStorage.setItem('hadLogin','1')}catch(e){}try{pushLogin(u.id)}catch(e){}
-  const mk=p=>({id:u.id,name:(p&&p.name)||(u.user_metadata&&u.user_metadata.name)||'',phone:(p&&p.phone)||(u.user_metadata&&u.user_metadata.phone)||''});
+  const mk=p=>({id:u.id,name:(p&&p.name)||(u.user_metadata&&u.user_metadata.name)||'',phone:(p&&p.phone)||(u.user_metadata&&u.user_metadata.phone)||'',dev:!!(p&&p.dev===true)});
   let c=null;try{c=JSON.parse(localStorage.getItem('prof')||'null');if(!c||c.id!==u.id)c=null}catch(e){}
   const cache=(p,a)=>{try{localStorage.setItem('prof',JSON.stringify({id:u.id,name:p.name,phone:p.phone,admin:a}))}catch(e){}};
   // Never trust a cached admin flag. Fetch the role from Supabase on every login.
@@ -4868,6 +4875,14 @@ $('#admin').addEventListener('click',async e=>{
   if(a==='brT'||a==='brW'){const w=b.dataset.v;if(a==='brW'&&brief.where===w)return;brSave(a==='brT'?{on:!brief.on}:{where:w});toast(a==='brT'?(brief.on?'סיכום בוקר: פועל':'סיכום בוקר: כבוי'):'סיכום בוקר: '+CH_LBL[w]);return}
   if(a==='brNow'){if(st.brBusy)return;st.brBusy=true;renderAdmin();(async()=>{let m;try{const d=await pushPost('/brief/now',{token:await idTok()}),x=[];if(d.app)x.push('באפליקציה');if(d.wa)x.push('בוואטסאפ');m=x.length?'הסיכום נשלח '+x.join(' וגם '):'הסיכום לא הגיע לאף מכשיר';if(d.waFail)m+=' (בוואטסאפ נכשל)'}catch(ex){m='השליחה נכשלה. נסו שוב בעוד דקה'}st.brBusy=false;renderAdmin();toast(m)})();return}
   if(a==='updPushT'){updPush=!updPush;updSave();toast(updPush?'עדכונים ללקוחות: פועל':'עדכונים ללקוחות: כבוי');return}
+  if(a==='remT'||a==='remM'||a==='remAdd'){
+    let n=remd.mins.slice(),on=remd.on;
+    if(a==='remT'){on=!on;if(on&&!n.length)n=[60]}
+    else{let v=+b.dataset.v;
+      if(a==='remAdd'){const x=$('#remN').value.trim();if(!/^\d{1,3}$/.test(x)||!+x)return toast('הקלידו מספר');v=+x*+$('#remU').value;if(v<5)return toast('לפחות 5 דקות לפני התור');if(v>10080)return toast('עד שבוע לפני התור');if(n.includes(v))return toast('התזכורת הזו כבר קיימת')}
+      if(n.includes(v)){n=n.filter(m=>m!==v);if(!n.length)on=false}else{if(n.length>=3)return toast('אפשר עד 3 תזכורות. בטלו אחת קודם');n.push(v)}}
+    remd=remFix({on,mins:n});if(!n.length)remd.mins=[];if(document.activeElement)document.activeElement.blur();put('remind',remd);renderAdmin();return toast(remd.on?'תזכורת: '+remd.mins.map(remTxt).join(', ')+' לפני התור':'התזכורת כבויה');
+  }
   if(a==='signOtpT'){signOtp=!signOtp;put('signup',{otp:signOtp});renderAdmin();toast(signOtp?'הרשמה עם קוד אימות':'הרשמה בלי קוד אימות');return}
   if(a==='openPushT'){openPush=!openPush;try{localStorage.setItem('openpush',JSON.stringify({on:openPush}))}catch(e){}put('openpush',{on:openPush});renderAdmin();toast(openPush?'התראות על תורים חדשים: פועל':'התראות על תורים חדשים: כבוי');return}
   if(a==='saveDay'){clearTimeout(_avT);Object.keys(avail).forEach(k=>{if(k<t||!avail[k].length)delete avail[k]});put('avail',avail);st.ad=null;renderAdmin();toast('נשמר ✓');return}
@@ -5099,6 +5114,8 @@ function setTab(){
     <b class="sf-t">הודעות אליך</b><small class="sf-s">תור חדש, הזזה, ביטול ובקשת ביטול</small>${sSeg('data-act="chSet" data-w="mgr"',chan.mgr,'הודעות למנהל')}<small class="sf-s">${chHint('mgr',chan.mgr)}</small><small class="sf-s sf-n">קוד אימות נשלח תמיד בוואטסאפ.</small>`;
   const br=`<div class="brrow"><span>שליחה כל יום</span><button type="button" class="st-row sf-sw" data-act="brT" role="switch" aria-checked="${brief.on}" aria-label="סיכום בוקר"><span class="opk"><i></i></span></button></div>${brief.on?`<div class="brrow"><label for="brTime">שעת השליחה</label><input class="ctl" type="time" id="brTime" value="${brief.time}"></div><b class="sf-t">איפה לקבל</b>${sSeg('data-act="brW"',brief.where,'איפה לקבל את הסיכום')}<button type="button" class="brnow" data-act="brNow"${st.brBusy?' disabled':''}>${st.brBusy?'שולח...':'שליחת הסיכום עכשיו'}</button>`:''}`;
   const hrOpt=(a,b,c)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}"${h===c?' selected':''}>${hrTxt(h)}</option>`).join('');
+  const rmL=[...new Set([...REM_OPTS,...remd.mins])].sort((a,b)=>a-b),rm=`<div class="brrow"><span>שליחת תזכורת</span><button type="button" class="st-row sf-sw" data-act="remT" role="switch" aria-checked="${remd.on}" aria-label="תזכורת לפני התור"><span class="opk"><i></i></span></button></div>${remd.on?`<b class="sf-t">כמה זמן לפני התור</b><div class="chseg cxseg" role="group" aria-label="כמה זמן לפני התור">${rmL.map(m=>`<button type="button" data-act="remM" data-v="${m}" aria-pressed="${remd.mins.includes(m)}"><span>${remTxt(m)}</span></button>`).join('')}</div>
+    <b class="sf-t">התאמה אישית</b><div class="rm-c"><input class="ctl" id="remN" type="text" inputmode="numeric" maxlength="3" placeholder="מספר" aria-label="מספר"><select class="ctl" id="remU" aria-label="יחידת זמן"><option value="1">דקות</option><option value="60">שעות</option><option value="1440">ימים</option></select><button type="button" class="brnow" data-act="remAdd">הוספה</button></div><small class="sf-s">אפשר לבחור עד 3 תזכורות לכל תור. מי שקובע ממש לפני התור מקבל תזכורת קצרה יותר. בין 23:00 ל־07:00 לא נשלחות תזכורות, הן מחכות לבוקר.</small>`:''}`;
   const uh=`<div class="brrow"><label for="uhFrom">משעה</label><select class="ctl" id="uhFrom">${hrOpt(0,23,updHrs.from)}</select></div><div class="brrow"><label for="uhTo">עד שעה</label><select class="ctl" id="uhTo">${hrOpt(1,24,updHrs.to)}</select></div><small class="sf-s">עדכון שעולה מחוץ לשעות האלה מחכה, ונשלח ללקוחות כשהשעות מתחילות. אליך ההתראה מגיעה מיד.</small>`;
   const trm=`<label class="st-l" for="zTerms">כל שורה חדשה היא סעיף נפרד</label><textarea class="ctl" id="zTerms" data-bz="terms" rows="10" maxlength="3000">${esc(st.bizD&&st.bizD.terms!=null?st.bizD.terms:termsText())}</textarea><button type="button" class="brnow" data-act="saveTerms">שמירת התקנון</button><button type="button" class="st-link sf-pv" data-act="viewTerms">איך הלקוחות רואים</button>`;
   const det=`${bizFld('zName','name','שם המספרה','maxlength="60"')}${bizFld('zAddr','addr','כתובת (לניווט בוויז)')}<div class="sf-2">${bizFld('zCity','city','עיר')}${bizFld('zPhone','phone','טלפון','type="tel" inputmode="tel" dir="ltr"')}</div><div class="sf-2">${bizFld('zIg','ig','אינסטגרם','dir="ltr" placeholder="שם משתמש"')}${bizFld('zTt','tt','טיקטוק','dir="ltr" placeholder="שם משתמש"')}</div><button type="button" class="brnow" data-act="saveBiz">שמירת הפרטים</button>`;
@@ -5107,8 +5124,8 @@ function setTab(){
   <h2 class="st-h">המספרה</h2><div class="chbox stc sg">${sFold('biz',si('shop'),'פרטי המספרה','שם, כתובת, טלפון ורשתות',det)}${sFold('terms','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM13.500 3.500V8.500h5M9 12.500h6M9 16h6"/></svg>','תקנון המספרה','מה הלקוחות מאשרים כשקובעים תור',trm)}${sSwitch('termsT',termsAsk(),gic('ok'),'אישור תקנון בקביעת תור',termsAsk()?'פועל. בלי אישור התור לא נקבע':'כבוי. התור נקבע בלי אישור')}${sFold('cx',CX_IC,'ביטול תורים',cxMin()?`הלקוח מבטל לבד עד ${cxTxt()} לפני התור`:'הלקוח מבטל לבד בכל זמן',cxf)}<div class="sg-i"><button type="button" class="st-row" data-sub="look">${sIc(si('pal'))}${sTx('מראה האפליקציה','כהה או בהיר')}<svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true">${STI.left}</svg></button></div></div>
   <h2 class="st-h">הרשמת לקוחות</h2><div class="chbox stc sg">${sSwitch('signOtpT',signOtp,US_IC.lock,'קוד אימות בהרשמה',signOtp?'פועל. לקוח חדש מקבל קוד בוואטסאפ':'כבוי. נרשמים מיד, בלי לוודא שהמספר באמת שלהם')}</div>
   <h2 class="st-h">ההתראות שלי</h2><div class="chbox stc sg"><div class="sg-i pushCust">${pushCustHtml()}</div>${sFold('brief',si('sun'),'סיכום בוקר',brief.on?`פועל, כל יום ב־${brief.time}`:'כבוי',br)}</div>
-  <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו, התפנו או נגמרים','הודעה כשנפתחים תורים, כשמישהו מבטל ומתפנה שעה, וכשנשארו תורים אחרונים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}${sFold('updHrs',UH_IC,'שעות לעדכוני אפליקציה',`הלקוחות מקבלים בין ${hrTxt(updHrs.from)} ל־${hrTxt(updHrs.to)}`,uh)}</div>
-  <h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
+  <h2 class="st-h">הודעות ללקוחות</h2><div class="chbox stc sg">${sFold('chan',si('send'),'איפה לשלוח',`ללקוחות: ${CH_LBL[chan.cust]}. אליך: ${CH_LBL[chan.mgr]}`,chans)}${sFold('rem',MV_IC,'תזכורת לפני התור',remd.on&&remd.mins.length?remd.mins.map(remTxt).join(', ')+' לפני':'כבויה',rm)}${sSwitch('openPushT',openPush,SVG_MEGA,'תורים שנפתחו, התפנו או נגמרים','הודעה כשנפתחים תורים, כשמישהו מבטל ומתפנה שעה, וכשנשארו תורים אחרונים')}${sSwitch('updPushT',updPush,SVG_TAG,'מחירים ומבצעים','התראה על מחיר, מבצע, מוצר או עבודה חדשה')}${sFold('updHrs',UH_IC,'שעות לעדכוני אפליקציה',`הלקוחות מקבלים בין ${hrTxt(updHrs.from)} ל־${hrTxt(updHrs.to)}`,uh)}</div>
+  ${user&&user.dev?dvEntry():''}<h2 class="st-h">חשבון</h2><div class="chbox stc sg"><div class="sg-i"><button type="button" class="st-row st-out" data-act="out">${sIc(si('out'))}<span class="st-t"><b>התנתקות</b></span></button></div></div>`;
 }
 $('#admin').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.bz;if(k)(st.bizD=st.bizD||{})[k]=e.target.value});
 $('#admin').addEventListener('click',e=>{const b=e.target.closest('[data-act="sF"]');if(!b)return;const k=b.dataset.k,o=!setOn(k);st.sf={...(st.sf||{}),[k]:o};b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
@@ -7202,5 +7219,116 @@ html:not([data-theme=light]) :is(#home #slideBook .knob,.ob-slide .ob-knob){colo
 @media (prefers-reduced-motion:reduce){.ob-slide .ob-lbl{animation:none}}
 @keyframes obKnob{0%,12%{transform:none}52%,66%{transform:translateX(200px)}92%,100%{transform:none}}
 </style>
+<style id="devcss">
+.rm-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center}.rm-c .brnow{margin:0;width:auto;padding-inline:18px}.rm-c .ctl{margin:0;min-width:0}.rm-c+.sf-s{display:block;margin-top:10px}
+#devS{position:fixed;inset:0;z-index:240;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 50% at 90% 0,rgba(120,96,70,.35),transparent 70%),radial-gradient(80% 45% at 0 100%,rgba(90,60,120,.22),transparent 70%),#0c0a09;color:var(--text);padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
+html[data-theme=light] #devS{background:radial-gradient(90% 50% at 90% 0,rgba(205,196,186,.55),transparent 70%),#eeecea}
+.dv-w{max-width:640px;margin:0 auto}.dv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.dv-h h2{margin:0;font-size:22px}
+#devS .dv-g{background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-theme=light] #devS .dv-g{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.6));border-color:rgba(20,19,19,.1);box-shadow:inset 0 1px 0 #fff,0 6px 18px -8px rgba(60,45,30,.25)}
+#devS button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#devS button:focus-visible,#devS input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.dv-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0}.dv-x svg,.dv-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dv-t{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:18px;margin-bottom:16px}.dv-t button{all:unset;text-align:center;padding:11px 0;border-radius:13px;font-size:14px;font-weight:700;opacity:.72}
+.dv-t button[aria-pressed=true]{opacity:1;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}html[data-theme=light] #devS .dv-t button[aria-pressed=true]{background:#1c1613;color:#fff}
+.dv-c{border-radius:22px;overflow:hidden;margin-bottom:14px}.dv-c>.st-row{width:100%;box-sizing:border-box;padding:14px!important}.dv-c>.st-row+.st-row{border-top:1px solid rgba(128,118,108,.22)!important}html.dv-on #toast{z-index:300!important}
+.dv-k{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.dv-k div{border-radius:18px;padding:12px 6px;text-align:center;min-width:0}.dv-k b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.dv-k span{font-size:12px;color:var(--muted)}
+.dv-s{font-size:14px;font-weight:700;margin:18px 4px 9px}
+.dv-b{display:flex;align-items:flex-end;gap:5px;height:92px;padding:14px 14px 8px;border-radius:20px}.dv-b i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-style:normal;min-width:0}.dv-b u{display:block;border-radius:4px 4px 2px 2px;background:currentColor;opacity:.55;min-height:2px}.dv-b u.f{background:#f0705c;opacity:1;margin-bottom:2px;min-height:0}.dv-b small{font-size:9.500px;text-align:center;color:var(--muted);margin-top:5px}
+.dv-f{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 12px;padding:0 18px}.dv-f::-webkit-scrollbar{display:none}.dv-f button{all:unset;flex:none;padding:9px 14px;border-radius:13px;font-size:13.500px;font-weight:700}
+#devS .dv-f button[aria-pressed=true]{background:rgba(255,255,255,.88);color:#1a1412}html[data-theme=light] #devS .dv-f button[aria-pressed=true]{background:#1c1613;color:#fff}
+.dv-q{width:100%;box-sizing:border-box;margin:0 0 12px;height:46px;border-radius:15px;padding:0 15px;font:inherit;font-size:16px;color:var(--text)}
+.dv-l{border-radius:20px;overflow:hidden}.dv-r{all:unset;box-sizing:border-box;display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border-top:1px solid rgba(128,118,108,.22)}.dv-l>:first-child,.dv-l>:first-child .dv-r{border-top:0}
+.dv-r time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.35}.dv-r b{display:block;font-size:14.500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dv-r small{display:block;font-size:12.500px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-p{font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}.dv-ok{color:#7fd1a0}.dv-bad{color:#ff8d79}.dv-warn{color:#f2c063}.dv-mu{color:var(--muted)}
+html[data-theme=light] .dv-ok{color:#1d7a47}html[data-theme=light] .dv-bad{color:#b8321a}html[data-theme=light] .dv-warn{color:#8a5a00}
+.dv-d{padding:0 14px 14px 14px;font-size:13.500px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;color:var(--muted)}.dv-d em{display:block;font-style:normal;margin-bottom:6px}
+.dv-a{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:14px;border-radius:17px;font-weight:700;font-size:15px}.dv-a[disabled]{opacity:.5}
+.dv-gr{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.dv-gr button{all:unset;box-sizing:border-box;padding:13px 10px;border-radius:16px;text-align:center;font-size:14px;font-weight:700}.dv-gr button.done{outline:1.500px solid currentColor;outline-offset:-1.500px}
+.dv-n{font-size:13px;color:var(--muted);line-height:1.5;margin:9px 4px 0}.dv-e{padding:26px 14px;text-align:center;color:var(--muted);font-size:14px}
+#devS .chseg{margin-bottom:12px}
+</style>
+<script>
+/* ===== כלי בנייה: מסך שרואה רק בונה האפליקציה (הבוט מאשר לפי מספר הטלפון). לקוח רגיל, עם יומן, היסטוריה ובדיקות ===== */
+const DV={tab:'st',f:'all',q:'',ef:'all',ch:'set',open:'',st:null,log:null,ev:null,chk:null,busy:'',done:{},t:0};
+const dvI=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const DV_IC={tool:dvI('<path d="M14.500 6.500a4 4 0 0 1 5-1.500l-2.700 2.700 2.500 2.500L22 7.500a4 4 0 0 1-5.500 4.700L8.700 20a2.100 2.100 0 0 1-3-3l7.800-7.800a4 4 0 0 1 1-2.700z" transform="translate(-1.500 0)"/>'),x:dvI('<path d="M7 7l10 10M17 7 7 17"/>'),mute:dvI('<path d="M6 16.500V11a6 6 0 0 1 9.500-4.900M18 11v5.500l1.500 2H8M10 21h4M4 4l16 16"/>'),warn:dvI('<path d="M12 4.500 3.500 19.500h17z"/><path d="M12 10v4.200M12 16.900v.1"/>'),key:dvI('<circle cx="8.500" cy="15.500" r="4"/><path d="M11.500 12.500 19.500 4.500M16 8l2.500 2.500"/>')};
+function dvEntry(){return `<h2 class="st-h">בונה האפליקציה</h2><div class="chbox stc st-list"><button type="button" class="st-row" data-dv="open"><span class="st-ic">${DV_IC.tool}</span><span class="st-t"><b>כלי בנייה</b><small>${admin?'מצב מנהל לבדיקה פועל':'יומן הודעות, היסטוריה ובדיקות'}</small></span><svg class="st-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button></div>`}
+const dvPost=async(p,b)=>{const r=await botPost('/dev/'+p,{token:await idTok(),...(b||{})});if(!r.ok)throw new Error(r.status===0?'הבוט לא עונה, נסו שוב בעוד רגע':r.status===403||r.status===401?'אין הרשאה':r.status===429?'יותר מדי בקשות, נסו עוד מעט':(r.data&&r.data.msg)||'הפעולה לא הצליחה');return r.data};
+const dvEl=()=>document.getElementById('devS');
+const dvHM=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),dvD=t=>{const d=new Date(t),n=iso(new Date());return iso(d)===n?'היום':iso(d)===iso(new Date(Date.now()-864e5))?'אתמול':d.getDate()+'/'+(d.getMonth()+1)};
+const dvUp=s=>s<3600?Math.floor(s/60)+' דק׳':s<172800?Math.floor(s/3600)+' שע׳':Math.floor(s/86400)+' ימים';
+const DV_ST={ok:['נשלח','ok'],fail:['נכשל','bad'],expired:['לא יצא','bad'],wait:['ממתין','warn'],nopush:['בלי התראות','mu'],dup:['כפולה, דולגה','mu']};
+function dvOpen(){
+  if(dvEl()||!user||!user.dev)return;const o=document.createElement('div');o.id='devS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','כלי בנייה');o.dir='rtl';
+  o.innerHTML=`<div class="dv-w"><div class="dv-h"><h2>כלי בנייה</h2><button type="button" class="dv-x dv-g" data-dv="close" aria-label="סגירה">${DV_IC.x}</button></div><div class="dv-t dv-g" role="group" aria-label="מסכים">${[['st','מצב'],['log','הודעות'],['ev','היסטוריה'],['ts','בדיקות']].map(([k,t])=>`<button type="button" data-dv="tab" data-k="${k}">${t}</button>`).join('')}</div><div id="dvB"></div></div>`;
+  document.body.appendChild(o);document.documentElement.style.overflow='hidden';document.documentElement.classList.add('dv-on');dvPaint();dvLoad();clearInterval(DV.t);DV.t=setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.id==='dvQ'))dvLoad(true)},20000);
+}
+function dvClose(){clearInterval(DV.t);const o=dvEl();if(o)o.remove();document.documentElement.style.overflow='';document.documentElement.classList.remove('dv-on')}
+async function dvLoad(quiet){
+  const k=DV.tab;try{
+    if(k==='st')DV.st=await dvPost('state');else if(k==='log')DV.log=await dvPost('log');else if(k==='ev')DV.ev=(await dvPost('events')).events;
+    DV.err='';
+  }catch(e){if(quiet)return;DV.err=e.message}
+  if(dvEl()&&DV.tab===k)dvPaint();
+}
+const dvSw=(act,on,ic,t,m)=>`<button type="button" class="st-row" data-dv="${act}" role="switch" aria-checked="${on}"${DV.busy===act?' disabled':''}><span class="st-ic">${ic}</span><span class="st-t"><b>${t}</b><small>${m}</small></span><span class="opk"><i></i></span></button>`;
+function dvPaint(){
+  const o=dvEl();if(!o)return;o.querySelectorAll('.dv-t button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===DV.tab));const B=o.querySelector('#dvB');
+  if(DV.err&&!({st:DV.st,log:DV.log,ev:DV.ev,ts:1})[DV.tab]){B.innerHTML=`<div class="dv-c dv-g"><div class="dv-e">${esc(DV.err)}</div></div><button type="button" class="dv-a dv-g" data-dv="reload">לנסות שוב</button>`;return}
+  const wait='<div class="dv-c dv-g"><div class="dv-e">טוען…</div></div>';
+  if(DV.tab==='st')B.innerHTML=DV.st?dvState(DV.st):wait;
+  else if(DV.tab==='log'){const f=document.activeElement&&document.activeElement.id==='dvQ',sc=B.querySelector('.dv-f'),sl=sc?sc.scrollLeft:0;B.innerHTML=DV.log?dvLog(DV.log):wait;const n=B.querySelector('.dv-f');if(n)n.scrollLeft=sl;if(f){const q=B.querySelector('#dvQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+  else if(DV.tab==='ev')B.innerHTML=DV.ev?dvEvents(DV.ev):wait;
+  else B.innerHTML=dvTests();
+}
+function dvState(s){
+  const td=s.days[s.day]||{},bad=(td.fail||0)+(td.expired||0),D=Array.from({length:14},(_,i)=>{const d=new Date(Date.now()-(13-i)*864e5),k=iso(d),x=s.days[k]||{};return{l:d.getDate(),ok:x.ok||0,f:(x.fail||0)+(x.expired||0)}}),mx=Math.max(1,...D.map(x=>x.ok+x.f));
+  const K=(v,l,c)=>`<div class="dv-g"><b${c?` class="dv-${c}"`:''}>${v}</b><span>${l}</span></div>`;
+  return `<div class="dv-c dv-g">${dvSw('mode',s.on,DV_IC.key,'מצב מנהל לבדיקה',s.on?'פועל. אפשר לפתוח תורים ולערוך הכול':'כבוי. אתם לקוח רגיל: קובעים תור ומקבלים תזכורות')}${s.on?dvSw('quiet',s.quiet,DV_IC.mute,'בדיקה שקטה',s.quiet?'שעות, מחירים וסטורי שלכם עולים בלי התראה ללקוחות':'הלקוחות מקבלים התראה על מה שתפתחו'):''}${dvSw('alerts',s.alerts,DV_IC.warn,'התראה על תקלה','הודעה שנכשלה או וואטסאפ שהתנתק')}</div>
+  <div class="dv-k">${K(s.wa?'מחובר':'מנותק','וואטסאפ',s.wa?'ok':'bad')}${K(td.ok||0,'נשלחו היום')}${K(bad,'נכשלו היום',bad?'bad':'')}${K(s.queued,'מחכות בתור',s.queued>30?'warn':'')}${K(s.perMinute,'בדקה האחרונה')}${K(dvUp(s.up),'הבוט פעיל')}${K(s.future,'תורים עתידיים')}${K(s.pushPeople,'אישרו התראות')}${K(s.backup.last?dvD(Date.parse(s.backup.last+'T12:00')):'אין','גיבוי אחרון',s.backup.err||!s.backup.last?'warn':'')}</div>
+  <div class="dv-s">הודעות ב־14 הימים האחרונים</div><div class="dv-b dv-g" role="img" aria-label="הודעות לפי יום">${D.map(x=>`<i><u class="f" style="height:${x.f?Math.max(4,x.f/mx*60):0}%"></u><u style="height:${x.ok/mx*60}%"></u><small>${x.l}</small></i>`).join('')}</div>
+  <p class="dv-n">הודעות ללקוחות: ${CH_LBL[s.channels.cust]}. למנהל: ${CH_LBL[s.channels.mgr]}. תזכורת: ${s.remind.on&&s.remind.mins.length?s.remind.mins.map(remTxt).join(', ')+' לפני':'כבויה'}. הרשמה ${s.signupCode?'עם':'בלי'} קוד. גרסת האתר: <span dir="ltr">${esc(s.site)}</span></p>`;
+}
+function dvLog(L){
+  const F=[['all','הכול'],['bad','נכשלו'],['wait','ממתינות'],['me','שלי'],['wa','וואטסאפ'],['app','אפליקציה'],['bulk','לכולם']],me=normPhone(user.phone),q=DV.q.trim();
+  const top=`<div class="dv-f">${F.map(([k,t])=>{const n=k==='bad'?L.msgs.filter(m=>m.st==='fail'||m.st==='expired').length:0;return `<button type="button" class="dv-g" data-dv="f" data-k="${k}" aria-pressed="${DV.f===k}">${t}${n?' '+n:''}</button>`}).join('')}</div>`;
+  if(DV.f==='bulk')return top+(L.bulk.length?`<div class="dv-l dv-g">${L.bulk.map(b=>`<div class="dv-r"><time>${dvD(b.at)}<br>${dvHM(b.at)}</time><span><b>${esc(b.title)}</b><small>${b.via==='push'?'התראה מהאפליקציה':'וואטסאפ'}${b.fails&&b.fails.length?' · נכשל אצל: '+esc(b.fails.slice(0,3).map(f=>f.name||f.phone).join(', ')):''}</small></span><span class="dv-p ${b.fail?'dv-bad':b.done?'dv-ok':'dv-warn'}">${b.done?b.ok+' קיבלו':b.ok+' מתוך '+b.total}</span></div>`).join('')}</div>`:'<div class="dv-l dv-g"><div class="dv-e">עוד לא נשלחו הודעות לכולם</div></div>');
+  const R=L.msgs.filter(m=>(DV.f==='all'||(DV.f==='bad'?m.st==='fail'||m.st==='expired':DV.f==='wait'?m.st==='wait':DV.f==='me'?m.to===me:m.via===DV.f))&&(!q||(m.to+' '+(L.names[m.to]||'')+' '+m.kind).includes(q)));
+  return top+`<input class="dv-q dv-g" id="dvQ" type="search" placeholder="חיפוש לפי שם, טלפון או סוג" value="${esc(DV.q)}" aria-label="חיפוש">`+(R.length?`<div class="dv-l dv-g">${R.slice(0,120).map(m=>{const s=DV_ST[m.st]||[m.st,'mu'],op=DV.open===m.id;
+    return `<div><button type="button" class="dv-r" data-dv="row" data-id="${esc(m.id)}" aria-expanded="${op}"><time>${dvD(m.at)}<br>${dvHM(m.at)}</time><span><b>${esc(L.names[m.to]||m.to)}</b><small>${esc(m.kind)} · ${m.via==='wa'?'וואטסאפ':'אפליקציה'}</small></span><span class="dv-p dv-${s[1]}">${s[0]}</span></button>${op?`<div class="dv-d"><em dir="ltr" style="text-align:right">${esc(m.to)}</em>${m.err?`<em class="dv-bad">הסיבה: ${esc(m.err)}</em>`:m.st==='nopush'?'<em>הלקוח לא אישר התראות במכשיר שלו</em>':''}${m.text?esc(m.text):'הטקסט לא נשמר'}${m.text&&(m.st==='fail'||m.st==='expired')&&m.via==='wa'?`<button type="button" class="dv-a dv-g" style="margin-top:12px" data-dv="retry" data-id="${esc(m.id)}"${DV.busy===m.id?' disabled':''}>שליחה חוזרת</button>`:''}</div>`:''}</div>`}).join('')}</div>`:`<div class="dv-l dv-g"><div class="dv-e">${DV.f==='bad'?'אין הודעות שנכשלו':'אין הודעות להצגה'}</div></div>`);
+}
+const DV_EV={start:['עלייה','ok'],stop:['סגירה','mu'],wa_on:['וואטסאפ','ok'],wa_off:['וואטסאפ','bad'],error:['שגיאה','bad'],warn:['אזהרה','warn'],mode:['מצב','mu']};
+function dvEvents(E){
+  const F=[['all','הכול'],['bad','תקלות'],['con','חיבורים ועליות']],R=E.filter(e=>DV.ef==='all'||(DV.ef==='bad'?/error|warn|wa_off/.test(e.type):/start|stop|wa_/.test(e.type)));
+  return `<div class="dv-f">${F.map(([k,t])=>`<button type="button" class="dv-g" data-dv="ef" data-k="${k}" aria-pressed="${DV.ef===k}">${t}</button>`).join('')}</div>`+(R.length?`<div class="dv-l dv-g">${R.map(e=>{const s=DV_EV[e.type]||[e.type,'mu'];return `<div class="dv-r"><time>${dvD(e.at)}<br>${dvHM(e.at)}</time><span><small style="white-space:normal;color:var(--text);font-size:13.500px">${esc(e.text)}</small></span><span class="dv-p dv-${s[1]}">${esc(s[0])}</span></div>`}).join('')}</div>`:'<div class="dv-l dv-g"><div class="dv-e">אין מה להציג</div></div>');
+}
+const DV_T=[['hello','הודעת ניסיון'],['code','קוד אימות'],['confirm','אישור תור'],['moved','תור הוזז'],['cancel','תור בוטל'],['remind','תזכורת'],['thanks','תודה וביקורת'],['wait','רשימת המתנה'],['waitFree','התפנה למי שחיכה'],['open','נפתחו תורים'],['freed','התפנה תור'],['last','תור אחרון'],['sale','מבצע'],['story','סטורי חדש'],['mgr','הודעה למנהל']];
+function dvTests(){
+  const C={ok:['תקין','ok'],warn:['לבדוק','warn'],bad:['תקלה','bad']};
+  return `<button type="button" class="dv-a dv-g" data-dv="check"${DV.busy==='check'?' disabled':''}>${DV.busy==='check'?'בודק…':'בדיקה מלאה של המערכת'}</button>${DV.chk?`<div class="dv-l dv-g" style="margin-top:12px">${DV.chk.map(x=>`<div class="dv-r" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.t)}</b><small style="white-space:normal">${esc(x.d)}</small></span><span class="dv-p dv-${(C[x.st]||C.warn)[1]}">${(C[x.st]||C.warn)[0]}</span></div>`).join('')}</div>`:''}
+  <div class="dv-s">שליחת הודעה לדוגמה, רק אליכם</div><div class="chseg" role="group" aria-label="לאן לשלוח">${[['set','לפי ההגדרות'],['wa','וואטסאפ'],['app','אפליקציה']].map(([k,t])=>`<button type="button" data-dv="ch" data-k="${k}" aria-pressed="${DV.ch===k}"><span>${t}</span></button>`).join('')}</div>
+  <div class="dv-gr">${DV_T.map(([k,t])=>`<button type="button" class="dv-g${DV.done[k]?' done':''}" data-dv="test" data-k="${k}"${DV.busy==='t_'+k?' disabled':''}>${DV.busy==='t_'+k?'שולח…':t}</button>`).join('')}</div><p class="dv-n">אף לקוח לא מקבל את ההודעות האלה. התוצאה נרשמת גם במסך "הודעות".</p>
+  <div class="dv-s">נתונים</div><button type="button" class="dv-a dv-g" data-dv="backup"${DV.busy==='backup'?' disabled':''}>${DV.busy==='backup'?'מגבה…':'גיבוי עכשיו'}</button>`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='dvQ'){DV.q=e.target.value;dvPaint()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dvEl())dvClose()});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dv]');if(!b)return;const a=b.dataset.dv,k=b.dataset.k;
+  if(a==='open')return dvOpen();if(a==='close')return dvClose();
+  if(a==='tab'){DV.tab=k;DV.err='';dvPaint();dvEl().scrollTop=0;return dvLoad()}
+  if(a==='reload')return dvLoad();
+  if(a==='f'){DV.f=k;DV.open='';return dvPaint()}if(a==='ef'){DV.ef=k;return dvPaint()}if(a==='ch'){DV.ch=k;return dvPaint()}
+  if(a==='row'){DV.open=DV.open===b.dataset.id?'':b.dataset.id;return dvPaint()}
+  if(DV.busy)return;
+  const run=async(id,fn)=>{DV.busy=id;dvPaint();try{await fn()}catch(x){toast(x.message)}finally{DV.busy='';dvPaint()}};
+  if(a==='mode')return run('mode',async()=>{const r=await dvPost('mode',{on:!DV.st.on});DV.st.on=r.on;toast(r.on?'עוברים למצב מנהל':'חוזרים למצב לקוח');setTimeout(()=>location.reload(),700)});
+  if(a==='quiet'||a==='alerts')return run(a,async()=>{const r=await dvPost('set',{[a]:!DV.st[a]});DV.st.quiet=r.quiet;DV.st.alerts=r.alerts});
+  if(a==='retry')return run(b.dataset.id,async()=>{await dvPost('retry',{id:b.dataset.id});toast('נשלח שוב');setTimeout(()=>dvLoad(true),2500)});
+  if(a==='check')return run('check',async()=>{DV.chk=(await dvPost('check')).list;const n=DV.chk.filter(x=>x.st==='bad').length,w=DV.chk.filter(x=>x.st==='warn').length;toast(n?n+' תקלות':w?'תקין, '+w+' דברים לבדוק':'הכול תקין')});
+  if(a==='backup')return run('backup',async()=>{const r=await dvPost('backup');toast(r.state.err?'הגיבוי נכשל: '+r.state.err:'הגיבוי נשמר ונבדק')});
+  if(a==='test')return run('t_'+k,async()=>{const r=await dvPost('test',{kind:k,ch:DV.ch});DV.done[k]=1;toast(r.wa&&r.app?'נשלח לוואטסאפ ולאפליקציה':r.wa?'נשלח לוואטסאפ':r.app?'נשלח לאפליקציה':r.app===0?'אין לכם התראות מופעלות במכשיר':'לא נשלח, הוואטסאפ מנותק')});
+});
+</script>
 </body>
 </html>
