@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* מסך פתיחה רק בפתיחה ראשונה. חזרה מהרקע או טעינה מחדש לעדכון: בלי מסך פתיחה */
   try{if(sessionStorage.getItem('_spl'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('_spl','1')}catch(e){}
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='91af88c6c6';
+  var APP_VER='037b674ec1';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   var busy=false;
   function overlay(){try{var o=document.createElement('div');o.id='_updOv';o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:700 17px system-ui;direction:rtl';o.innerHTML='<div style="display:grid;justify-items:center;gap:16px"><i style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#f59a2e;animation:_updSpin .8s linear infinite"></i><span>מתעדכן לגרסה חדשה…</span></div><style>@keyframes _updSpin{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(o)}catch(e){}}
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){var d=document.createEle
   /* כשהיא פתוחה: בודקת כל 10 שניות (קובץ זעיר), אבל לא באמצע הקלדה */
   setInterval(function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;last=0;again()},10000);
 })();
-/* APPVER_TAG:91af88c6c6 */
+/* APPVER_TAG:037b674ec1 */
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -2009,6 +2009,12 @@ const sb=(()=>{
     },
     /* השעות התפוסות בזמן אמת: טעינה אחת, ואחר כך רק מה שהשתנה (במקום להוריד הכל שוב ושוב) */
     watchSlots(cb,bad){return db.collection('slots').where('date','>=',todayMinus()).onSnapshot(q=>cb(q.docs.filter(d=>okDoc('slots_taken',d)).map(d=>toRow('slots_taken',d))),e=>bad&&bad(e))},
+    async setPrice(id,price){
+      try{const ref=db.collection('appointments').doc(String(id));
+        await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists){const e=new Error('gone');e.code='gone';throw e}tx.update(ref,{price,price_edited:true})});
+        tick('appointments');return{error:null};
+      }catch(e){return{error:err(e)}}
+    },
     /* הזזת תור (מנהל): התור, השעה הישנה והשעה החדשה מתעדכנים יחד, או שכלום לא משתנה */
     async moveAppt(a,date,time){
       try{
@@ -2170,8 +2176,8 @@ document.addEventListener('visibilitychange',()=>{document.documentElement.class
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* מסך "מה חדש": מופיע פעם אחת בכל גרסה. לעדכן את id והרשימה בכל שדרוג */
 /* כל שורה: [אייקון, כותרת, הסבר, למי] — 'admin' רק לספר, 'customer' רק ללקוחות, 'all' לכולם */
-const WN={id:'2026-12-31a',title:'מה חדש באפליקציה',sub:'',items:[
- ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><circle cx="10" cy="8.500" r="3.500"/><path d="M3.800 19.500c.5-3.700 3-5.500 6.200-5.500 1.500 0 2.900.4 4 1.200"/><path d="M15 18.500l2 2 4-4.500"/></svg>','הרשמה בלי קוד','בהגדרות אפשר לכבות את קוד האימות, ולקוחות חדשים נרשמים מיד','admin']
+const WN={id:'2026-12-31b',title:'מה חדש באפליקציה',sub:'',items:[
+ ['<svg viewBox="0 0 24 24" style="width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500z"/><path d="M14 7l3 3"/></svg>','עריכת מחיר של תור','לוחצים על המחיר ליד התור ומשנים למה שרוצים, גם בתור שכבר עבר','admin']
 ]};
 function wnSeen(){try{return localStorage.getItem('wn_seen')}catch(e){return WN.id}}
 function wnMark(){try{localStorage.setItem('wn_seen',WN.id)}catch(e){}}
@@ -2591,7 +2597,7 @@ function histView(t){
   past.forEach(a=>{
     if(a.date!==last){last=a.date;const dd=Math.round((new Date(t+'T00:00')-new Date(a.date+'T00:00'))/864e5),day=past.filter(x=>x.date===a.date);
       h+=`<div class="dh hdh"><b>${dd===0?'היום':dd===1?'אתמול':dnum(a.date,{weekday:'long'})}</b><span>${dnum(a.date,{day:'numeric',month:'long'})} · ${day.length} תורים · ₪${day.reduce((n,x)=>n+(+x.price||0),0)}</span></div>`}
-    h+=`<div class="arow hrow" style="--i:${Math.min(i++,12)}"><div class="tm">${esc(a.time)}<small>✓</small></div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(String(a.svc||'').split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small></div><div class="aa">${contact(a.phone)}</div></div>`;
+    h+=`<div class="arow hrow" style="--i:${Math.min(i++,12)}"><div class="tm">${esc(a.time)}<small>✓</small></div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(String(a.svc||'').split(' + ')[0])}</span>${prBtn(a)}</small></div><div class="aa">${contact(a.phone)}</div></div>`;
   });
   return h;
 }
@@ -2691,6 +2697,38 @@ function mvOpen(a){
   const on=$q('[data-md][aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
   $q('.svsh-p').focus({preventScroll:true});
 }
+/* ===== עריכת מחיר של תור: כל מחיר שהספר רוצה, גם 0, וגם אחרי שהתור עבר ===== */
+const PR_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500z"/><path d="M14 7l3 3"/></svg>';
+const nisN=v=>(Math.round((+v||0)*100)/100).toLocaleString('he-IL');
+const prBtn=a=>`<button type="button" class="prb" data-act="pr" data-id="${esc(a.id)}" aria-label="עריכת מחיר, ₪${nisN(a.price)}"><b>₪${nisN(a.price)}</b>${PR_IC}</button>`;
+/* המחיר לפי המחירון של היום: הטיפול + המוצרים שבתור */
+const prList=a=>{const [n,...x]=String(a.svc||'').split(' + '),sv=SERVICES.find(v=>v.n===n);if(!sv)return null;let t=+sv.p||0;for(const q of x.join(' + ').split(', ').filter(Boolean)){const g=prods.find(v=>String(v.n).trim()===q.trim());if(!g)return null;t+=+g.p||0}return t};
+function prOpen(a){
+  if(document.getElementById('prS'))return;
+  const back=document.activeElement,o=document.createElement('div'),was=+a.price||0,lst=prList(a);let sending=false;
+  o.id='prS';o.className='svsh';
+  o.innerHTML=`<div class="svsh-bg"></div><div class="svsh-p" role="dialog" aria-modal="true" aria-labelledby="prT" tabindex="-1"><div class="svsh-g"></div><div class="svsh-h"><b id="prT">מחיר התור</b><button type="button" class="svsh-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+  <div class="have-ap"><span class="st-ic">${PR_IC}</span><span class="st-t"><b>${esc(a.name)} · ${esc(String(a.svc||'').split(' + ')[0])}</b><small>${esc(fmtDate(a.date))} בשעה ${esc(String(a.time).slice(0,5))}</small></span></div>
+  <div class="pr-in"><button type="button" data-pd="-10" aria-label="פחות 10 שקלים">−</button><label><i>₪</i><input id="prV" type="text" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="מחיר" value="${was}"></label><button type="button" data-pd="10" aria-label="עוד 10 שקלים">+</button></div>
+  <div class="pr-q">${lst!=null?`<button type="button" data-ps="${lst}">מחיר רגיל ₪${nisN(lst)}</button>`:''}<button type="button" data-ps="0">בלי תשלום</button></div>
+  <p class="mv-n">הלקוח לא מקבל הודעה. המחיר החדש יופיע אצלו בתור, וגם בהכנסות שלך.</p><button type="button" class="svsave"></button></div>`;
+  const $q=q=>o.querySelector(q),inp=$q('#prV'),val=()=>{const t=inp.value.trim().replace(',','.');return /^\d{1,5}(\.\d{1,2})?$/.test(t)?+t:null};
+  const foot=()=>{const v=val(),b=$q('.svsave');b.disabled=sending||v===null||v===was;b.textContent=sending?'שומר…':v===null?'הקלידו מחיר':v===was?'המחיר לא השתנה':`שמירה: ₪${nisN(v)}`;o.querySelectorAll('[data-ps]').forEach(x=>x.setAttribute('aria-pressed',v!==null&&+x.dataset.ps===v))};
+  const key=e=>{if(e.key==='Escape')done();else if(e.key==='Enter'&&e.target===inp)$q('.svsave').click()},done=()=>{if(sending)return;removeEventListener('keydown',key);o.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};
+  o.addEventListener('click',async e=>{
+    if(e.target.closest('.svsh-bg,.svsh-x'))return done();if(sending)return;
+    const d=e.target.closest('[data-pd]'),q=e.target.closest('[data-ps]');
+    if(d){inp.value=Math.max(0,Math.min(99999,Math.round(((val()||0)+ +d.dataset.pd)*100)/100));return foot()}
+    if(q){inp.value=q.dataset.ps;return foot()}
+    if(!e.target.closest('.svsave'))return;const v=val();if(v===null||v===was)return;
+    sending=true;foot();const {error}=await sb.setPrice(a.id,v);sending=false;
+    if(error){foot();console.warn('price',error);if(error.code==='gone'){done();toast('התור כבר בוטל');return refreshData(true).then(renderAdmin).catch(()=>{})}return toast(navigator.onLine?'השמירה לא הצליחה, נסו שוב':'אין אינטרנט, המחיר לא נשמר')}
+    [appts,histData||[]].forEach(l=>l.forEach(x=>{if(String(x.id)===String(a.id))x.price=v}));
+    done();renderAdmin();toast('המחיר עודכן ל־₪'+nisN(v));
+  });
+  inp.addEventListener('input',foot);inp.addEventListener('focus',()=>setTimeout(()=>inp.select(),30));
+  foot();addEventListener('keydown',key);document.body.appendChild(o);$q('.svsh-p').focus({preventScroll:true});
+}
 function apptsTab(up,td,t){
   if(st.hist)return histView(t);
   const wl=waitlist.filter(w=>w.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2699,7 +2737,7 @@ function apptsTab(up,td,t){
   let h=`<div class="dash"><div class="dtop"><div class="dmoney"><span>הכנסה היום</span><b><i>₪</i>${rev.toLocaleString('he-IL')}</b><button type="button" class="livechip off" id="liveCard" data-act="liveInfo"><i class="ld"></i><b class="ln">–</b><small>באתר עכשיו</small></button></div><div class="dnext">${nxA?`<small>התור הבא</small><strong>${esc(nxA.time)}</strong><em>${esc(nxA.name)}</em>`:`<small>${td.length?'היום הסתיים':'היום'}</small><strong>—</strong><em>${td.length?'אין עוד תורים':'אין תורים להיום'}</em>`}</div></div>${td.length?`<div class="dbar" aria-hidden="true">${td.map(a=>`<i class="${hm(a.time)<nowHM?'d':a===nxA?'n':''}"></i>`).join('')}</div>`:''}<div class="dfoot"><div><b>${td.length}</b><span>תורים היום</span></div><button type="button" class="dfh" data-act="hist"><b>${doneN}</b><span>כבר עברו ›</span></button><div><b>${up.filter(a=>!(a.date===t&&hm(a.time)<nowHM)).length}</b><span>תורים קרובים</span></div></div></div>`;
   h+=`<div class="qact"><button type="button" class="qt add${st.addOpen?' on':''}" data-act="toggleAdd"><i>${st.addOpen?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M12 10.5v6M9 13.5h6"/></svg>'}</i><b>${st.addOpen?'סגירה':'תור ידני'}</b><small>${st.addOpen?'ביטול ההוספה':'הוספה בלחיצה'}</small></button><button type="button" class="qt" data-act="hist"><i>${HIC}</i><b>היסטוריה</b><small>${doneN?doneN+' עברו היום':'תורים שעברו'}</small></button></div>`;
   {const wlN=waitlist.filter(w=>w.date>=t).length;if(wlN)h+=`<button type="button" class="wlchip" data-act="goWait"><i>⏳</i><b>${wlN}</b><span>ברשימת המתנה</span><em>‹</em></button>`;}
-  if(st.addOpen){if(custList===null&&!custLoading)loadCustList();h+=`<div class="addcard"><div class="mpick"><input class="ctl" id="mPick" placeholder="🔍 בחירת לקוח רשום (שם או טלפון)" autocomplete="off"><div class="msug" id="mSug"></div></div><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;}
+  if(st.addOpen){if(custList===null&&!custLoading)loadCustList();h+=`<div class="addcard"><div class="mpick"><input class="ctl" id="mPick" placeholder="🔍 בחירת לקוח רשום (שם או טלפון)" autocomplete="off"><div class="msug" id="mSug"></div></div><input class="ctl" id="mName" placeholder="שם הלקוח"><input class="ctl" id="mPhone" type="tel" inputmode="tel" placeholder="טלפון" dir="rtl"><select class="ctl" id="mSvc" aria-label="טיפול"><option value="">בחרו טיפול…</option>${SERVICES.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('')}</select><div class="two"><input class="ctl" id="mDate" type="date" min="${t}" value="${t}"><select class="ctl" id="mTime">${mTimeOpts(t)}</select></div>${visProds().length?`<p class="pickttl">הוספת מוצר מהקטלוג לתור</p><div class="pickrow" id="mProds">${visProds().map(p=>`<button type="button" class="slot pk" data-act="mprod" data-id="${p.id}" aria-pressed="${st.mProds.map(String).includes(String(p.id))}"><b>${esc(p.n)}</b><small>₪${p.p}</small></button>`).join('')}</div>`:''}<p class="mpsum" id="mSum"></p><input class="ctl" id="mPrice" type="text" inputmode="decimal" maxlength="7" autocomplete="off" placeholder="מחיר אחר (לא חובה)" aria-label="מחיר אחר"><button class="btn" type="button" data-act="add" style="margin-top:2px"><span>שמירת התור</span><span class="go">✓</span></button></div>`;}
   up=up.filter(a=>!(a.date===t&&enM(a)<=nowM())); /* עובר להיסטוריה רק אחרי סוף הטיפול */
   if(!up.length)h+='<div class="empty emp"><i class="ei"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></i><b>אין תורים קרובים</b><p class="muted">תורים חדשים יופיעו כאן ברגע שלקוחות יזמינו</p></div>';
   let last='';
@@ -2707,7 +2745,7 @@ function apptsTab(up,td,t){
     if(a.date!==last){last=a.date;const dd=Math.round((new Date(a.date+'T00:00')-new Date(t+'T00:00'))/864e5);
       h+=`<div class="dh${dd===0?' td':''}"><b>${dd===0?'היום':dd===1?'מחר':dnum(a.date,{weekday:'long'})}</b><span>${dnum(a.date,{day:'numeric',month:'long'})}</span></div>`}
     const ip=a.date===t&&stM(a)<=nowM()&&enM(a)>nowM(),dn=false,nx=a===nxA;
-    h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span><span class="pr">₪${a.price}</span></small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}${isPastSlot(a.date,a.time)?'':`<button type="button" class="mvb" data-act="mv" data-id="${esc(a.id)}">${MV_IC}<span>הזזת התור</span></button>`}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${esc(a.id)}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${esc(a.id)}">אישור ביטול</button></div>`:''}</div>`;
+    h+=`<div class="arow${a.creq?' rq':''}${ip?' ip':''}${nx?' nx':''}"><div class="tm">${a.time}${nx?'<small>הבא</small>':ip?'<small class="ipb"><i></i>בטיפול</small>':''}</div><div class="ai"><b>${esc(a.name)}</b><small class="sv"><span>${esc(a.svc.split(' + ')[0])}</span>${prBtn(a)}</small>${a.svc.includes(' + ')?`<small class="free">מוצרים: ${esc(a.svc.split(' + ').slice(1).join(' + '))}</small>`:''}${isPastSlot(a.date,a.time)?'':`<button type="button" class="mvb" data-act="mv" data-id="${esc(a.id)}">${MV_IC}<span>הזזת התור</span></button>`}</div><div class="aa">${contact(a.phone)}<button class="ib del" type="button" data-act="del" data-id="${esc(a.id)}" aria-label="ביטול התור">${IC.x}</button></div>${a.creq?`<div class="rqn"><b>הלקוח ביקש לבטל את התור</b><button type="button" class="rqbtn" data-act="del" data-id="${esc(a.id)}">אישור ביטול</button></div>`:''}</div>`;
   });
   if(wl.length){
     h+=`<div class="dh" id="wlSec"><b>⏳ רשימת המתנה</b><span>${wl.length}</span></div>`+wl.map(w=>{const free=wlFree(w);
@@ -3041,11 +3079,14 @@ $('#admin').addEventListener('change',async e=>{
 
 /* ===== טופס תור ידני: מוצרים, סיכום, שעות שעברו ===== */
 const manualItems=()=>st.mProds.map(id=>prods.find(p=>String(p.id)===String(id))).filter(p=>p&&String(p.n||'').trim()&&+p.p>0);
+/* מחיר שהספר הקליד בתור ידני. ריק = לפי המחירון */
+const mPriceV=()=>{const e=document.getElementById('mPrice'),t=e?e.value.trim().replace(',','.'):'';return /^\d{1,5}(\.\d{1,2})?$/.test(t)?+t:null};
+document.addEventListener('input',e=>{if(e.target.id==='mPrice')updManual()});
 function updManual(){
   const el=document.getElementById('mSum');if(!el)return;
   const v=document.getElementById('mSvc').value,it=manualItems(),pt=it.reduce((n,x)=>n+(+x.p||0),0);
   if(v===''){el.textContent=it.length?'מוצרים: ₪'+pt:'';return}
-  el.textContent='סה״כ לתשלום: ₪'+(SERVICES[+v].p+pt);
+  const o=mPriceV();el.textContent='סה״כ לתשלום: ₪'+nisN(o===null?SERVICES[+v].p+pt:o);
 }
 function rebuildMTimes(){
   const dt=document.getElementById('mDate'),tm=document.getElementById('mTime');if(!dt||!tm)return;
@@ -3088,6 +3129,7 @@ $('#admin').addEventListener('click',async e=>{
     if(ap)notify('cancelled',ap);
     toast('התור בוטל');
   }
+  if(a==='pr'){const ap=appts.find(x=>String(x.id)===b.dataset.id)||(histData||[]).find(x=>String(x.id)===b.dataset.id);if(ap)prOpen(ap);return}
   if(a==='mv'){const ap=appts.find(x=>String(x.id)===b.dataset.id);if(ap)mvOpen(ap);return}
   if(a==='mprod'){
     const id=String(b.dataset.id),on=st.mProds.map(String).includes(id);
@@ -3100,9 +3142,9 @@ $('#admin').addEventListener('click',async e=>{
     if(si==='')return toast('בחרו טיפול');
     if(!time)return toast('בחרו שעה');
     if(isPastSlot(date,time))return toast('השעה הזו כבר עברה, בחרו שעה אחרת');
-    const s=SERVICES[+si],it=manualItems();
+    const s=SERVICES[+si],it=manualItems(),own=mPriceV();if(own===null&&$('#mPrice').value.trim())return toast('המחיר לא תקין');
     if(timeBusy(date,time,s.m))return toast('השעה הזו תפוסה או חסומה (חופפת תור קיים)');
-    const row={user_id:null,name,phone:$('#mPhone').value.trim(),svc:s.n+(it.length?' + '+it.map(x=>x.n).join(', '):''),minutes:s.m,price:s.p+it.reduce((n,x)=>n+(+x.p||0),0),date,time};
+    const row={user_id:null,name,phone:$('#mPhone').value.trim(),svc:s.n+(it.length?' + '+it.map(x=>x.n).join(', '):''),minutes:s.m,price:own===null?s.p+it.reduce((n,x)=>n+(+x.p||0),0):own,...(own===null?{}:{price_edited:true}),date,time};
     const {data,error}=await sb.from('appointments').insert(row).select().single();
     if(error)return toast(error.code==='23505'?'השעה הזו תפוסה':'ההוספה נכשלה');
     const na=fromRow(data);appts.push(na);notify('booked',na);st.addOpen=false;st.mProds=[];toast('התור נוסף');renderAdmin();
@@ -6909,6 +6951,26 @@ html[data-theme] body:not(#_):not(#_):not(#_) #usS .svsh-p .svsave.us-red{color:
 .wlh{margin-top:18px}.wlh[hidden]{display:none}.wlh>b{display:block;margin:0 2px 10px;font-size:15px}
 .wlhs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:72px;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;margin:0 -20px;padding:3px 20px}.wlhs::-webkit-scrollbar{display:none}.wlhs .slot{padding:11px 0;font-size:14.5px}
 /* מסך משתמש חסום */
+#prS{--ac:var(--a,245,154,46)}
+.prb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:30px;margin-block:-4px;padding:0 9px;border-radius:10px;color:var(--orange);font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);-webkit-tap-highlight-color:transparent}
+.prb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.prb:active{transform:scale(.96)}
+:is(.prb,.pr-in button,.pr-q button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#admin .ai .sv{align-items:center;row-gap:8px}
+html[data-theme=light] .prb{color:#1c1613;background:linear-gradient(155deg,#fff,rgba(255,255,255,.6));border-color:rgba(20,19,19,.14)}
+#prS .svsh-p{outline:0}#prS .have-ap{margin:8px 0 16px}#prS .st-ic svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pr-in{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;direction:ltr}
+.pr-in button{all:unset;cursor:pointer;height:68px;border-radius:20px;display:grid;place-items:center;font-size:26px;font-weight:500;color:var(--text)}
+.pr-in label{height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.pr-in label i{font-style:normal;font-size:22px;color:var(--muted)}
+.pr-in input{all:unset;width:4.2ch;min-width:0;font-size:34px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
+:is(.pr-in button,.pr-in label,.pr-q button){background:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.32);box-sizing:border-box}
+.pr-in label:focus-within{border-color:rgba(255,255,255,.6)}
+.pr-q{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 4px}.pr-q button{all:unset;cursor:pointer;flex:1 1 auto;text-align:center;box-sizing:border-box;min-height:44px;line-height:42px;padding:0 14px;border-radius:14px;font-size:14px;font-weight:700;color:var(--text);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2)}
+.pr-q button[aria-pressed=true]{border-color:rgba(255,255,255,.75);background:linear-gradient(155deg,rgba(255,255,255,.3),rgba(255,255,255,.12))}
+html[data-theme=light] :is(.pr-in button,.pr-in label,.pr-q button){background:linear-gradient(155deg,#fff,rgba(255,255,255,.62));border-color:rgba(20,19,19,.14);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(30,28,26,.07)}
+html[data-theme=light] .pr-q button[aria-pressed=true]{border-color:#1c1613;box-shadow:inset 0 0 0 1px #1c1613}
+#prS .mv-n{margin:12px 2px}
+:is(.pr-in,.pr-q) button{-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation}:is(.pr-in,.pr-q) button:active{transform:scale(.97)}
 #mvS,#usS,#blkS{--ac:var(--a,245,154,46)}.blk-c{outline:0}
 #blkS{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;padding:24px;overscroll-behavior:contain;background:radial-gradient(80% 45% at 80% 0,rgba(var(--ac),.28),transparent 70%),#0f0f0f;color:var(--text)}
 html[data-theme=light] #blkS{background:radial-gradient(75% 42% at 100% 0,rgba(190,192,200,.55),transparent 72%),radial-gradient(75% 42% at 0 100%,rgba(172,190,222,.4),transparent 72%),#f6f5f3}
